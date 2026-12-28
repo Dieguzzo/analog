@@ -123,7 +123,7 @@ function frame(){const t=performance.now()/1000,dt=Math.min(0.05,t-last);last=t;
   if(S.focus)S.focusT=Math.min(1,S.focusT+dt*3);
   if(S.camTarget!==undefined&&S.focus){S.camX+=(S.camTarget-S.camX)*Math.min(1,dt*6);}
   if(!P&&!S.focus&&S.view==='room'){S.camX+=S.vx*dt;S.vx*=Math.pow(0.04,dt);if(S.camX<0){S.camX+=(0-S.camX)*Math.min(1,dt*10);S.vx=0;}if(S.camX>RW_-W){S.camX+=(RW_-W-S.camX)*Math.min(1,dt*10);S.vx=0;}}
-  if(S.view==='room'&&!S.trans&&!P&&t-(S.idle||t)>90){S.focus=null;DOOR.ang=0;DOOR.peep=false;DOOR.note=null;startTrans('door');}
+  if(S.view==='room'&&!S.trans&&!P&&t-(S.idle||t)>90){S.focus=null;DOOR.ang=0;DOOR.peep=false;startTrans('door');}
   CK.spring=prem('wind')?1:Math.max(0,CK.spring-dt/180);{const d=new Date(),h=d.getHours()%12+d.getMinutes()/60,key=d.toDateString()+d.getHours();if(CK.active&&CK.spring>0&&Math.abs(h-CK.alarm)<1/120&&CK.rang!==key){CK.rang=key;ringNow(t);}}
   if(S.playing&&MS.inDisc!==null){const du=MS.dust[MS.inDisc]??dustDefault();if(du>0&&Math.random()<dt*du/14*0.25){SFX.skip();buzz(12);MS.skipT=t;}PL.el+=dt;if(PL.el>=PL.len){PL.el=0;PL.track=(PL.track+1)%ALB[MS.inDisc].n;startMusic();}schedMusic();}
   const target=(!reduce&&MS.mode!=='drag'&&MS.front===null)?S.tilt*3:0;MS.slide+=(target-MS.slide)*Math.min(1,dt*4);

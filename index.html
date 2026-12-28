@@ -411,33 +411,75 @@ function thickLine(s,x0,y0,x1,y1,c,w){const n=Math.ceil(Math.hypot(x1-x0,y1-y0))
 function txt7big(s,x,y,str,c,k){glyphs7(str,(a,b)=>s.fill(x+(a-x)*k,y+(b-y)*k,x+(a-x)*k+k-1,y+(b-y)*k+k-1,c),x,y);}
 function beep(freq,dur,when,vol=0.04,type='square'){if(!AC)return;const t0=when||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+dur);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur+0.02);}
 // ---------- 1. the door (lock screen) ----------
-const DOOR={ang:0,drag:null,openT:null,peep:false,note:null};
-const NOTES=[{x:44,t:['Messaggio','21:14'],b:'Ci sei stasera?'},{x:98,t:['Chiamata','persa 20:02'],b:'Numero sconosciuto'}];
+const DOOR={ang:0,drag:null,openT:null,peep:false,pi:0,note:null};
+// notifications are people waiting outside the door, seen through the peephole (idea of Diego's friend)
+const VISIT=[{who:'Papà',app:'Messaggi',msg:'Ciao',time:'21:14',hair:[150,146,140],skin:[214,170,130],shirt:[70,100,150],kind:'p'},
+             {who:'Numero sconosciuto',app:'Telefono',msg:'Chiamata persa',time:'20:02',hair:[30,26,26],skin:[40,36,38],shirt:[40,36,38],kind:'?'}];
 let MDOOR=null;
 function prepDoor(){const r=new M(W,H);for(let x=0;x<W;x+=8){r.rect(x,0,x+3,H-1,1);r.rect(x+4,0,x+7,H-1,2);}
   r.box(12,32,168,378,19);r.rect(18,38,162,377,3);for(const [a,b,c,d] of [[28,50,152,170],[28,190,152,360]]){r.box(a,b,c,d,3,true);}
-  r.box(60,76,120,94,15);r.ell(84,112,96,124,43);r.ell(87,115,93,121,18,false);
-  r.ell(128,193,140,205,15);r.rect(0,378,W-1,H-1,44);r.box(36,378,144,389,46);
+  r.box(46,72,134,102,15);r.rect(49,75,131,99,45);r.ell(84,112,96,124,43);r.ell(87,115,93,121,18,false);
+  r.ell(128,193,140,205,15);r.rect(0,378,W-1,H-1,44);r.orow(0,W-1,378,-1);
   const out=new Float32Array(W*H*3);litInto(r,[[90,-10,1.1,90],[90,260,0.35,90]],0.08,out);MDOOR={map:r,base:out};}
+// logo drawn at scale k (pixels stay square)
+function logoBlit(s,cx,cy,col,t,lit,k){const L=new RGB(48,16),KEY=[1,2,3];L.fill(0,0,47,15,KEY);drawLogo(L,Math.floor(24-logoW()/2),7,col,t,lit);
+  const x0=Math.round(cx-24*k),y0=Math.round(cy-10*k);for(let y=0;y<16;y++)for(let x=0;x<48;x++){const j=(y*48+x)*3;if(L.d[j]===1&&L.d[j+1]===2&&L.d[j+2]===3)continue;s.fill(x0+x*k,y0+y*k,x0+x*k+k-1,y0+y*k+k-1,[L.d[j],L.d[j+1],L.d[j+2]]);}}
+const LOGO_C=[90,87]; // centre of the logo on the plate
+function peepScene(v,t){const S2=new RGB(180,180);
+  // hallway in perspective, cold light from a ceiling lamp
+  S2.fill(0,0,179,179,[34,36,44]);S2.fill(60,40,120,120,[70,72,80]);
+  for(let y=0;y<180;y++)for(let x=0;x<180;x++){if(y>120&&Math.abs(x-90)<=30+(y-120)*1.0)S2.p(x,y,(Math.floor((y-120)/6)%2)?[88,74,60]:[96,82,66]);else if(y<40&&Math.abs(x-90)<=30+(40-y)*1.0)S2.p(x,y,[54,56,64]);
+    else if(y>=40&&y<=120&&(x<60||x>120))S2.p(x,y,[52,54,62]);}
+  S2.fill(76,52,104,118,[96,70,50]);S2.fill(100,86,101,88,[200,170,90]); // door across the hall
+  S2.fill(84,18,96,22,[250,240,210]);
+  // the visitor, middle ground
+  const cx=90+Math.round(Math.sin(t*0.9)*1.5),hy=92;
+  for(let y=-30;y<=40;y++)for(let x=-34;x<=34;x++){if(y>14&&(x/34)**2+((y-46)/34)**2<=1)S2.p(cx+x,hy+y,v.shirt);}
+  S2.fill(cx-6,hy+8,cx+6,hy+18,v.skin);
+  for(let y=-22;y<=14;y++)for(let x=-17;x<=17;x++){const d=(x/16)**2+((y+3)/18)**2;if(d<=1)S2.p(cx+x,hy+y,(y<-10&&d>0.35)||d>0.85&&y<0?v.hair:v.skin);}
+  if(v.kind==='p'){S2.fill(cx-8,hy-4,cx-5,hy-2,[40,30,28]);S2.fill(cx+5,hy-4,cx+8,hy-2,[40,30,28]);S2.fill(cx-7,hy+4,cx+7,hy+6,v.hair);S2.fill(cx-4,hy+9,cx+4,hy+9,[150,90,80]);}
+  else{S2.txt7(cx-2,hy-6,'?',[200,196,186]);}
+  return S2;}
+function renderPeep(t,out,s){s.dim(0,0,W-1,H-1,0.15);const v=VISIT[DOOR.pi%VISIT.length],sc=peepScene(v,t),R=78,CX=90,CY=176;
+  for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const r=Math.hypot(x,y)/R;if(r>1)continue;const f=0.5+0.5*r*r,sx=Math.round(90+x/R*90*f),sy=Math.round(90+y/R*90*f);
+    let c=[0,0,0];if(sx>=0&&sx<180&&sy>=0&&sy<180){const j=(sy*180+sx)*3;c=[sc.d[j],sc.d[j+1],sc.d[j+2]];}const vg=r>0.82?Math.max(0,1-(r-0.82)/0.18):1;
+    s.p(CX+x,CY+y,[c[0]*vg,c[1]*vg,c[2]*vg]);}
+  for(let a=0;a<360;a+=0.5){const an=a*Math.PI/180;for(let k=0;k<5;k++)s.p(CX+Math.cos(an)*(R+k),CY+Math.sin(an)*(R+k),k<2?[60,52,40]:RW[15][k===2?4:2]);}
+  for(let i=0;i<8;i++)s.p(CX-40+i,CY-50-i,[255,255,255]); // lens glint
+  // the notification, in the foreground (not distorted so it stays readable)
+  const cy0=CY+34;s.dim(24,cy0+2,158,cy0+40,0.4);s.fill(22,cy0,156,cy0+38,[236,230,214]);s.fill(22,cy0,156,cy0,[255,250,236]);
+  s.fill(28,cy0+6,39,cy0+17,v.app==='Telefono'?[196,70,52]:[96,150,80]);s.fill(31,cy0+9,36,cy0+13,[240,236,220]);
+  s.txt7(44,cy0+5,v.who,PW.tx);s.txt7(44,cy0+17,v.app+' · '+v.time,[130,120,104]);s.txt7(28,cy0+27,v.msg,PW.tx);
+  for(let i=0;i<VISIT.length;i++)s.fill(84+i*8,CY+R+12,87+i*8,CY+R+15,i===DOOR.pi%VISIT.length?[240,230,206]:[110,100,86]);}
 function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
   if(DOOR.openT!==null){const p=clamp((t-DOOR.openT)/0.9,0,1);renderRoom(t,out);const keep=new Float32Array(out);out.set(MDOOR.base);
     for(let y=38;y<=377;y++)for(let x=18;x<=162;x++){const j=(y*W+x)*3;out[j]=keep[j];out[j+1]=keep[j+1];out[j+2]=keep[j+2];}
     const w=Math.max(1,Math.round(144*Math.cos(p*Math.PI/2)));for(let y=38;y<=377;y++)for(let x=0;x<w;x++){const sx=18+Math.floor(x/w*144),j=(y*W+sx)*3,k=(y*W+18+x)*3,sh=0.75+0.25*(1-p);out[k]=MDOOR.base[j]*sh;out[k+1]=MDOOR.base[j+1]*sh;out[k+2]=MDOOR.base[j+2]*sh;}
     if(p>=1){S.view='room';DOOR.openT=null;DOOR.ang=0;}return;}
+  if(S.introT===undefined)S.introT=t;const ip=t-S.introT;
   out.set(MDOOR.base);
-  {const lw=tw7('Ana')+4+tw7('og')+4;drawLogo(s,90-(lw>>1),82,[60,40,20],t);}
+  // intro: black, the candle of the logo lights up and reveals the door, then it goes out and the name stays on the plate
+  if(ip<4.2){const fx=LOGO_C[0]-48+(Math.floor(24-logoW()/2)+txtTrim({p(){}},0,0,'Ana',[0,0,0]))*2,fy=LOGO_C[1]-12;
+    const rad=ip<0.7?0:ip<2.8?ease((ip-0.7)/1.4)*70:ip<3.2?70*(1-ease((ip-2.8)/0.4)*0.6):28+ease((ip-3.2)/1)*400;
+    logoBlit(s,LOGO_C[0],LOGO_C[1],[238,226,198],t,false,2);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot(x-fx,y-fy)/Math.max(1,rad),j=(y*W+x)*3;const k=clamp(1.15-d,0,1);if(bay(x,y)>=k){out[j]=6;out[j+1]=5;out[j+2]=7;}else if(ip<3.2){const w=0.7+0.5*k;out[j]=Math.min(255,out[j]*w);out[j+1]=Math.min(255,out[j+1]*w*0.93);out[j+2]=out[j+2]*w*0.8;}}
+    if(ip>0.7&&ip<2.9){const fl=Math.floor(t*6)%3===0?1:0,y0=LOGO_C[1]-20;[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>{const yy=y0+(5+dy-(dy<-2?fl:0))*2;s.fill(fx+dx*2,yy,fx+dx*2+1,yy+1,c);});}
+    if(ip>2.9&&ip<3.8){const q=(ip-2.9)/0.9;for(let i=0;i<4;i++)s.p(fx+Math.round(Math.sin(q*6+i)*1.5),fy-9-Math.round(q*14)-i*2,[120,116,110]);}
+    if(!S.introSnd&&ip>0.7){S.introSnd=true;if(AC){nz(0.12,3000,800,0.15,1);tone(200,90,0.5,0.02,'sine');}}
+    return;}
+  logoBlit(s,LOGO_C[0],LOGO_C[1],[238,226,198],t,false,2);
   const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');txt7big(s,90-tw7(hm),6,hm,[240,230,206],2);
-  NOTES.forEach(n=>{s.fill(n.x,370,n.x+34,377,RW[17][3]);s.fill(n.x,369,n.x+34,369,RW[17][4]);});
+  // someone is outside: warm light pulsing through the peephole
+  if(!DOOR.peep){const pu=0.5+0.5*Math.sin(t*3);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(x*x+y*y<=4)s.p(90+x,118+y,[120+120*pu,110+100*pu,80+60*pu]);}
   const a=DOOR.ang*Math.PI/180;thickLine(s,134,199,134+22*Math.cos(a),199+22*Math.sin(a),RW[15][4],3);s.fill(132,197,136,201,RW[15][5]);
-  if(DOOR.peep){s.dim(0,0,W-1,H-1,0.35);for(let y=-62;y<=62;y++)for(let x=-62;x<=62;x++){const r=Math.hypot(x,y);if(r>62)continue;s.p(90+x,190+y,r>58?RW[15][3]:[26+ (62-r)*0.4,30+(62-r)*0.4,40+(62-r)*0.5]);}
-    ['2 notifiche','1 messaggio','1 chiamata persa'].forEach((l,k)=>s.txt7(90-tw7(l)/2,166+k*14,l,k?[200,196,186]:[240,230,206]));}
-  if(DOOR.note!==null){const n=NOTES[DOOR.note];s.dim(0,0,W-1,H-1,0.4);s.fill(24,150,156,240,RW[17][4]);s.fill(24,150,156,151,RW[17][5]);s.txt7(34,162,n.t[0]+' · '+n.t[1],PW.tx);s.txt7(34,184,n.b,[70,62,54]);}
-  if(!UI.seen.door&&!DOOR.peep&&DOOR.note===null){const p=(t%1.8)/1.8;ghost(out,144,200+ease(Math.min(1,p*1.3))*18,0.75);}}
-function doorDown(x,y,t){DOOR.eat=false;if(DOOR.peep){DOOR.peep=false;DOOR.eat=true;return true;}if(DOOR.note!==null){DOOR.note=null;DOOR.eat=true;return true;}
+  if(DOOR.peep)renderPeep(t,out,s);
+  if(!UI.seen.door&&!DOOR.peep){const p=(t%1.8)/1.8;ghost(out,144,200+ease(Math.min(1,p*1.3))*18,0.75);}}
+function doorDown(x,y,t){DOOR.eat=false;if(S.introT!==undefined&&t-S.introT<4.2){S.introT=t-4.2;}
+  if(DOOR.peep){if(Math.hypot(x-90,y-176)<84||y>200&&y<260){DOOR.pi++;UI.seen.peepnext=true;SFX.click();}else DOOR.peep=false;DOOR.eat=true;return true;}
   if(x>=118&&x<=166&&y>=182&&y<=224){DOOR.drag={y0:y};return true;}return false;}
 function doorMove(x,y){if(DOOR.drag)DOOR.ang=clamp((y-DOOR.drag.y0)*2.2,0,55);}
 function doorUp(x,y,t,tap){if(DOOR.drag){DOOR.drag=null;if(DOOR.ang>35){DOOR.openT=t;UI.seen.door=true;SFX.door();}else DOOR.ang=0;return;}
-  if(!tap||DOOR.eat)return;if(Math.hypot(x-90,y-118)<12){DOOR.peep=true;return;}NOTES.forEach((n,i)=>{if(x>=n.x-4&&x<=n.x+38&&y>=362&&y<=386)DOOR.note=i;});}
+  if(!tap||DOOR.eat)return;if(Math.hypot(x-90,y-118)<14){DOOR.peep=true;UI.seen.peep=true;SFX.click();return;}}
 // ---------- 4. the alarm clock up close ----------
 var CK={alarm:7.5,active:true,spring:0.6,ringT:null,drag:null,keyA:0,rangToday:null,style:(()=>{try{const m=location.search.match(/sveglia=([abc])/i);return m?m[1].toUpperCase():'C';}catch(e){return 'A';}})()};
 let MCLK=null;
@@ -628,7 +670,7 @@ function drawOSFull(t){const s=new RGB(W,H);s.fill(0,0,W-1,H-1,PW.desk);
     if(i<5)for(let x=x0+8;x<x1-8;x+=2)s.p(x,ry+PCF.rowH-2,PW.face);});
   // taskbar
   const ty=PCF.task;s.fill(0,ty,W-1,H-1,PW.face);for(let x=0;x<W;x++)s.p(x,ty,PW.hi);s.bevel(2,ty+2,46,H-2,PCV.start);
-  s.fill(9,ty+6,10,ty+12,[236,226,198]);s.p(9,ty+5,[60,50,44]);s.p(9,ty+4,[255,200,90]);s.p(10,ty+4,[255,200,90]);s.p(9,ty+3,[255,240,190]);s.txt7(16,ty+4,'Start',PW.tx);
+  for(let yy=ty+6;yy<=ty+12;yy++)s.p(9,yy,[236,226,198]);s.p(9,ty+5,[60,50,44]);[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>s.p(9+dx,ty+4+dy,c));s.txt7(16,ty+4,'Start',PW.tx);
   const d=new Date();s.bevel(W-34,ty+2,W-3,H-2,true);s.txt7(W-30,ty+4,String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),PW.tx);
   // candle level in the tray (show, don't tell)
   s.fill(W-44,ty+5,W-40,ty+12,[120,110,96]);s.fill(W-44,ty+12-Math.round(7*S.life),W-40,ty+12,[236,226,196]);s.p(W-42,ty+3,[255,200,90]);
@@ -659,7 +701,7 @@ function tapPCFull(x,y,t){if((t-(PCV.zT||t))<0.45)return;
 // ---------- text hints: one short line at the bottom that breathes, only until you have done it ----------
 const TH={txt:null,t0:0};
 function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
-  if(v==='door')return sn.door?null:'Trascina la maniglia in giù per entrare';
+  if(v==='door'){if(S.introT!==undefined&&t-S.introT<4.2)return null;if(DOOR.peep)return sn.peepnext?'Tocca fuori per chiudere':'Tocca per vedere chi altro c\'è';if(!sn.peep)return 'Qualcuno è alla porta, tocca lo spioncino';return sn.door?null:'Trascina la maniglia in giù per entrare';}
   if(v==='room'){if(S.life<=0)return null;
     if(!S.focus){if(!sn.room)return 'Scorri per guardarti intorno';if(!sn.focus)return 'Tocca un oggetto per avvicinarti';return null;}
     if(S.focusT<1)return null;const id=S.focus.id;
@@ -692,10 +734,12 @@ function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t
   lines.forEach((l,i)=>{const lx=Math.round(90-tw7(l)/2),ly=y0+i*11;glyphs7(l,(px,py)=>{if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+c[0]*al;out[j+1]=out[j+1]*(1-al)+c[1]*al;out[j+2]=out[j+2]*(1-al)+c[2]*al;},lx,ly);});}
 function uiTick(t){if(S.view!=='pc'){PCV.zT=null;PCV.start=false;}}
 
-// ---------- logo: Analog with the l as a lit candle ----------
-function drawLogo(s,x,y,col,t,lit=true){let cx=x+tw7('Ana')+1;s.txt7(x,y,'Ana',col);s.fill(cx,y,cx,y+6,[236,226,198]);s.p(cx,y-1,[60,50,44]);
-  if(lit){const fl=Math.floor((t||0)*6)%3===0?1:0;s.p(cx,y-2,[240,140,50]);s.p(cx,y-3,[255,200,90]);s.p(cx,y-4-fl,[255,240,190]);s.p(cx-1,y-3,[255,200,90]);s.p(cx+1,y-3,[255,200,90]);s.p(cx,y-5-fl,[255,200,90]);}
-  cx+=2;s.txt7(cx,y,'og',col);const tx=cx+tw7('og')+1;s.fill(tx,y,tx+2,y,col);s.fill(tx+1,y,tx+1,y+2,col);}
+// ---------- logo: Analog with the l as a lit candle (same drawing as Diego's chosen sketch) ----------
+function txtTrim(s,x,y,str,c){for(const ch of str){const g=F7[ch]||F7['?'];let wm=0;for(let j=0;j<9;j++)for(let i=0;i<g[j].length;i++)if(g[j][i]==='#'){s.p(x+i,y+j,c);wm=Math.max(wm,i+1);}x+=(wm||3)+1;}return x;}
+const logoW=()=>{const fake={p(){}};let x=txtTrim(fake,0,0,'Ana',[0,0,0]);x+=2;x=txtTrim(fake,x,0,'og',[0,0,0]);return txtTrim(fake,x+1,0,'™',[0,0,0])-1;};
+function drawLogo(s,x,y,col,t,lit=true){x=txtTrim(s,x,y,'Ana',col);const lx=x;for(let yy=y;yy<y+7;yy++)s.p(lx,yy,[232,222,196]);s.p(lx,y-1,[60,50,44]);
+  if(lit){const fy=y-2;[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>s.p(lx+dx,fy+dy,c));}
+  x+=2;x=txtTrim(s,x,y,'og',col);txtTrim(s,x+1,y-2,'™',col);}
 // ---------- transitions (style D) ----------
 const TMP=new Float32Array(W*H*3);
 function startTrans(to){const A=new Float32Array(BUF);S.trans={A,to,t0:performance.now()/1000};}
@@ -821,7 +865,7 @@ function frame(){const t=performance.now()/1000,dt=Math.min(0.05,t-last);last=t;
   if(S.focus)S.focusT=Math.min(1,S.focusT+dt*3);
   if(S.camTarget!==undefined&&S.focus){S.camX+=(S.camTarget-S.camX)*Math.min(1,dt*6);}
   if(!P&&!S.focus&&S.view==='room'){S.camX+=S.vx*dt;S.vx*=Math.pow(0.04,dt);if(S.camX<0){S.camX+=(0-S.camX)*Math.min(1,dt*10);S.vx=0;}if(S.camX>RW_-W){S.camX+=(RW_-W-S.camX)*Math.min(1,dt*10);S.vx=0;}}
-  if(S.view==='room'&&!S.trans&&!P&&t-(S.idle||t)>90){S.focus=null;DOOR.ang=0;DOOR.peep=false;DOOR.note=null;startTrans('door');}
+  if(S.view==='room'&&!S.trans&&!P&&t-(S.idle||t)>90){S.focus=null;DOOR.ang=0;DOOR.peep=false;startTrans('door');}
   CK.spring=prem('wind')?1:Math.max(0,CK.spring-dt/180);{const d=new Date(),h=d.getHours()%12+d.getMinutes()/60,key=d.toDateString()+d.getHours();if(CK.active&&CK.spring>0&&Math.abs(h-CK.alarm)<1/120&&CK.rang!==key){CK.rang=key;ringNow(t);}}
   if(S.playing&&MS.inDisc!==null){const du=MS.dust[MS.inDisc]??dustDefault();if(du>0&&Math.random()<dt*du/14*0.25){SFX.skip();buzz(12);MS.skipT=t;}PL.el+=dt;if(PL.el>=PL.len){PL.el=0;PL.track=(PL.track+1)%ALB[MS.inDisc].n;startMusic();}schedMusic();}
   const target=(!reduce&&MS.mode!=='drag'&&MS.front===null)?S.tilt*3:0;MS.slide+=(target-MS.slide)*Math.min(1,dt*4);
