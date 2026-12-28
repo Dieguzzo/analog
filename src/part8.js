@@ -30,31 +30,45 @@ function doorMove(x,y){if(DOOR.drag)DOOR.ang=clamp((y-DOOR.drag.y0)*2.2,0,55);}
 function doorUp(x,y,t,tap){if(DOOR.drag){DOOR.drag=null;if(DOOR.ang>35){DOOR.openT=t;UI.seen.door=true;SFX.door();}else DOOR.ang=0;return;}
   if(!tap||DOOR.eat)return;if(Math.hypot(x-90,y-118)<12){DOOR.peep=true;return;}NOTES.forEach((n,i)=>{if(x>=n.x-4&&x<=n.x+38&&y>=362&&y<=386)DOOR.note=i;});}
 // ---------- 4. the alarm clock up close ----------
-var CK={alarm:7.5,active:true,spring:0.6,ringT:null,drag:null,keyA:0,rangToday:null};
+var CK={alarm:7.5,active:true,spring:0.6,ringT:null,drag:null,keyA:0,rangToday:null,style:(()=>{try{const m=location.search.match(/sveglia=([abc])/i);return m?m[1].toUpperCase():'A';}catch(e){return 'A';}})()};
 let MCLK=null;
-function prepClock(){const r=new M(W,H);r.rect(0,0,W-1,H-1,8);for(let y=4;y<H;y+=6)r.orow(0,W-1,y,((y/6|0)%2)?1:-1);
-  r.ell(26,96,76,140,16);r.ell(104,96,154,140,16);r.box(84,104,96,116,16);
-  r.ell(16,126,164,276,16);r.ell(30,140,150,262,17);r.line(48,262,34,300,16);r.line(49,262,35,300,16);r.line(132,262,146,300,16);r.line(131,262,145,300,16);
-  for(let a=0;a<60;a++){const an=a/60*2*Math.PI,R=a%5?56:52;for(let rr=R;rr<=57;rr++)r.set(90+Math.round(rr*Math.sin(an)),201-Math.round(rr*Math.cos(an)),18,0);}
-  r.text(85,149,'12',18);r.text(136,199,'3',18);r.text(89,247,'6',18);r.text(42,199,'9',18);
-  const out=new Float32Array(W*H*3);litInto(r,[[-10,150,1.0,90],[90,200,0.4,90]],0.12,out);MCLK={map:r,base:out};}
+// three looks for the alarm clock (references in the Obsidian note)
+// A twin bell, chrome (classic wind-up, Westclox/Acctim type)  B Big Ben style 5 by Henry Dreyfuss, 1939  C Braun AB, Rams and Lubs
+const CKS={A:{btn:[80,112,100,124],tick:18,hand:[40,34,34],sec:[178,44,36],al:[226,176,52],num:[40,34,34]},
+           B:{btn:[82,116,98,126],tick:18,hand:[30,26,26],sec:[178,44,36],al:[226,176,52],num:[30,26,26]},
+           C:{btn:[124,124,148,132],tick:41,hand:[236,230,214],sec:[244,200,40],al:[120,200,90],num:[236,230,214]}};
+function prepClock(){const r=new M(W,H),st=CK.style;
+  for(let x=0;x<W;x+=8){r.rect(x,0,x+3,291,1);r.rect(x+4,0,x+7,291,2);}
+  r.rect(0,292,W-1,H-1,8);r.orow(0,W-1,292,2);r.orow(0,W-1,293,1);for(let y=298;y<H;y+=5)r.orow(0,W-1,y,(y%2)?1:-1);
+  r.ell(26,286,154,300,9,false);
+  if(st==='A'){r.ell(20,90,80,144,43);r.ell(100,90,160,144,43);r.rect(88,96,92,124,18);r.ell(83,90,97,102,30);
+    for(const [x0,x1] of [[50,36],[130,144]])for(let w=-2;w<=2;w++)r.line(x0+w,258,x1+w,292,43);r.ell(30,288,44,295,43);r.ell(136,288,150,295,43);
+    r.ell(17,128,163,274,43);r.ell(25,136,155,266,30);r.ell(31,142,149,260,17,false);}
+  if(st==='B'){r.box(44,256,136,286,31);r.rect(40,284,140,291,15);r.orow(40,140,284,1);
+    r.ell(15,126,165,276,31);r.ell(23,134,157,268,15);r.ell(29,140,151,262,41,false);}
+  if(st==='C'){r.box(20,132,160,270,31);r.orow(20,160,132,2);r.rect(24,270,156,276,42);r.rect(30,140,150,262,18);r.ocol(30,140,262,-1);r.orow(30,150,140,-1);}
+  const T=CKS[st].tick;for(let a=0;a<60;a++){const an=a/60*2*Math.PI,R=a%5?54:49;for(let rr=R;rr<=56;rr++)r.set(90+Math.round(rr*Math.sin(an)),201-Math.round(rr*Math.cos(an)),T,0);}
+  const out=new Float32Array(W*H*3);litInto(r,[[-10,150,1.0,95],[90,200,0.35,90]],0.12,out);MCLK={map:r,base:out};}
 const ckTime=()=>{const h=Math.floor(CK.alarm)%12||12,m=Math.round((CK.alarm%1)*60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');};
 function renderClock(t,out){if(!MCLK)prepClock();out.set(MCLK.base);const s=new RGB(W,H,out);
   const ring=CK.ringT!==null&&t-CK.ringT<1.6,sh=ring?(Math.floor(t*30)%2?1:-1):0;
   if(sh){const c=new Float32Array(out);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const sx=clamp(x-sh,0,W-1),j=(y*W+x)*3,k=(y*W+sx)*3;out[j]=c[k];out[j+1]=c[k+1];out[j+2]=c[k+2];}}
+  const C=CKS[CK.style],[b0,b1,b2,b3]=C.btn;
+  {const nums=CK.style==='A'?[12,3,6,9]:CK.style==='B'?[12,1,2,3,4,5,6,7,8,9,10,11]:[];const R=CK.style==='A'?40:42;nums.forEach(n=>{const an=(n%12)/12*2*Math.PI,str=String(n);s.txt7(Math.round(90+R*Math.sin(an)-tw7(str)/2),Math.round(201-R*Math.cos(an)-3),str,C.num);});
+   if(CK.style==='C')s.txt7(90-tw7('analog')/2,166,'analog',[150,144,130]);}
   // stop button (up = alarm armed)
-  s.fill(78,CK.active?112:117,102,124,RW[15][CK.active?4:2]);s.fill(78,CK.active?112:117,102,CK.active?113:118,RW[15][5]);
-  if(ring){s.fill(87+(Math.floor(t*30)%2?-6:6),100,93+(Math.floor(t*30)%2?-6:6),106,RW[15][4]);}
+  s.fill(b0,CK.active?b1:b1+4,b2,b3,RW[CK.style==='A'?30:CK.style==='B'?15:42][CK.active?4:2]);s.fill(b0,CK.active?b1:b1+4,b2,CK.active?b1+1:b1+5,[255,246,220]);
+  if(ring&&CK.style==='A'){s.fill(87+(Math.floor(t*30)%2?-6:6),100,93+(Math.floor(t*30)%2?-6:6),106,RW[15][4]);}
   // winding key on the side, wide brass butterfly that turns while you drag
   {const ka=CK.keyA,hh=Math.max(2,Math.round(15*Math.abs(Math.cos(ka)))),br=[214,170,72],dk=[110,80,34];s.fill(160,197,167,205,dk);s.fill(167,201-hh-1,179,201+hh+1,dk);s.fill(168,201-hh,178,201+hh,br);s.fill(169,201-hh,170,201+hh,[246,214,130]);
    if(!UI.seen.clock){const p=(t%1.2)/1.2;for(let i=0;i<3;i++){const y=222+i*3+Math.round(p*6);s.p(173-i,y-i,br);s.p(173+i,y-i,br);}}}
   const d=new Date(),hr=(d.getHours()%12+d.getMinutes()/60)/12*2*Math.PI,mn=(d.getMinutes()+d.getSeconds()/60)/60*2*Math.PI,sc=(CK.spring>0?d.getSeconds():CK.stopSec||0)/60*2*Math.PI;
   if(CK.spring<=0&&CK.stopSec===undefined)CK.stopSec=d.getSeconds();if(CK.spring>0)CK.stopSec=undefined;
-  thickLine(s,90+sh,201,90+sh+30*Math.sin(hr),201-30*Math.cos(hr),[40,34,34],3);thickLine(s,90+sh,201,90+sh+46*Math.sin(mn),201-46*Math.cos(mn),[40,34,34],2);
+  thickLine(s,90+sh,201,90+sh+30*Math.sin(hr),201-30*Math.cos(hr),C.hand,3);thickLine(s,90+sh,201,90+sh+44*Math.sin(mn),201-44*Math.cos(mn),C.hand,2);
   // alarm hand: gold, with a round knob you can grab
-  const al=CK.alarm/12*2*Math.PI,kx=Math.round(90+sh+38*Math.sin(al)),ky=Math.round(201-38*Math.cos(al)),gold=CK.active?[226,176,52]:[170,150,110];
+  const al=CK.alarm/12*2*Math.PI,kx=Math.round(90+sh+38*Math.sin(al)),ky=Math.round(201-38*Math.cos(al)),gold=CK.active?C.al:[170,150,110];
   thickLine(s,90+sh,201,kx,ky,gold,2);for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++){const r=Math.hypot(x,y);if(r<=6)s.p(kx+x,ky+y,r>4.9?[70,50,20]:gold);}s.p(kx-2,ky-2,[255,240,190]);s.p(kx-1,ky-2,[255,240,190]);
-  thickLine(s,90+sh,201,90+sh+50*Math.sin(sc),201-50*Math.cos(sc),[178,44,36],1);s.fill(88+sh,199,92+sh,203,[40,34,34]);
+  thickLine(s,90+sh,201,90+sh+50*Math.sin(sc),201-50*Math.cos(sc),C.sec,1);s.fill(88+sh,199,92+sh,203,C.hand);
   // paper tag: alarm time, on/off switch, charge
   const P0=RW[17][4];s.dim(28,302,156,362,0.6);s.fill(24,298,152,358,P0);
   s.txt7(32,304,'Sveglia',[110,100,86]);txt7big(s,32,315,ckTime(),CK.drag&&CK.drag.k==='hand'?[178,44,36]:PW.tx,2);
@@ -70,7 +84,7 @@ function clockDown(x,y,t){if(x>=148&&y>=176&&y<=232){CK.drag={k:'key',y0:y,last:
 function setAlarm(x,y){let a=Math.atan2(x-90,-(y-201));if(a<0)a+=2*Math.PI;let h=a/(2*Math.PI)*12;h=Math.round(h*12)/12;CK.alarm=h;}
 function clockMove(x,y){if(!CK.drag)return;if(CK.drag.k==='hand'){setAlarm(x,y);UI.seen.alarm=true;}else{const dy=y-CK.drag.last;if(Math.abs(dy)>3){CK.keyA+=dy*0.15;CK.spring=clamp(CK.spring+Math.abs(dy)*0.004,0,1);CK.drag.last=y;UI.seen.clock=true;if(Math.random()<0.4){SFX.tick();buzz(4);}}}}
 function clockUp(x,y,t,tap){const was=CK.drag;CK.drag=null;if(was&&was.k==='key'&&CK.spring-(was.s0??CK.spring)>0.12)ritual('clock');if(!tap||was&&was.k==='key')return;
-  if(x>=74&&x<=106&&y>=96&&y<=128){if(CK.ringT!==null&&t-CK.ringT<1.6){CK.ringT=null;SFX.click();return;}CK.active=!CK.active;SFX.click();return;}
+  if(x>=CKS[CK.style].btn[0]-6&&x<=CKS[CK.style].btn[2]+6&&y>=CKS[CK.style].btn[1]-12&&y<=CKS[CK.style].btn[3]+6){if(CK.ringT!==null&&t-CK.ringT<1.6){CK.ringT=null;SFX.click();return;}CK.active=!CK.active;SFX.click();return;}
   if(x>=104&&x<=156&&y>=298&&y<=340){CK.active=!CK.active;UI.seen.toggle=true;SFX.click();buzz(10);return;}
   if((Math.hypot(x-51,y-118)<26)||(Math.hypot(x-129,y-118)<26))ringNow(t);}
 function ringNow(t){if(CK.spring<=0){beep(140,0.08,0,0.04,'triangle');CK.thud=t;return;}CK.ringT=t;if(AC){const now=AC.currentTime;for(let i=0;i<12;i++)beep(i%2?1400:1250,0.07,now+i*0.12,0.03);}}

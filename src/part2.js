@@ -74,6 +74,4 @@ function buildRoom(life){
   r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);r.box(90,250,146,255,10);r.box(45,250,57,253,19);
   // CD drawer
   r.box(6,284,58,318,9);r.box(24,302,40,305,15);r.rect(22,288,42,295,17);r.ell(29,288,35,294,32);r.set(32,291,18,0);
-  // drawer under PC is gone; cable from the clock
-  r.line(237,252,240,262,18);r.line(240,262,241,300,18);r.line(241,300,239,350,18);r.line(239,350,240,389,18);
   return r;}

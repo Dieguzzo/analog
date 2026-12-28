@@ -31,8 +31,13 @@ function ritual(k){HABIT[k]=(HABIT[k]||0)+1;const cost=0.035+0.006*Math.min(HABI
 function flareFx(out,t){if(!S.flareT)return;const p=(t-S.flareT)/0.5;if(p>1)return;const k=1-0.18*Math.sin(p*Math.PI);for(let i=0;i<out.length;i++)out[i]*=k;}
 // the question appears when the candle is gone
 const QUESTION=['When the system','sells back','what it took away,','what is still ours?'];
-function questionFx(out,t){if(S.view!=='room'||S.life>0||!S.deadT)return;const p=t-S.deadT-1.2;if(p<0)return;const s=new RGB(W,H,out);let n=Math.floor(p*18);
-  s.dim(10,112,170,190,0.25);QUESTION.forEach((l,i)=>{const show=l.slice(0,Math.max(0,n));n-=l.length;s.txt7(90-tw7(l)/2,120+i*16,show,[238,226,198]);});}
+function questionFx(out,t){if(S.view!=='room'||S.life>0||!S.deadT)return;const p0=t-S.deadT,k=clamp(p0/1.4,0,1);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]=8;out[j+1]=7;out[j+2]=9;}
+  if(p0<1.8)return;const s=new RGB(W,H,out),c=[238,226,198];let n=Math.floor((p0-1.8)*16),done=true;
+  QUESTION.forEach((l,i)=>{const show=l.slice(0,Math.max(0,n));if(n<l.length)done=false;const y=150+i*16,x=Math.round(90-tw7(l)/2);s.txt7(x,y,show,c);
+    if(n>=0&&n<l.length&&Math.floor(t*3)%2)s.fill(x+tw7(show)+1,y,x+tw7(show)+4,y+6,c);n-=l.length;});
+  if(done){const q=p0-1.8-QUESTION.join('').length/16;if(q>1.5){const a=clamp((q-1.5)/0.8,0,1)*(0.55+0.45*Math.cos((q-1.5)*2.2)),c2=[214,180,96],l='Candela nuova, 2,99 al mese';
+    glyphs7(l,(px,py)=>{const j=(py*W+px)*3;out[j]=out[j]*(1-a)+c2[0]*a;out[j+1]=out[j+1]*(1-a)+c2[1]*a;out[j+2]=out[j+2]*(1-a)+c2[2]*a;},Math.round(90-tw7(l)/2),300);S.deadReady=true;}}}
 // ---------- sensors (real ones on GitHub Pages, fallbacks everywhere else) ----------
 const SENS={mic:null,micLevel:0,blowT:0,charging:null,faceDown:false};
 async function askMic(){if(SENS.mic!==null)return;SENS.mic=false;try{const st=await navigator.mediaDevices.getUserMedia({audio:true});unlockAudio();const src=AC.createMediaStreamSource(st),an=AC.createAnalyser();an.fftSize=512;src.connect(an);const d=new Uint8Array(an.frequencyBinCount);

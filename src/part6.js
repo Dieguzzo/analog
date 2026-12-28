@@ -80,7 +80,7 @@ cv.addEventListener('pointerup',e=>{if(!P)return;const [x,y]=toInt(e);const t=pe
     else if(tap)tapMusic(x,y,t);
     MS.press=null;}
   P=null;});
-function tapRoom(wx,y){const id=hitRoom(wx,y);
+function tapRoom(wx,y){if(S.life<=0&&S.deadReady){S.deadReady=false;S.deadT=0;goView('board');return;}if(S.life<=0)return;const id=hitRoom(wx,y);
   if(S.focus){const t=performance.now()/1000;
     if(S.focus.id==='pc'&&wx>=142&&wx<=162&&y>=214&&y<=236){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';}return;}
     if(S.focus.id==='pc'&&S.pc==='on'&&wx>=79&&wx<=158&&y>=139&&y<=211){UI.seen.in_pc=true;goPC();return;}
@@ -136,4 +136,4 @@ function frame(){const t=performance.now()/1000,dt=Math.min(0.05,t-last);last=t;
 function fit(){const k=Math.min(innerHeight/H,innerWidth/W);cv.style.width=(W*k)+'px';cv.style.height=(H*k)+'px';}
 addEventListener('resize',fit);fit();
 prepRoom(true);prepMusic();prepSpot();requestAnimationFrame(frame);
-window.__S=S;window.ritual=ritual;window.blowDust=blowDust;window.openCase=openCase;window.prepRoom=prepRoom;window.__MS=MS;window.__PL=PL;window.__PCV=PCV;
+window.__S=S;window.ritual=ritual;window.UI=UI;window.blowDust=blowDust;window.openCase=openCase;window.prepRoom=prepRoom;window.__MS=MS;window.__PL=PL;window.__PCV=PCV;

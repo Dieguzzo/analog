@@ -7,9 +7,17 @@ function prepRoom(force){
   const occ=[[68,128,168,236],[200,212,238,256],[45,221,57,253],[250,200,272,214],[100,237,136,255]];
   const inOcc=(x,y)=>occ.some(o=>x>=o[0]&&x<=o[2]&&y>=o[1]&&y<=o[3]);
   const night=isNight();const rad=26+16*S.life;
+  // soft shadows: the flame is a small area light (5 samples), visibility computed on a coarse grid and interpolated
+  const G=3,gw=Math.ceil(RW_/G)+1,gh=Math.ceil(253/G)+1,VG=new Float32Array(gw*gh),SL=[[0,0],[-4,1],[4,1],[0,-4],[0,4]];
+  for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const x=gx*G,y=gy*G;let v=0;if(inOcc(x,y)){VG[gy*gw+gx]=1;continue;}
+    for(const [sx,sy] of SL){const lx=fx+sx,ly=fy+sy,len=Math.hypot(lx-x,ly-y),n=Math.max(1,Math.floor(len/2));let ok=1;
+      for(let k=1;k<n;k++){const t=k/n;if(inOcc(Math.round(x+(lx-x)*t),Math.round(y+(ly-y)*t))){ok=0;break;}}v+=ok;}
+    VG[gy*gw+gx]=v/SL.length;}
+  const vis=(x,y)=>{const gx=x/G,gy=y/G,x0=Math.floor(gx),y0=Math.floor(gy),ax=gx-x0,ay=gy-y0,x1=Math.min(gw-1,x0+1),y1=Math.min(gh-1,y0+1);
+    return (VG[y0*gw+x0]*(1-ax)+VG[y0*gw+x1]*ax)*(1-ay)+(VG[y1*gw+x0]*(1-ax)+VG[y1*gw+x1]*ax)*ay;};
   for(let y=0;y<H;y++)for(let x=0;x<RW_;x++){const i=y*RW_+x;
     const d=Math.hypot(x-fx,y-fy);let Lc=1.25/(1+(d/rad)**2);
-    if(y<253&&!inOcc(x,y)){for(let k=0;k<20;k++){const t=0.08+k*0.026;if(inOcc(Math.round(x+(fx-x)*t),Math.round(y+(fy-y)*t))){Lc*=0.35;break;}}}
+    if(y<253&&!inOcc(x,y))Lc*=0.45+0.55*vis(x,y);
     RL.Lc[i]=Lc;
     const dx=Math.max(79-x,x-158,0),dy=Math.max(139-y,y-211,0);let Ls=0.5/(1+(Math.hypot(dx,dy)/22)**2);if(y<129)Ls*=0.6;const m=room.m[i];if(m===10||m===11)Ls*=0.15;RL.Ls[i]=Ls;
     const dw=Math.hypot(x-120,(y-58)*0.8);RL.Lw[i]=(night?0.17:0.55)/(1+(dw/(night?62:70))**2);
@@ -34,7 +42,6 @@ function renderRoom(t,out){
   // pending wax drips, one after the other, on the side of the candle
   if(S.drips>0){if(!S.dripT)S.dripT=t;const p=(t-S.dripT)/1.1;if(p>=1){S.drips--;S.dripT=S.drips>0?t:0;}else{const y=Math.round(ROOM.candleTop+2+p*(250-ROOM.candleTop));P(195,y,[232,222,196]);P(195,y-1,[214,204,180]);}}
   P(ROOM.flameX,ROOM.candleTop-2,[40,30,30]);P(ROOM.flameX,ROOM.candleTop-1,[40,30,30]);
-  if(SENS.charging){P(241,388,[120,255,120]);P(242,388,[120,255,120]);}
   {const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);for(let y=224;y<228;y++)for(let x=150;x<154;x++)P(x,y,c);}
   if(S.playing){P(38,247,[120,255,120]);P(39,247,[120,255,120]);}
   if(isNight()){for(const [x,y] of [[92,30],[104,40],[130,28],[146,44],[96,72],[140,80],[110,66],[124,38]])P(x,y,[200,200,230]);for(let y=30;y<35;y++)for(let x=136;x<141;x++)P(x,y,[230,226,200]);}
