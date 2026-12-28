@@ -30,35 +30,44 @@ function doorMove(x,y){if(DOOR.drag)DOOR.ang=clamp((y-DOOR.drag.y0)*2.2,0,55);}
 function doorUp(x,y,t,tap){if(DOOR.drag){DOOR.drag=null;if(DOOR.ang>35){DOOR.openT=t;UI.seen.door=true;SFX.door();}else DOOR.ang=0;return;}
   if(!tap||DOOR.eat)return;if(Math.hypot(x-90,y-118)<12){DOOR.peep=true;return;}NOTES.forEach((n,i)=>{if(x>=n.x-4&&x<=n.x+38&&y>=362&&y<=386)DOOR.note=i;});}
 // ---------- 4. the alarm clock up close ----------
-var CK={alarm:7.5,active:true,spring:0.6,ringT:null,drag:null,keyA:0,rangToday:null,style:(()=>{try{const m=location.search.match(/sveglia=([abc])/i);return m?m[1].toUpperCase():'A';}catch(e){return 'A';}})()};
+var CK={alarm:7.5,active:true,spring:0.6,ringT:null,drag:null,keyA:0,rangToday:null,style:(()=>{try{const m=location.search.match(/sveglia=([abc])/i);return m?m[1].toUpperCase():'C';}catch(e){return 'A';}})()};
 let MCLK=null;
 // three looks for the alarm clock (references in the Obsidian note)
 // A twin bell, chrome (classic wind-up, Westclox/Acctim type)  B Big Ben style 5 by Henry Dreyfuss, 1939  C Braun AB, Rams and Lubs
-const CKS={A:{btn:[80,112,100,124],tick:18,hand:[40,34,34],sec:[178,44,36],al:[226,176,52],num:[40,34,34]},
+const CKS={A:{btn:[80,112,100,120],tick:18,hand:[40,34,34],sec:[178,44,36],al:[226,176,52],num:[40,34,34]},
            B:{btn:[82,116,98,126],tick:18,hand:[30,26,26],sec:[178,44,36],al:[226,176,52],num:[30,26,26]},
            C:{btn:[124,124,148,132],tick:41,hand:[236,230,214],sec:[244,200,40],al:[120,200,90],num:[236,230,214]}};
 function prepClock(){const r=new M(W,H),st=CK.style;
   for(let x=0;x<W;x+=8){r.rect(x,0,x+3,291,1);r.rect(x+4,0,x+7,291,2);}
   r.rect(0,292,W-1,H-1,8);r.orow(0,W-1,292,2);r.orow(0,W-1,293,1);for(let y=298;y<H;y+=5)r.orow(0,W-1,y,(y%2)?1:-1);
   r.ell(26,286,154,300,9,false);
-  if(st==='A'){r.ell(20,90,80,144,43);r.ell(100,90,160,144,43);r.rect(88,96,92,124,18);r.ell(83,90,97,102,30);
-    for(const [x0,x1] of [[50,36],[130,144]])for(let w=-2;w<=2;w++)r.line(x0+w,258,x1+w,292,43);r.ell(30,288,44,295,43);r.ell(136,288,150,295,43);
-    r.ell(17,128,163,274,43);r.ell(25,136,155,266,30);r.ell(31,142,149,260,17,false);}
+  if(st==='A'){ // twin bell like the reference photo: carry handle, two half-dome bells tilted out, small hammer in the middle
+    const dome=(cx,cy,rx,ry,ang,m)=>{const ca=Math.cos(ang),sa=Math.sin(ang);for(let y=cy-rx-4;y<=cy+rx+4;y++)for(let x=cx-rx-4;x<=cx+rx+4;x++){const dx=x-cx,dy=y-cy,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;
+      if(v<=1&&v>=-ry&&(u/rx)**2+(v/ry)**2<=1){const o=v>-1?-2:(u+v<-rx*0.6?1:(u>rx*0.45?-1:0));r.set(x,y,m,o);}}};
+    // handle: thick chrome arc between the bell knobs
+    for(let a=0;a<=180;a+=0.5){const an=a*Math.PI/180;for(let w=0;w<3;w++){r.set(90+Math.cos(an)*(46-w),104-Math.sin(an)*(38-w),43,w===0?1:w===2?-1:0);}}
+    for(let w=0;w<3;w++){r.line(44+w,104,46+w,112,43);r.line(134+w,104,132+w,112,43);}
+    dome(47,128,28,20,-0.42,43);dome(133,128,28,20,0.42,43);
+    r.ell(30,104,38,112,30);r.ell(142,104,150,112,30);
+    r.line(60,134,66,146,43);r.line(61,134,67,146,43);r.line(120,134,114,146,43);r.line(119,134,113,146,43);
+    r.box(80,112,100,120,30);r.orow(80,100,116,1);r.rect(89,121,91,132,43);
+    for(const [x0,x1] of [[52,40],[128,140]])for(let w=-2;w<=2;w++)r.line(x0+w,262,x1+w,286,43);r.ell(34,282,46,292,30);r.ell(134,282,146,292,30);
+    r.ell(17,130,163,276,43);r.ell(22,135,158,271,30,false);r.ell(27,140,153,266,43);r.ell(31,144,149,262,17,false);}
   if(st==='B'){r.box(44,256,136,286,31);r.rect(40,284,140,291,15);r.orow(40,140,284,1);
     r.ell(15,126,165,276,31);r.ell(23,134,157,268,15);r.ell(29,140,151,262,41,false);}
   if(st==='C'){r.box(20,132,160,270,31);r.orow(20,160,132,2);r.rect(24,270,156,276,42);r.rect(30,140,150,262,18);r.ocol(30,140,262,-1);r.orow(30,150,140,-1);}
-  const T=CKS[st].tick;for(let a=0;a<60;a++){const an=a/60*2*Math.PI,R=a%5?54:49;for(let rr=R;rr<=56;rr++)r.set(90+Math.round(rr*Math.sin(an)),201-Math.round(rr*Math.cos(an)),T,0);}
+  const T=CKS[st].tick;if(st==='A'){for(let a=0;a<60;a++){const an=a/60*2*Math.PI,R=53;if(a%5)r.set(90+Math.round(R*Math.sin(an)),201-Math.round(R*Math.cos(an)),18,0);else r.rect(89+Math.round(R*Math.sin(an)),200-Math.round(R*Math.cos(an)),90+Math.round(R*Math.sin(an)),201-Math.round(R*Math.cos(an)),18);}}else for(let a=0;a<60;a++){const an=a/60*2*Math.PI,R=a%5?54:49;for(let rr=R;rr<=56;rr++)r.set(90+Math.round(rr*Math.sin(an)),201-Math.round(rr*Math.cos(an)),T,0);}
   const out=new Float32Array(W*H*3);litInto(r,[[-10,150,1.0,95],[90,200,0.35,90]],0.12,out);MCLK={map:r,base:out};}
 const ckTime=()=>{const h=Math.floor(CK.alarm)%12||12,m=Math.round((CK.alarm%1)*60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');};
 function renderClock(t,out){if(!MCLK)prepClock();out.set(MCLK.base);const s=new RGB(W,H,out);
   const ring=CK.ringT!==null&&t-CK.ringT<1.6,sh=ring?(Math.floor(t*30)%2?1:-1):0;
   if(sh){const c=new Float32Array(out);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const sx=clamp(x-sh,0,W-1),j=(y*W+x)*3,k=(y*W+sx)*3;out[j]=c[k];out[j+1]=c[k+1];out[j+2]=c[k+2];}}
   const C=CKS[CK.style],[b0,b1,b2,b3]=C.btn;
-  {const nums=CK.style==='A'?[12,3,6,9]:CK.style==='B'?[12,1,2,3,4,5,6,7,8,9,10,11]:[];const R=CK.style==='A'?40:42;nums.forEach(n=>{const an=(n%12)/12*2*Math.PI,str=String(n);s.txt7(Math.round(90+R*Math.sin(an)-tw7(str)/2),Math.round(201-R*Math.cos(an)-3),str,C.num);});
+  {const nums=CK.style==='A'?[12,1,2,3,4,5,6,7,8,9,10,11]:CK.style==='B'?[12,1,2,3,4,5,6,7,8,9,10,11]:[];const R=CK.style==='A'?42:42;nums.forEach(n=>{const an=(n%12)/12*2*Math.PI,str=String(n),nx=Math.round(90+R*Math.sin(an)-tw7(str)/2),ny=Math.round(201-R*Math.cos(an)-3);s.txt7(nx,ny,str,C.num);if(CK.style==='A')s.txt7(nx+1,ny,str,C.num);});
    if(CK.style==='C')s.txt7(90-tw7('analog')/2,166,'analog',[150,144,130]);}
   // stop button (up = alarm armed)
   s.fill(b0,CK.active?b1:b1+4,b2,b3,RW[CK.style==='A'?30:CK.style==='B'?15:42][CK.active?4:2]);s.fill(b0,CK.active?b1:b1+4,b2,CK.active?b1+1:b1+5,[255,246,220]);
-  if(ring&&CK.style==='A'){s.fill(87+(Math.floor(t*30)%2?-6:6),100,93+(Math.floor(t*30)%2?-6:6),106,RW[15][4]);}
+  if(ring&&CK.style==='A'){const o=Math.floor(t*30)%2?-5:5;s.fill(80+o,112,100+o,120,RW[30][4]);}
   // winding key on the side, wide brass butterfly that turns while you drag
   {const ka=CK.keyA,hh=Math.max(2,Math.round(15*Math.abs(Math.cos(ka)))),br=[214,170,72],dk=[110,80,34];s.fill(160,197,167,205,dk);s.fill(167,201-hh-1,179,201+hh+1,dk);s.fill(168,201-hh,178,201+hh,br);s.fill(169,201-hh,170,201+hh,[246,214,130]);
    if(!UI.seen.clock){const p=(t%1.2)/1.2;for(let i=0;i<3;i++){const y=222+i*3+Math.round(p*6);s.p(173-i,y-i,br);s.p(173+i,y-i,br);}}}
