@@ -8,7 +8,7 @@ const NOTES=[{x:44,t:['Messaggio','21:14'],b:'Ci sei stasera?'},{x:98,t:['Chiama
 let MDOOR=null;
 function prepDoor(){const r=new M(W,H);for(let x=0;x<W;x+=8){r.rect(x,0,x+3,H-1,1);r.rect(x+4,0,x+7,H-1,2);}
   r.box(12,32,168,378,19);r.rect(18,38,162,377,3);for(const [a,b,c,d] of [[28,50,152,170],[28,190,152,360]]){r.box(a,b,c,d,3,true);}
-  r.box(64,78,116,92,15);r.text(73,82,'ANALOG',18);r.ell(84,112,96,124,43);r.ell(87,115,93,121,18,false);
+  r.box(60,76,120,94,15);r.ell(84,112,96,124,43);r.ell(87,115,93,121,18,false);
   r.ell(128,193,140,205,15);r.rect(0,378,W-1,H-1,44);r.box(36,378,144,389,46);
   const out=new Float32Array(W*H*3);litInto(r,[[90,-10,1.1,90],[90,260,0.35,90]],0.08,out);MDOOR={map:r,base:out};}
 function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
@@ -17,6 +17,7 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
     const w=Math.max(1,Math.round(144*Math.cos(p*Math.PI/2)));for(let y=38;y<=377;y++)for(let x=0;x<w;x++){const sx=18+Math.floor(x/w*144),j=(y*W+sx)*3,k=(y*W+18+x)*3,sh=0.75+0.25*(1-p);out[k]=MDOOR.base[j]*sh;out[k+1]=MDOOR.base[j+1]*sh;out[k+2]=MDOOR.base[j+2]*sh;}
     if(p>=1){S.view='room';DOOR.openT=null;DOOR.ang=0;}return;}
   out.set(MDOOR.base);
+  {const lw=tw7('Ana')+4+tw7('og')+4;drawLogo(s,90-(lw>>1),82,[60,40,20],t);}
   const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');txt7big(s,90-tw7(hm),6,hm,[240,230,206],2);
   NOTES.forEach(n=>{s.fill(n.x,370,n.x+34,377,RW[17][3]);s.fill(n.x,369,n.x+34,369,RW[17][4]);});
   const a=DOOR.ang*Math.PI/180;thickLine(s,134,199,134+22*Math.cos(a),199+22*Math.sin(a),RW[15][4],3);s.fill(132,197,136,201,RW[15][5]);

@@ -9,7 +9,7 @@ function drawOSFull(t){const s=new RGB(W,H);s.fill(0,0,W-1,H-1,PW.desk);
     if(i<5)for(let x=x0+8;x<x1-8;x+=2)s.p(x,ry+PCF.rowH-2,PW.face);});
   // taskbar
   const ty=PCF.task;s.fill(0,ty,W-1,H-1,PW.face);for(let x=0;x<W;x++)s.p(x,ty,PW.hi);s.bevel(2,ty+2,46,H-2,PCV.start);
-  [[PW.ic3,0,0],[PW.ic2,4,0],[PW.ic4,0,4],[PW.ic1,4,4]].forEach(([c,dx,dy])=>s.fill(6+dx,ty+4+dy,8+dx,ty+6+dy,c));s.txt7(16,ty+4,'Start',PW.tx);
+  s.fill(9,ty+6,10,ty+12,[236,226,198]);s.p(9,ty+5,[60,50,44]);s.p(9,ty+4,[255,200,90]);s.p(10,ty+4,[255,200,90]);s.p(9,ty+3,[255,240,190]);s.txt7(16,ty+4,'Start',PW.tx);
   const d=new Date();s.bevel(W-34,ty+2,W-3,H-2,true);s.txt7(W-30,ty+4,String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),PW.tx);
   // candle level in the tray (show, don't tell)
   s.fill(W-44,ty+5,W-40,ty+12,[120,110,96]);s.fill(W-44,ty+12-Math.round(7*S.life),W-40,ty+12,[236,226,196]);s.p(W-42,ty+3,[255,200,90]);
@@ -72,3 +72,8 @@ function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t
   const al=a*breath,c=[246,236,210];
   lines.forEach((l,i)=>{const lx=Math.round(90-tw7(l)/2),ly=y0+i*11;glyphs7(l,(px,py)=>{if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+c[0]*al;out[j+1]=out[j+1]*(1-al)+c[1]*al;out[j+2]=out[j+2]*(1-al)+c[2]*al;},lx,ly);});}
 function uiTick(t){if(S.view!=='pc'){PCV.zT=null;PCV.start=false;}}
+
+// ---------- logo: Analog with the l as a lit candle ----------
+function drawLogo(s,x,y,col,t,lit=true){let cx=x+tw7('Ana')+1;s.txt7(x,y,'Ana',col);s.fill(cx,y,cx,y+6,[236,226,198]);s.p(cx,y-1,[60,50,44]);
+  if(lit){const fl=Math.floor((t||0)*6)%3===0?1:0;s.p(cx,y-2,[240,140,50]);s.p(cx,y-3,[255,200,90]);s.p(cx,y-4-fl,[255,240,190]);s.p(cx-1,y-3,[255,200,90]);s.p(cx+1,y-3,[255,200,90]);s.p(cx,y-5-fl,[255,200,90]);}
+  cx+=2;s.txt7(cx,y,'og',col);const tx=cx+tw7('og')+1;s.fill(tx,y,tx+2,y,col);s.fill(tx+1,y,tx+1,y+2,col);}

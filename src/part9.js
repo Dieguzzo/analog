@@ -30,7 +30,7 @@ function ritual(k){HABIT[k]=(HABIT[k]||0)+1;const cost=0.035+0.006*Math.min(HABI
 // screen-wide flicker when a ritual burns wax (visible in every view)
 function flareFx(out,t){if(!S.flareT)return;const p=(t-S.flareT)/0.5;if(p>1)return;const k=1-0.18*Math.sin(p*Math.PI);for(let i=0;i<out.length;i++)out[i]*=k;}
 // the question appears when the candle is gone
-const QUESTION=['When the system','sells back','what it took away,','what is still ours?'];
+const QUESTION=['How much','does it cost','to feel something?'];
 function questionFx(out,t){if(S.view!=='room'||S.life>0||!S.deadT)return;const p0=t-S.deadT,k=clamp(p0/1.4,0,1);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]=8;out[j+1]=7;out[j+2]=9;}
   if(p0<1.8)return;const s=new RGB(W,H,out),c=[238,226,198];let n=Math.floor((p0-1.8)*16),done=true;
