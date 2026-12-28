@@ -29,8 +29,12 @@ function renderRoom(t,out){
   const P=(wx,y,c)=>{const x=wx-cam;if(x>=0&&x<W&&y>=0&&y<H){const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}};
   if(!dead){const ft2=ROOM.candleTop,fx=ROOM.flameX,sway=Math.round(Math.sin(t*3.3)*0.6);
     const fl3=[[0,-9,[255,200,90]],[0,-8,[255,236,160]],[-1,-7,[255,200,90]],[0,-7,[255,250,220]],[1,-7,[255,236,160]],[-1,-6,[255,236,160]],[0,-6,[255,250,220]],[1,-6,[255,236,160]],[-1,-5,[255,200,90]],[0,-5,[255,236,160]],[1,-5,[255,200,90]],[0,-4,[240,140,50]],[1,-4,[240,140,50]],[0,-3,[255,200,90]]];
-    for(const [dx,dy,c] of fl3)P(fx+dx+(dy<-6?sway:0),ft2+dy,c);}
+    const flare=S.flareT&&t-S.flareT<0.6?Math.round(3*Math.sin((t-S.flareT)/0.6*Math.PI)):0;
+    for(const [dx,dy,c] of fl3)P(fx+dx+(dy<-6?sway:0),ft2+dy-(dy<-5?flare:0),c);if(flare)for(let k=0;k<flare;k++)P(fx,ft2-9-k,[255,236,160]);}
+  // pending wax drips, one after the other, on the side of the candle
+  if(S.drips>0){if(!S.dripT)S.dripT=t;const p=(t-S.dripT)/1.1;if(p>=1){S.drips--;S.dripT=S.drips>0?t:0;}else{const y=Math.round(ROOM.candleTop+2+p*(250-ROOM.candleTop));P(195,y,[232,222,196]);P(195,y-1,[214,204,180]);}}
   P(ROOM.flameX,ROOM.candleTop-2,[40,30,30]);P(ROOM.flameX,ROOM.candleTop-1,[40,30,30]);
+  if(SENS.charging){P(241,388,[120,255,120]);P(242,388,[120,255,120]);}
   {const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);for(let y=224;y<228;y++)for(let x=150;x<154;x++)P(x,y,c);}
   if(S.playing){P(38,247,[120,255,120]);P(39,247,[120,255,120]);}
   if(isNight()){for(const [x,y] of [[92,30],[104,40],[130,28],[146,44],[96,72],[140,80],[110,66],[124,38]])P(x,y,[200,200,230]);for(let y=30;y<35;y++)for(let x=136;x<141;x++)P(x,y,[230,226,200]);}
@@ -57,8 +61,8 @@ function hitRoom(wx,y){
   return null;}
 
 // ---------- PC power ----------
-const BOOT=['ANALOG BIOS 1.0','MEMORIA 640K OK','DISCO C: OK','AVVIO ANALOG OS'];
-const bootP=t=>(t-S.pcT0)*(prem('boot')?6:1);
+const BOOT=[22,30,18,26];
+const bootP=t=>(t-S.pcT0)*(prem('boot')?6:habit('pc'));
 function pcGlow(t){if(S.pc==='off')return 0;if(S.pc==='boot'){const p=bootP(t);return p<0.15?0.9:p<2.2?0.35:0.6+0.4*Math.min(1,(p-2.2)/1.5);}return 1;}
 function pcScreen(t,focused){
   if(S.pc==='on')return drawOS({popup:focused?(S.life<0.3?'1 GIORNO':'3 GIORNI'):null});
@@ -66,6 +70,6 @@ function pcScreen(t,focused){
   if(S.pc==='off'){s.fill(0,0,78,72,[22,24,26]);for(let k=0;k<10;k++){s.p(60+k,6+k,[40,44,46]);s.p(61+k,6+k,[34,37,39]);}for(let k=0;k<5;k++)s.p(8+k,60+k,[32,35,37]);return s;}
   const p=bootP(t);s.fill(0,0,78,72,[8,8,10]);
   if(p<0.15){s.fill(0,34,78,38,[230,230,240]);return s;}
-  if(p<2.2){const n=Math.min(BOOT.length,Math.floor((p-0.15)/0.45)+1);for(let i=0;i<n;i++)s.txt(3,4+i*7,BOOT[i],[190,190,180]);if(Math.floor(t*3)%2)s.fill(3,4+n*7,5,8+n*7,[190,190,180]);return s;}
-  s.txt(21,26,'ANALOG OS',[220,214,198]);const q=Math.min(1,(p-2.2)/1.6);s.fill(14,36,64,39,[60,60,66]);s.fill(14,36,14+Math.floor(50*q),39,[150,255,150]);
+  if(p<2.2){const n=Math.min(BOOT.length,Math.floor((p-0.15)/0.45)+1);for(let i=0;i<n;i++)s.fill(3,5+i*7,3+BOOT[i],6+i*7,[190,190,180]);if(Math.floor(t*3)%2)s.fill(3,4+n*7,5,8+n*7,[190,190,180]);return s;}
+  s.fill(30,22,48,30,[220,214,198]);s.fill(33,25,45,27,[8,8,10]);const q=Math.min(1,(p-2.2)/1.6);s.fill(14,36,64,39,[60,60,66]);s.fill(14,36,14+Math.floor(50*q),39,[150,255,150]);
   if(p>3.9){S.pc='on';}return s;}

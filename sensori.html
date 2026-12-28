@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analog™ prova sensori</title>
+<style>
+body{margin:0;background:#1a1512;color:#eee6d6;font:16px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:18px}
+h1{font-size:18px;margin:0 0 4px}p{margin:0 0 14px;color:#b8ab95;font-size:14px}
+.r{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #3a302a;gap:10px}
+.n{flex:1}.n small{display:block;color:#8f8370;font-size:12px}
+.s{min-width:92px;text-align:right;font-weight:bold}.ok{color:#8fd18f}.no{color:#e07a6a}.wait{color:#e8c36a}
+button{background:#e8c36a;color:#1a1512;border:0;padding:12px 16px;font:inherit;font-weight:bold;border-radius:4px;width:100%;margin:14px 0}
+#ua{font-size:11px;color:#6f6556;word-break:break-all;margin-top:18px}
+a{color:#e8c36a}
+</style></head><body>
+<h1>Analog™ prova sensori</h1>
+<p>Apri questa pagina dal telefono, premi il bottone e fai quello che dice ogni riga. Il verde vuol dire che il sensore funziona in questo browser.</p>
+<button id="go">Attiva i sensori</button>
+<div class="r"><div class="n">Inclinazione<small>muovi il telefono (cassetto dei CD)</small></div><div class="s wait" id="tilt">da provare</div></div>
+<div class="r"><div class="n">A faccia in giù<small>gira il telefono sul tavolo (clessidra)</small></div><div class="s wait" id="down">da provare</div></div>
+<div class="r"><div class="n">Microfono<small>soffia vicino al telefono (polvere sul CD)</small></div><div class="s wait" id="mic">da provare</div></div>
+<div class="r"><div class="n">Batteria e carica<small>attacca il caricatore (sveglia)</small></div><div class="s wait" id="bat">da provare</div></div>
+<div class="r"><div class="n">Vibrazione<small>dovresti sentire tre colpi</small></div><div class="s wait" id="vib">da provare</div></div>
+<div class="r"><div class="n">Sensore di luce<small>copri la parte alta del telefono</small></div><div class="s wait" id="lux">da provare</div></div>
+<p style="margin-top:16px"><a href="./">Torna al prototipo</a></p>
+<div id="ua"></div>
+<script>
+const $=id=>document.getElementById(id);
+const set=(id,txt,cls)=>{const e=$(id);e.textContent=txt;e.className='s '+cls;};
+$('ua').textContent=navigator.userAgent;
+if(!isSecureContext){document.querySelector('p').textContent='Questa pagina va aperta in https (GitHub Pages), altrimenti molti sensori restano bloccati.';}
+async function go(){
+  // orientation (iOS needs an explicit permission from a tap)
+  try{
+    const on=()=>{let seen=false;addEventListener('deviceorientation',e=>{if(e.gamma==null&&e.beta==null)return;if(!seen){seen=true;}
+      set('tilt',Math.round(e.gamma)+'°','ok');if(Math.abs(e.beta)>150)set('down','sì','ok');});
+      setTimeout(()=>{if(!seen){set('tilt','nessun dato','no');set('down','nessun dato','no');}},4000);};
+    if(typeof DeviceOrientationEvent==='undefined'){set('tilt','assente','no');set('down','assente','no');}
+    else if(DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r==='granted')on();else{set('tilt','negato','no');set('down','negato','no');}}
+    else on();
+  }catch(e){set('tilt','errore','no');}
+  // microphone
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+    const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(st).connect(an);const d=new Uint8Array(an.frequencyBinCount);set('mic','in ascolto','wait');
+    (function loop(){an.getByteFrequencyData(d);let s=0;for(let i=1;i<24;i++)s+=d[i];const lv=s/(23*255);if(lv>0.42)set('mic','soffio ok','ok');requestAnimationFrame(loop);})();
+  }catch(e){set('mic','non disponibile','no');}
+  // battery
+  try{if(navigator.getBattery){const b=await navigator.getBattery();const show=()=>set('bat',(b.charging?'in carica ':'')+Math.round(b.level*100)+'%','ok');show();b.addEventListener('chargingchange',show);b.addEventListener('levelchange',show);}
+    else set('bat','non disponibile','no');}catch(e){set('bat','errore','no');}
+  // vibration
+  try{if(navigator.vibrate&&navigator.vibrate([60,80,60,80,60]))set('vib','inviata','ok');else set('vib','non disponibile','no');}catch(e){set('vib','errore','no');}
+  // ambient light (Generic Sensor API, rare)
+  try{if('AmbientLightSensor' in window){const s=new AmbientLightSensor();s.onreading=()=>set('lux',Math.round(s.illuminance)+' lux','ok');s.onerror=()=>set('lux','bloccato','no');s.start();}
+    else set('lux','non disponibile','no');}catch(e){set('lux','errore','no');}
+}
+$('go').addEventListener('click',go);
+</script></body></html>

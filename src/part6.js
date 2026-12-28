@@ -63,7 +63,7 @@ cv.addEventListener('pointermove',e=>{if(!P)return;const [x,y]=toInt(e);const t=
   if(S.view==='music'&&!S.trans){
     if(MS.mode==='drag'){MS.disc.x=x;MS.disc.y=y;}
     if(MS.press&&Math.hypot(dx,dy)>8)MS.press=null;
-    if(MS.mode==='pile'&&MS.front===null&&!MS.win&&P.y0>EDGE&&dy<-18&&!P.flipped){MS.mode='flip';MS.flipT=t;P.flipped=true;UI.seen.pile=true;}
+    if(MS.mode==='pile'&&MS.front===null&&!MS.win&&P.y0>EDGE&&dy<-18&&!P.flipped){MS.mode='flip';MS.flipT=t;P.flipped=true;UI.seen.pile=true;HABIT.flip=(HABIT.flip||0)+1;SFX.drawer();}
     if(P.y0<40&&dy>50&&!P.back){P.back=true;goBack();}}
   P.x=x;P.y=y;P.lastX=x;P.lastT=t;});
 cv.addEventListener('pointerup',e=>{if(!P)return;const [x,y]=toInt(e);const t=performance.now()/1000;const tap=!P.moved&&t-P.t0<0.5;
@@ -74,7 +74,7 @@ cv.addEventListener('pointerup',e=>{if(!P)return;const [x,y]=toInt(e);const t=pe
   else if(S.view==='clock'&&!S.trans){clockUp(x,y,t,tap);}
   else if(S.view==='board'&&!S.trans){boardUp(x,y,t,tap);}
   else if(S.view==='music'&&!S.trans){
-    if(MS.mode==='drag'){if(Math.hypot(x-DM.cx,y-DM.cy)<50){MS.inDisc=MS.disc.a;MS.disc=null;MS.lid=false;PL.track=0;PL.el=0;UI.seen.disc=true;closeCase();play(true);}else{MS.disc.drag=false;MS.mode='open';}}
+    if(MS.mode==='drag'){if(Math.hypot(x-DM.cx,y-DM.cy)<50){MS.inDisc=MS.disc.a;MS.disc=null;MS.lid=false;PL.track=0;PL.el=0;UI.seen.disc=true;closeCase();SFX.snap();SFX.spin();ritual('cd');play(true);}else if(!P.moved&&!MS.disc.puffed){MS.disc.drag=false;MS.mode='open';askMic();blowDust(t);}else{if(MS.disc){MS.disc.drag=false;MS.mode='open';}}}
     else if(MS.press&&!MS.win&&t-MS.press.t<0.5&&tap){MS.press=null;openCase();UI.seen.front=true;}
     else if(MS.win&&tap)tapWin(x,y);
     else if(tap)tapMusic(x,y,t);
@@ -82,29 +82,29 @@ cv.addEventListener('pointerup',e=>{if(!P)return;const [x,y]=toInt(e);const t=pe
   P=null;});
 function tapRoom(wx,y){const id=hitRoom(wx,y);
   if(S.focus){const t=performance.now()/1000;
-    if(S.focus.id==='pc'&&wx>=142&&wx<=162&&y>=214&&y<=236){if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;}else{S.pc='off';}return;}
+    if(S.focus.id==='pc'&&wx>=142&&wx<=162&&y>=214&&y<=236){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';}return;}
     if(S.focus.id==='pc'&&S.pc==='on'&&wx>=79&&wx<=158&&y>=139&&y<=211){UI.seen.in_pc=true;goPC();return;}
     if(S.focus.id==='clock'&&id==='clock'){UI.seen.in_clock=true;goView('clock');return;}
     if(S.focus.id==='board'&&id==='board'){UI.seen.in_board=true;goView('board');return;}
-    if(S.focus.id==='hourglass'&&id==='hourglass'){UI.seen.in_hourglass=true;HGL.t0=t;HGL.done=false;beep(300,0.05,0,0.03,'triangle');return;}
+    if(S.focus.id==='hourglass'&&id==='hourglass'){UI.seen.in_hourglass=true;HGL.t0=t;HGL.done=false;SFX.tick();ritual('hourglass');return;}
     if(S.focus.id==='apps'&&id==='apps'){UI.seen.in_apps=true;const n=wx<22?'MESSAGGI':wx<38?'FOTO':wx<54?'MAPPE':wx<67?'MAIL':wx<79?'TELEFONO':'METEO';S.pc='on';PCV.popup=false;PCV.app={n,t0:t};goPC();return;}
     if(id!==S.focus.id){S.focus=null;}return;}
   if(id==='music'){goMusic();return;}
   if(id&&RFOCUS[id]){S.focus=Object.assign({id},RFOCUS[id]);S.focusT=0;S.camTarget=clamp(S.focus.x-W/2,0,RW_-W);}}
 function tapMusic(x,y,t){
   // Discman controls first (big hit areas: Fitts)
-  if(MS.mode!=='drag'&&y>=126&&y<=144&&x>=40&&x<=92){const i=x<58?0:x<74?1:2;UI.btn={i,t};
+  if(MS.mode!=='drag'&&y>=126&&y<=144&&x>=40&&x<=92){const i=x<58?0:x<74?1:2;UI.btn={i,t};SFX.click();
     if(i===0){if(MS.inDisc!==null)play(!S.playing);}
-    if(i===1){if(MS.inDisc!==null){play(false);MS.ejectT=t+0.7;MS.inDisc=null;PL.el=0;PL.track=0;}}
+    if(i===1){if(MS.inDisc!==null){play(false);SFX.snap();MS.ejectT=t+0.7;MS.inDisc=null;PL.el=0;PL.track=0;}}
     if(i===2){if(MS.inDisc!==null){PL.track=(PL.track+1)%ALB[MS.inDisc].n;PL.el=0;if(S.playing)startMusic();}}
     return;}
   if(MS.front!==null&&MS.open===null){MS.front=null;return;}
   if(MS.open!==null&&MS.mode==='open'){if(y<EDGE&&Math.hypot(x-DM.cx,y-DM.cy)<56){MS.lid=!MS.lid;}return;}
   if(MS.mode==='pile'){
     if(Math.hypot(x-DM.cx,y-DM.cy)<50&&MS.inDisc!==null){play(!S.playing);return;}
-    if(y>EDGE&&x>16&&x<164){MS.front=MS.order[0];MS.frontT=t;return;}}}
-function openCase(){const a=MS.front;MS.open=a;MS.front=null;MS.mode='open';MS.lid=false;MS.disc=(MS.inDisc===a)?null:{a,drag:false};}
-function closeCase(){MS.open=null;MS.disc=null;MS.mode='pile';MS.lid=false;}
+    if(y>EDGE&&x>16&&x<164){MS.front=MS.order[0];MS.frontT=t;SFX.lid();return;}}}
+function openCase(){SFX.caseOpen();const a=MS.front;MS.open=a;MS.front=null;MS.mode='open';MS.lid=false;MS.disc=(MS.inDisc===a)?null:{a,drag:false};}
+function closeCase(){if(MS.open!==null)SFX.caseOpen();MS.open=null;MS.disc=null;MS.mode='pile';MS.lid=false;}
 function closeWin(){MS.win=null;hideHi();}
 function tapWin(x,y){const B=BTN();if(y>=B.y0-3&&y<=B.y1+3){if(x>=B.chi[0]&&x<=B.chi[1]){closeWin();}else if(x>=B.asc[0]&&x<=B.asc[1]&&MS.win.load>=1){closeWin();openCase();}}}
 function play(on){if(on&&MS.inDisc===null)return;S.playing=on;if(on)startMusic();}
@@ -113,26 +113,27 @@ function checkPress(t){if(MS.press&&!MS.win&&t-MS.press.t>0.55&&MS.front!==null)
 // ---------- sensors (gyroscope): drawer cases slide a little. Blocked inside the Claude page, works on GitHub Pages ----------
 let sensorsAsked=false,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function askSensors(){if(sensorsAsked)return;sensorsAsked=true;
-  const on=()=>window.addEventListener('deviceorientation',ev=>{S.tilt=clamp((ev.gamma||0)/30,-1,1);});
+  const on=()=>window.addEventListener('deviceorientation',ev=>{S.tilt=clamp((ev.gamma||0)/30,-1,1);if(ev.beta!=null)orientTick(ev.beta);});
   try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')on();}).catch(()=>{});}else on();}catch(e){}}
 // ---------- loop ----------
 let last=performance.now()/1000;
 function frame(){const t=performance.now()/1000,dt=Math.min(0.05,t-last);last=t;
-  const before=Math.round(S.life*56);S.life=Math.max(0,S.life-dt*0.0014);if(Math.round(S.life*56)!==before)prepRoom();
+  const before=Math.round(S.life*56),lb=S.life;S.life=Math.max(0,S.life-dt*0.0004);if(Math.round(S.life*56)!==before)prepRoom();if(lb>0&&S.life<=0)S.deadT=t;
+  micTick(t,dt);if(SENS.charging)CK.spring=Math.min(1,CK.spring+dt/40);
   if(S.focus)S.focusT=Math.min(1,S.focusT+dt*3);
   if(S.camTarget!==undefined&&S.focus){S.camX+=(S.camTarget-S.camX)*Math.min(1,dt*6);}
   if(!P&&!S.focus&&S.view==='room'){S.camX+=S.vx*dt;S.vx*=Math.pow(0.04,dt);if(S.camX<0){S.camX+=(0-S.camX)*Math.min(1,dt*10);S.vx=0;}if(S.camX>RW_-W){S.camX+=(RW_-W-S.camX)*Math.min(1,dt*10);S.vx=0;}}
   if(S.view==='room'&&!S.trans&&!P&&t-(S.idle||t)>90){S.focus=null;DOOR.ang=0;DOOR.peep=false;DOOR.note=null;startTrans('door');}
   CK.spring=prem('wind')?1:Math.max(0,CK.spring-dt/180);{const d=new Date(),h=d.getHours()%12+d.getMinutes()/60,key=d.toDateString()+d.getHours();if(CK.active&&CK.spring>0&&Math.abs(h-CK.alarm)<1/120&&CK.rang!==key){CK.rang=key;ringNow(t);}}
-  if(S.playing&&MS.inDisc!==null){PL.el+=dt;if(PL.el>=PL.len){PL.el=0;PL.track=(PL.track+1)%ALB[MS.inDisc].n;startMusic();}schedMusic();}
+  if(S.playing&&MS.inDisc!==null){const du=MS.dust[MS.inDisc]??dustDefault();if(du>0&&Math.random()<dt*du/14*0.25){SFX.skip();buzz(12);MS.skipT=t;}PL.el+=dt;if(PL.el>=PL.len){PL.el=0;PL.track=(PL.track+1)%ALB[MS.inDisc].n;startMusic();}schedMusic();}
   const target=(!reduce&&MS.mode!=='drag'&&MS.front===null)?S.tilt*3:0;MS.slide+=(target-MS.slide)*Math.min(1,dt*4);
   checkPress(t);
   if(S.trans)renderTrans(t,BUF);else VIEWS[S.view](t,BUF);
-  glints(BUF,t);hints(BUF,t);if(backVisible())backTab(BUF);ripples(BUF,t);
+  flareFx(BUF,t);puffFx(BUF,t);questionFx(BUF,t);glints(BUF,t);hints(BUF,t);if(backVisible())backTab(BUF);ripples(BUF,t);
   if(S.view!=='music'||!MS.win)hideHi();
   for(let i=0,j=0;i<W*H;i++,j+=3){PX[i*4]=BUF[j];PX[i*4+1]=BUF[j+1];PX[i*4+2]=BUF[j+2];PX[i*4+3]=255;}
   ctx.putImageData(IMG,0,0);requestAnimationFrame(frame);}
 function fit(){const k=Math.min(innerHeight/H,innerWidth/W);cv.style.width=(W*k)+'px';cv.style.height=(H*k)+'px';}
 addEventListener('resize',fit);fit();
 prepRoom(true);prepMusic();prepSpot();requestAnimationFrame(frame);
-window.__S=S;window.__MS=MS;window.__PL=PL;window.__PCV=PCV;
+window.__S=S;window.ritual=ritual;window.blowDust=blowDust;window.openCase=openCase;window.prepRoom=prepRoom;window.__MS=MS;window.__PL=PL;window.__PCV=PCV;

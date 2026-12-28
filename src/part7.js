@@ -37,7 +37,7 @@ function renderPC(t,out){if(!MPC)prepPC();out.set(MPC.base);const scr=drawOSBig(
   const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);o.fill(153,240,157,244,c);
   if(S.pc==='off'&&!UI.seen.power){ghost(out,150,246,0.75);}}
 function tapPC(x,y,t){
-  if(x>=140&&x<=170&&y>=230&&y<=254){if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;}else{S.pc='off';PCV.app=null;}return;}
+  if(x>=140&&x<=170&&y>=230&&y<=254){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';PCV.app=null;}return;}
   if(S.pc!=='on')return;const sx=x-PCS.x0,sy=y-PCS.y0;
   if(PCV.app){const p=t-PCV.app.t0;if(p>=2.4&&sx>=124&&sx<=136&&sy>=14&&sy<=28)PCV.app=null;return;}
   if(PCV.popup){if(sy>=96&&sy<=118){if(sx>=30&&sx<=82){renew();PCV.popup=false;}else if(sx>=80&&sx<=130)PCV.popup=false;}return;}

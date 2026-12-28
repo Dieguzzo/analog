@@ -6,9 +6,11 @@ function blitRect(buf,spr,x0,y0,w,h){for(let y=0;y<h;y++)for(let x=0;x<w;x++){co
 function discCached(r,ang,label,dust){const key=r+'_'+Math.round(ang*8)%50+'_'+label+'_'+dust;if(!MB.disc[key])MB.disc[key]=discSprite(r,Math.round(ang*8)/8,label,dust);return MB.disc[key];}
 function renderMusic(t,out){
   const lidOpen=MS.mode==='drag'||(MS.mode==='open'&&MS.lid)||(MS.ejectT&&t<MS.ejectT);const base=lidOpen?MB.open:MB.closed;out.set(base);
+  if(MS.lidWas!==lidOpen){if(MS.lidWas!==undefined){MS.lidT=t;SFX.lid();}MS.lidWas=lidOpen;}
+  {const p=(t-(MS.lidT||-9))/0.22;if(p<1){const prev=lidOpen?MB.closed:MB.open;for(let y=0;y<EDGE;y++)for(let x=0;x<W;x++)if(bay(x,y)>=p){const j=(y*W+x)*3;out[j]=prev[j];out[j+1]=prev[j+1];out[j+2]=prev[j+2];}}}
   const slide=MS.slide;
   // flip animation params
-  let fl=null;if(MS.mode==='flip'){const p=(t-MS.flipT)/0.95;if(p>=1){MS.order.push(MS.order.shift());MS.mode='pile';}else fl=p;}
+  let fl=null;if(MS.mode==='flip'){const p=(t-MS.flipT)/(0.95/habit('flip'));if(p>=1){MS.order.push(MS.order.shift());MS.mode='pile';}else fl=p;}
   const ord=MS.order;
   if(fl!==null&&fl>0.62){ // lifted case slides back under the pile
     const q=ease((fl-0.62)/0.38),[bx,by]=slot(5),[cx0,cy0]=slot(0);
@@ -26,8 +28,8 @@ function renderMusic(t,out){
   if(MS.open!==null){const a=MS.open;const s=new RGB(W,H,out);
     s.dim(0,0,W-1,H-1,0.55);blitRect(out,MB.spr[a],-93,205,121,106);s.fill(28,205,30,311,RW[31][2]);
     s.fill(30,205,151,311,RW[39][3]);s.fill(32,207,149,309,RW[42][2]);for(let y=250;y<=266;y++)for(let x=82;x<=98;x++)if(Math.hypot(x-90,y-258)<8)s.p(x,y,RW[43][3]);
-    if(MS.disc&&!MS.disc.drag)blitDisc(out,discCached(51,0,ALB[a].col,MS.dust[a]??14),90,258);}
-  if(MS.disc&&MS.disc.drag){blitDisc(out,discCached(51,0,ALB[MS.disc.a].col,MS.dust[MS.disc.a]??14),MS.disc.x,MS.disc.y);}
+    if(MS.disc&&!MS.disc.drag)blitDisc(out,discCached(51,0,ALB[a].col,MS.dust[a]??dustDefault()),90,258);}
+  if(MS.disc&&MS.disc.drag){blitDisc(out,discCached(51,0,ALB[MS.disc.a].col,MS.dust[MS.disc.a]??dustDefault()),MS.disc.x,MS.disc.y);}
   // front case
   if(MS.front!==null){const k=ease(clamp((t-MS.frontT)/0.35,0,1));for(let i=0;i<W*H;i++){const f=1-(1-SPOT[i])*k;out[i*3]*=f;out[i*3+1]*=f;out[i*3+2]*=f;}
     const p=MS.order.indexOf(MS.front),[sx,sy]=slot(p);blit(out,MB.spr[MS.front],sx+(90-sx)*k,sy+(258-sy)*k,1+0.15*k,1-k,Math.round(7*k));}

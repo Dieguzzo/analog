@@ -13,16 +13,14 @@ class RGB{constructor(w,h,b){this.w=w;this.h=h;this.d=b||new Float32Array(w*h*3)
 }
 const ICONS=['11111|10001|10001|11111|01000','01110|11011|11111|01110|00100','11111|10001|10101|11011|11111','11111|11011|10101|10001|11111','11000|10000|10000|10001|01111','01100|11110|11111|00000|11111'];
 const APPS=['MESSAGGI','MAPPE','FOTO','MAIL','TELEFONO','METEO'];
-function drawOS(state){ // returns RGB 79x73
-  const s=new RGB(79,73);s.fill(0,0,78,72,PW.desk);
-  const x0=3,y0=3,x1=56,y1=56;s.bevel(x0,y0,x1,y1);s.tbar(x0+2,y0+2,x1-2,y0+8,'RISORSE');
+function drawOS(state){ // returns RGB 79x73, no letters: bars stand for text at this size
+  const s=new RGB(79,73);s.fill(0,0,78,72,PW.desk);const bar=(x,y,w,c)=>s.fill(x,y+1,x+w,y+2,c);
+  const x0=3,y0=3,x1=56,y1=56;s.bevel(x0,y0,x1,y1);for(let x=x0+2;x<=x1-2;x++){const t=(x-x0)/(x1-x0);const c=PW.t1.map((v,i)=>v*(1-t)+PW.t2[i]*t);for(let y=y0+2;y<=y0+8;y++)s.p(x,y,c);}bar(x0+4,y0+3,16,PW.tt);
   s.bevel(x0+3,y0+11,x1-3,y1-3,true);s.fill(x0+4,y0+12,x1-4,y1-4,PW.hi);
-  APPS.forEach((n,i)=>{const y=y0+14+i*6;const c=[PW.ic1,PW.ic2,PW.ic3,PW.ic4,PW.ic1,PW.ic4][i];ICONS[i].split('|').forEach((row,j)=>[...row].forEach((b,k)=>{if(b==='1')s.p(x0+6+k,y+j,c)}));s.txt(x0+13,y,n,PW.tx);});
-  s.fill(0,65,78,72,PW.face);for(let x=0;x<79;x++)s.p(x,65,PW.hi);s.bevel(1,66,22,71);s.txt(4,67,'START',PW.tx);
-  s.bevel(58,66,77,71,true);const d=new Date();s.txt(60,67,String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),PW.tx);
-  if(state.popup){const px0=28,py0=29,px1=76,py1=66;for(let y=py0+2;y<=py1+2;y++)for(let x=px0+2;x<=Math.min(78,px1+2);x++){const j=(y*79+x)*3;if(y<73){s.d[j]*=.5;s.d[j+1]*=.5;s.d[j+2]*=.5;}}
-   s.bevel(px0,py0,px1,py1);s.tbar(px0+2,py0+2,px1-2,py0+8,'ANALOG');s.fill(px0+3,py0+12,px0+7,py0+16,PW.ic3);s.txt(px0+4,py0+12,'!',PW.hi);
-   s.txt(px0+10,py0+11,'ATTRITO',PW.tx);s.txt(px0+10,py0+17,'SCADE TRA',PW.tx);s.txt(px0+10,py0+23,state.popup,PW.tx);s.bevel(px0+9,py1-8,px1-9,py1-1);s.txt(px0+12,py1-6,'RINNOVA',PW.tx);}
+  APPS.forEach((n,i)=>{const y=y0+14+i*6;const c=[PW.ic1,PW.ic2,PW.ic3,PW.ic4,PW.ic1,PW.ic4][i];ICONS[i].split('|').forEach((row,j)=>[...row].forEach((b,k)=>{if(b==='1')s.p(x0+6+k,y+j,c)}));bar(x0+13,y+1,10+(n.length*2)%14,PW.sh);});
+  s.fill(0,65,78,72,PW.face);for(let x=0;x<79;x++)s.p(x,65,PW.hi);s.bevel(1,66,18,71);bar(4,67,10,PW.tx);s.bevel(62,66,77,71,true);bar(65,67,9,PW.tx);
+  if(state.popup){const px0=28,py0=29,px1=76,py1=66;s.dim(px0+2,py0+2,78,72,0.5);s.bevel(px0,py0,px1,py1);for(let x=px0+2;x<=px1-2;x++)for(let y=py0+2;y<=py0+8;y++)s.p(x,y,PW.t1);
+   s.fill(px0+4,py0+13,px0+11,py0+20,PW.ic3);s.fill(px0+7,py0+14,px0+8,py0+17,PW.hi);s.p(px0+7,py0+19,PW.hi);s.p(px0+8,py0+19,PW.hi);bar(px0+15,py0+13,26,PW.tx);bar(px0+15,py0+18,20,PW.tx);s.bevel(px0+9,py1-8,px1-9,py1-1);bar(px0+14,py1-6,20,PW.tx);}
   return s;}
 // ---------- the room (world 300 x 390), layout 2.2 ----------
 const ROOM={flameX:188};
@@ -36,18 +34,18 @@ function buildRoom(life){
   r.box(84,20,156,94,19);r.rect(88,24,152,90,isNight()?24:21);r.rect(118,24,121,90,19);r.rect(88,55,152,58,19);r.box(82,94,158,98,3);
   // painting + calendar
   r.box(176,38,222,88,19);r.rect(180,42,218,84,21);for(let x=180;x<=218;x++){const hy=Math.round(64+(x-199)**2/34);r.rect(x,Math.max(hy,42),x,84,22);}
-  r.box(182,100,216,144,17);r.rect(183,101,215,108,16);const day=String(new Date().getDate());r.text(199-tw(day)/2,120,day,18);
-  for(let gx=186;gx<214;gx+=4)for(let gy=132;gy<142;gy+=4)r.set(gx,gy,18,0);
+  r.box(182,100,216,144,17);r.rect(183,101,215,108,16);{const d=new Date().getDate()-1,cx=186+(d%7)*4,cy=114+Math.floor(d/7)*6;r.ell(cx-2,cy-2,cx+3,cy+3,16,false);r.ell(cx-1,cy-1,cx+2,cy+2,17,false);}
+  for(let gx=186;gx<214;gx+=4)for(let gy=114;gy<142;gy+=6)r.set(gx,gy,18,0);
   // shelf with 3 apps
   const more=typeof prem==='function'&&prem('apps');r.box(4,118,more?82:58,123,3);r.box(8,104,20,117,37);r.box(24,107,36,117,38);r.box(40,101,52,117,6);
   if(more){r.box(56,106,66,117,5);r.box(68,103,78,117,7);r.box(80,108,82,117,4);}
   // Premium board
-  r.box(246,60,294,150,46);r.box(251,66,272,92,17);r.text(253,70,'PRO',16);r.box(276,70,290,98,36);r.box(255,100,287,122,23);r.text(258,104,'+3',16);r.box(262,128,290,144,17);
+  r.box(246,60,294,150,46);r.box(251,66,272,92,17);r.rect(254,70,268,72,16);r.rect(254,76,264,77,18);r.box(276,70,290,98,36);r.rect(279,88,287,92,16);r.box(255,100,287,122,23);r.rect(258,104,276,106,16);r.box(262,128,290,144,17);r.rect(265,132,280,133,18);
   for(const [x,y] of [[261,67],[283,71],[271,101],[276,129]])r.set(x,y,16,0);
   // PC
   r.box(68,128,168,236,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);
   for(let x=86;x<142;x+=4)r.rect(x,222,x+1,230,11);r.box(147,221,156,230,10,true);
-  if(typeof prem==='function'&&prem('mamma')){r.box(72,132,94,152,36);r.text(74,136,'ESCI',18);r.text(76,143,'UN PO',18);}r.box(100,237,136,250,10);r.box(90,250,146,255,10);
+  if(typeof prem==='function'&&prem('mamma')){r.box(72,132,94,152,36);for(const [a,b,y] of [[75,90,137],[75,86,141],[75,91,145]])r.line(a,y,b,y+1,18);}r.box(100,237,136,250,10);r.box(90,250,146,255,10);
   r.rect(80,262,156,272,13);r.orow(80,156,272,-2);for(let row=0;row<3;row++)for(let x=82+row;x<154;x+=4){r.set(x,264+row*3,null,1);r.set(x+1,264+row*3,null,1);}
   // Discman + headphones
   r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.line(42,250,52,256,18);r.line(52,256,64,258,18);r.ell(62,255,70,261,31);
@@ -75,7 +73,7 @@ function buildRoom(life){
   // re-draw desk-standing objects over the desk top edge
   r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);r.box(90,250,146,255,10);r.box(45,250,57,253,19);
   // CD drawer
-  r.box(6,284,58,318,9);r.box(24,302,40,305,15);r.rect(22,288,42,295,17);r.text(28,289,'CD',18);
+  r.box(6,284,58,318,9);r.box(24,302,40,305,15);r.rect(22,288,42,295,17);r.ell(29,288,35,294,32);r.set(32,291,18,0);
   // drawer under PC is gone; cable from the clock
   r.line(237,252,240,262,18);r.line(240,262,241,300,18);r.line(241,300,239,350,18);r.line(239,350,240,389,18);
   return r;}

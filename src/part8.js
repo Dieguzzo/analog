@@ -27,7 +27,7 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
 function doorDown(x,y,t){DOOR.eat=false;if(DOOR.peep){DOOR.peep=false;DOOR.eat=true;return true;}if(DOOR.note!==null){DOOR.note=null;DOOR.eat=true;return true;}
   if(x>=118&&x<=166&&y>=182&&y<=224){DOOR.drag={y0:y};return true;}return false;}
 function doorMove(x,y){if(DOOR.drag)DOOR.ang=clamp((y-DOOR.drag.y0)*2.2,0,55);}
-function doorUp(x,y,t,tap){if(DOOR.drag){DOOR.drag=null;if(DOOR.ang>35){DOOR.openT=t;UI.seen.door=true;beep(220,0.12,0,0.03,'triangle');}else DOOR.ang=0;return;}
+function doorUp(x,y,t,tap){if(DOOR.drag){DOOR.drag=null;if(DOOR.ang>35){DOOR.openT=t;UI.seen.door=true;SFX.door();}else DOOR.ang=0;return;}
   if(!tap||DOOR.eat)return;if(Math.hypot(x-90,y-118)<12){DOOR.peep=true;return;}NOTES.forEach((n,i)=>{if(x>=n.x-4&&x<=n.x+38&&y>=362&&y<=386)DOOR.note=i;});}
 // ---------- 4. the alarm clock up close ----------
 var CK={alarm:7.5,active:true,spring:0.6,ringT:null,drag:null,keyA:0,rangToday:null};
@@ -59,30 +59,64 @@ function renderClock(t,out){if(!MCLK)prepClock();out.set(MCLK.base);const s=new 
   if(CK.thud&&t-CK.thud<0.3){s.fill(86,100,94,108,RW[15][3]);}
   if(!UI.seen.clock){const p=(t%1.8)/1.8;ghost(out,166,190+ease(Math.min(1,p*1.3))*20,0.75);}
   else if(!UI.seen.alarm){const p=(t%2)/2,a0=CK.alarm/12*2*Math.PI,a1=a0+ease(Math.min(1,p*1.3))*0.8;ghost(out,88+40*Math.sin(a1),199-40*Math.cos(a1),0.7);}}
-function clockDown(x,y,t){if(x>=154&&x<=180&&y>=180&&y<=216){CK.drag={k:'key',y0:y,last:y};return;}
+function clockDown(x,y,t){if(x>=154&&x<=180&&y>=180&&y<=216){CK.drag={k:'key',y0:y,last:y,s0:CK.spring};return;}
   const al=CK.alarm/12*2*Math.PI,tx=90+40*Math.sin(al),ty=201-40*Math.cos(al);if(Math.hypot(x-tx,y-ty)<16){CK.drag={k:'hand'};return;}}
 function setAlarm(x,y){let a=Math.atan2(x-90,-(y-201));if(a<0)a+=2*Math.PI;let h=a/(2*Math.PI)*12;h=Math.round(h*12)/12;CK.alarm=h;}
-function clockMove(x,y){if(!CK.drag)return;if(CK.drag.k==='hand'){setAlarm(x,y);UI.seen.alarm=true;}else{const dy=y-CK.drag.last;if(Math.abs(dy)>3){CK.keyA+=dy*0.15;CK.spring=clamp(CK.spring+Math.abs(dy)*0.004,0,1);CK.drag.last=y;UI.seen.clock=true;if(Math.random()<0.4)beep(1800,0.02,0,0.015);}}}
-function clockUp(x,y,t,tap){const was=CK.drag;CK.drag=null;if(!tap||was&&was.k==='key')return;
+function clockMove(x,y){if(!CK.drag)return;if(CK.drag.k==='hand'){setAlarm(x,y);UI.seen.alarm=true;}else{const dy=y-CK.drag.last;if(Math.abs(dy)>3){CK.keyA+=dy*0.15;CK.spring=clamp(CK.spring+Math.abs(dy)*0.004,0,1);CK.drag.last=y;UI.seen.clock=true;if(Math.random()<0.4){SFX.tick();buzz(4);}}}}
+function clockUp(x,y,t,tap){const was=CK.drag;CK.drag=null;if(was&&was.k==='key'&&CK.spring-(was.s0??CK.spring)>0.12)ritual('clock');if(!tap||was&&was.k==='key')return;
   if(x>=74&&x<=106&&y>=104&&y<=128){CK.active=!CK.active;beep(600,0.05,0,0.03);return;}
   if((Math.hypot(x-51,y-118)<26)||(Math.hypot(x-129,y-118)<26))ringNow(t);}
 function ringNow(t){if(CK.spring<=0){beep(140,0.08,0,0.04,'triangle');CK.thud=t;return;}CK.ringT=t;if(AC){const now=AC.currentTime;for(let i=0;i<12;i++)beep(i%2?1400:1250,0.07,now+i*0.12,0.03);}}
 // ---------- 6. the Premium noticeboard up close ----------
-const OFFERS=[{k:'candle',r:[10,40,84,112],l:['Candela','nuova','2,99 al mese']},{k:'boot',r:[94,44,170,104],l:['Avvio','rapido','1,99']},
- {k:'apps',r:[12,122,86,188],l:['+3 app','sulla mensola','0,99']},{k:'dust',r:[96,116,170,190],l:['Niente','polvere','0,99']},
- {k:'wind',r:[14,200,90,270],l:['Ricarica','senza cavo','1,49']},{k:'mamma',r:[100,204,170,280],l:['Mamma','Premium','4,99']},
- {k:'all',r:[30,294,150,352],l:['Tutto incluso','zero attrito','9,99 al mese']}];
-const PREM={};let MBRD=null;
+// two columns: MENO ATTRITO (clean tear-off flyers, cold) / PIÙ ATTRITO (hand-made yellow POP cards, warm)
+// bottom: the late-night TV deal with a starburst. Buying = tearing a tab or getting a stamp.
+const OFFERS=[
+ {k:'boot',col:0,r:[11,52,87,110],l:['Avvio','rapido'],p:'1,99'},
+ {k:'dust',col:0,r:[11,116,87,174],l:['Niente','polvere'],p:'0,99'},
+ {k:'wind',col:0,r:[11,180,87,238],l:['Ricarica','senza cavo'],p:'1,49'},
+ {k:'apps',col:0,r:[11,244,87,302],l:['+3 app','in mensola'],p:'0,99'},
+ {k:'candle',col:1,r:[93,52,169,118],l:['Candela','nuova'],p:'2,99',u:'al mese'},
+ {k:'dustauth',col:1,r:[93,124,169,190],l:['Polvere','autentica'],p:'0,99'},
+ {k:'mamma',col:1,r:[93,196,169,262],l:['Mamma','Premium'],p:'4,99'},
+ {k:'all',col:2,r:[10,312,170,356],l:['Tutto incluso','zero attrito'],p:'9,99',u:'al mese'}];
+const PREM={},TORN={};let MBRD=null;
 function prepBoard(){const r=new M(W,H);for(let x=0;x<W;x+=8){r.rect(x,0,x+3,H-1,1);r.rect(x+4,0,x+7,H-1,2);}r.box(2,24,178,364,19);r.rect(8,30,172,358,46);
-  const rng=mulberry(5);for(let i=0;i<900;i++)r.set(8+Math.floor(rng()*164),30+Math.floor(rng()*328),null,rng()<0.5?1:-1);
+  const rng=mulberry(5);for(let i=0;i<1400;i++)r.set(8+Math.floor(rng()*164),30+Math.floor(rng()*328),null,rng()<0.5?2:-2);
   const out=new Float32Array(W*H*3);litInto(r,[[150,20,1.0,110],[30,300,0.4,80]],0.1,out);MBRD={map:r,base:out};}
+const RED=[196,42,36],INK=[40,34,30],YEL=[246,214,72],CREAM=[238,232,214],BLUE=[52,92,150];
+function shadowBox(s,x0,y0,x1,y1){s.dim(x0+2,y0+2,x1+3,y1+3,0.55);}
+function pin(s,x,y,c){s.fill(x-1,y-2,x+1,y+2,c);s.fill(x-2,y-1,x+2,y+1,c);s.p(x-1,y-1,[255,255,255]);s.dim(x+1,y+3,x+3,y+4,0.6);}
+function tape(s,x0,y0,x1,y1){s.fill(x0,y0,x1,y1,[224,210,166]);for(let y=y0;y<=y1;y+=2){s.p(x0,y,[200,186,140]);s.p(x1,y,[200,186,140]);}}
+function star(s,cx,cy,R,c){for(let y=cy-R;y<=cy+R;y++)for(let x=cx-R;x<=cx+R;x++){const dx=x-cx,dy=y-cy,a=Math.atan2(dy,dx),d=Math.hypot(dx,dy);if(d<=R*(0.78+0.22*Math.cos(a*14)))s.p(x,y,c);}}
 function renderBoard(t,out){if(!MBRD)prepBoard();out.set(MBRD.base);const s=new RGB(W,H,out);
-  OFFERS.forEach((o,i)=>{const [x0,y0,x1,y1]=o.r,paper=i%3===1?[232,214,150]:i===6?[214,232,224]:[236,228,206];s.fill(x0+2,y0+2,x1+2,y1+2,[60,40,28]);s.fill(x0,y0,x1,y1,paper);
-    o.l.forEach((l,k)=>s.txt7(x0+6,y0+8+k*13,l,k===2?[178,44,36]:PW.tx));s.fill((x0+x1>>1)-1,y0+2,(x0+x1>>1)+1,y0+4,[178,44,36]);
-    if(PREM[o.k]||PREM.all){const sx=x0+8,sy=y1-18;for(let k=0;k<2;k++){s.fill(sx-k,sy-k,sx+52+k,sy-k,[190,40,40]);s.fill(sx-k,sy+12+k,sx+52+k,sy+12+k,[190,40,40]);s.fill(sx-k,sy-k,sx-k,sy+12+k,[190,40,40]);s.fill(sx+52+k,sy-k,sx+52+k,sy+12+k,[190,40,40]);}s.txt7(sx+6,sy+3,'PAGATO',[190,40,40]);}});
-  if(!UI.seen.board){const p=(t%1.4)/1.4;ghost(out,52,80+(p<0.3?2:0),0.75);}}
-function boardUp(x,y,t,tap){if(!tap)return;OFFERS.forEach(o=>{const [x0,y0,x1,y1]=o.r;if(x>=x0&&x<=x1&&y>=y0&&y<=y1){PREM[o.k]=!PREM[o.k];UI.seen.board=true;applyPremium(o.k);if(PREM[o.k]&&AC){beep(880,0.08,AC.currentTime,0.03,'triangle');beep(1320,0.12,AC.currentTime+0.09,0.03,'triangle');}}});}
-function applyPremium(k){const on=PREM[k]||PREM.all;if(k==='apps'||k==='mamma'||k==='all')prepRoom(true);if((k==='candle'||k==='all')&&on){S.life=1;prepRoom(true);}if(k==='dust'||k==='all')for(let i=0;i<6;i++)MS.dust[i]=on?0:undefined;}
+  // column headers on masking tape
+  tape(s,14,34,84,46);s.txt7(49-tw7('Meno attrito')/2,37,'Meno attrito',BLUE);
+  tape(s,96,34,166,46);s.txt7(131-tw7('Più attrito')/2,37,'Più attrito',RED);
+  OFFERS.forEach(o=>{const [x0,y0,x1,y1]=o.r,on=PREM[o.k]||PREM.all;shadowBox(s,x0,y0,x1,y1);
+    if(o.col===0){ // tear-off flyer: white paper, perforated tabs, one torn per purchase
+      const tabY=y1-15;s.fill(x0,y0,x1,tabY,CREAM);s.fill(x0,y0,x1,y0+2,BLUE);
+      s.txt7(x0+4,y0+6,o.l[0],INK);s.txt7(x0+4,y0+16,o.l[1],INK);txt7big(s,x0+4,y0+27,o.p,BLUE,2);
+      for(let x=x0;x<=x1;x+=2)s.p(x,tabY,[170,164,150]);
+      const n=6,w=(x1-x0+1)/n,torn=TORN[o.k]||0;for(let i=0;i<n;i++){const a=Math.round(x0+i*w),b=Math.round(x0+(i+1)*w)-2;if(i<torn)continue;s.fill(a,tabY+1,b,y1,CREAM);for(let yy=tabY+3;yy<y1-1;yy+=3)s.p(a+((b-a)>>1),yy,BLUE);}
+      pin(s,(x0+x1)>>1,y0+3,[60,110,190]);}
+    else if(o.col===1){ // POP card: yellow, red frame, big hand-written price
+      s.fill(x0,y0,x1,y1,YEL);s.fill(x0+2,y0+2,x1-2,y0+2,RED);s.fill(x0+2,y1-2,x1-2,y1-2,RED);s.fill(x0+2,y0+2,x0+2,y1-2,RED);s.fill(x1-2,y0+2,x1-2,y1-2,RED);
+      s.txt7(x0+6,y0+7,o.l[0],INK);s.txt7(x0+6,y0+17,o.l[1],INK);txt7big(s,x0+6,y0+30,o.p,RED,3);if(o.u)s.txt7(x1-6-tw7(o.u),y1-11,o.u,INK);
+      for(let x=x0+6;x<x0+6+tw7(o.l[1]);x++)if((x>>1)%3)s.p(x,y0+26,RED); // marker underline
+      pin(s,(x0+x1)>>1,y0+1,[200,60,50]);}
+    else { // late-night TV deal
+      s.fill(x0,y0,x1,y1,[30,26,60]);for(let x=x0;x<=x1;x++)if(x%4<2){s.p(x,y0,YEL);s.p(x,y1,YEL);}
+      s.txt7(x0+6,y0+8,o.l[0],[240,236,220]);s.txt7(x0+6,y0+19,o.l[1],[240,236,220]);s.txt7(x0+6,y0+32,'e non è finita',YEL);
+      const px0=x1-62,py0=y0+7;s.fill(px0,py0,x1-6,y1-6,YEL);txt7big(s,px0+4,py0+3,o.p,RED,2);s.txt7(px0+28-tw7(o.u)/2,py0+21,o.u,INK);
+      const wob=Math.round(Math.sin(t*6));star(s,x1-6,y0+1,15+wob,RED);s.txt7(x1-6-tw7('oggi')/2,y0-3,'oggi',[255,240,200]);
+      tape(s,x0+60,y0-4,x0+90,y0+3);}
+    if(on){ // PAGATO stamp, slightly crooked, dithered ink
+      const sx=x0+((x1-x0-54)>>1),sy=y1-30,c=[200,40,40];s.fill(sx,sy,sx+52,sy+12,[250,236,226]);for(let k=0;k<2;k++){s.fill(sx-k,sy-k,sx+52+k,sy-k,c);s.fill(sx-k,sy+12+k,sx+52+k,sy+12+k,c);s.fill(sx-k,sy-k,sx-k,sy+12+k,c);s.fill(sx+52+k,sy-k,sx+52+k,sy+12+k,c);}
+      glyphs7('PAGATO',(a,b)=>{if(bay(a,b)<0.85)s.p(a,b,c);},sx+26-tw7('PAGATO')/2,sy+3);}});
+  if(!UI.seen.board){const p=(t%1.4)/1.4;ghost(out,49,92+(p<0.3?2:0),0.75);}}
+function boardUp(x,y,t,tap){if(!tap)return;OFFERS.forEach(o=>{const [x0,y0,x1,y1]=o.r;if(x>=x0&&x<=x1&&y>=y0&&y<=y1){PREM[o.k]=!PREM[o.k];UI.seen.board=true;
+  if(PREM[o.k]){if(o.col===0){TORN[o.k]=Math.min(6,(TORN[o.k]||0)+1);SFX.tear();}else SFX.stamp();if(AC){beep(880,0.08,AC.currentTime+0.15,0.03,'triangle');beep(1320,0.12,AC.currentTime+0.24,0.03,'triangle');}}else SFX.click();applyPremium(o.k);}});}
+function applyPremium(k){const on=PREM[k]||PREM.all;if(k==='apps'||k==='mamma'||k==='all')prepRoom(true);if((k==='candle'||k==='all')&&on){S.life=1;S.deadT=0;prepRoom(true);}if(k==='dust'||k==='dustauth'||k==='all')for(let i=0;i<6;i++)MS.dust[i]=undefined;MB.disc={};}
 const prem=k=>!!(PREM[k]||PREM.all);
 // ---------- hourglass timer (in the room) ----------
 const HGL={t0:null,dur:300};

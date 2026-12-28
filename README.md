@@ -21,3 +21,16 @@ Progetto per la candidatura al master Visual Communication Design di Aalto (2027
 - `font/` contiene Analog 7, il carattere a pixel 5×7 disegnato per il progetto
 
 Diego Palazzo, 2026
+
+## Prova dei sensori
+
+Apri https://dieguzzo.github.io/analog/sensori.html dal telefono. La pagina dice quali sensori funzionano nel browser che stai usando (inclinazione, faccia in giù, microfono, batteria, vibrazione, luce).
+
+## Novità (28 dicembre, sera)
+
+- Ogni rito consuma un po' di candela (CD inserito, PC acceso, sveglia caricata, clessidra girata). La fiamma si alza, una goccia di cera scende. Più ripeti un gesto più diventa veloce. Quando la candela finisce compare la domanda guida.
+- Bacheca rifatta in due colonne, meno attrito e più attrito. Volantini a strappo, cartellini gialli scritti a mano, offerta da televendita.
+- Suoni sintetizzati per ogni gesto, vibrazione su Android, sportello del Discman animato.
+- Soffiare sul CD (microfono) o toccarlo toglie la polvere. Un CD sporco salta.
+- Telefono a faccia in giù gira la clessidra. Telefono in carica carica la sveglia.
+- Tolti i testi minuscoli illeggibili (calendario, schermo del PC da lontano).
