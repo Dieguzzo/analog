@@ -1,0 +1,71 @@
+// ---------- room lighting ----------
+const S={pc:'off',pcT0:0,view:'door',camX:60,vx:0,life:0.75,focus:null,focusT:0,t0:performance.now(),playing:false,album:null,trans:null,tilt:0};
+let room,RL={};
+function prepRoom(){
+  room=buildRoom(S.life);const n=RW_*H;RL.Lc=new Float32Array(n);RL.Ls=new Float32Array(n);RL.Lw=new Float32Array(n);
+  const fx=ROOM.flameX,fy=ROOM.candleTop-8;RL.fx=fx;RL.fy=fy;
+  const occ=[[68,128,168,236],[200,212,238,256],[45,221,57,253],[250,200,272,214],[100,237,136,255]];
+  const inOcc=(x,y)=>occ.some(o=>x>=o[0]&&x<=o[2]&&y>=o[1]&&y<=o[3]);
+  const night=isNight();const rad=26+16*S.life;
+  for(let y=0;y<H;y++)for(let x=0;x<RW_;x++){const i=y*RW_+x;
+    const d=Math.hypot(x-fx,y-fy);let Lc=1.25/(1+(d/rad)**2);
+    if(y<253&&!inOcc(x,y)){for(let k=0;k<20;k++){const t=0.08+k*0.026;if(inOcc(Math.round(x+(fx-x)*t),Math.round(y+(fy-y)*t))){Lc*=0.35;break;}}}
+    RL.Lc[i]=Lc;
+    const dx=Math.max(79-x,x-158,0),dy=Math.max(139-y,y-211,0);let Ls=0.5/(1+(Math.hypot(dx,dy)/22)**2);if(y<129)Ls*=0.6;const m=room.m[i];if(m===10||m===11)Ls*=0.15;RL.Ls[i]=Ls;
+    const dw=Math.hypot(x-120,(y-58)*0.8);RL.Lw[i]=(night?0.1:0.55)/(1+(dw/(night?40:70))**2);
+  }}
+function flameFlicker(t){return 0.93+0.04*Math.sin(t*7.1)+0.03*Math.sin(t*13.3+1.7);}
+function renderRoom(t,out){
+  const fl=flameFlicker(t),cam=Math.round(S.camX),F=S.focus,ft=ease(S.focusT),dead=S.life<=0.001;const PG=pcGlow(t);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const wx=x+cam,i=y*RW_+wx,m=room.m[i],j=(y*W+x)*3;
+    if(!m){out[j]=DARK[0];out[j+1]=DARK[1];out[j+2]=DARK[2];continue;}
+    let Lc=dead?0:RL.Lc[i]*fl,Ls=RL.Ls[i]*PG,L=Lc+Ls+RL.Lw[i]+0.04;
+    if(F&&ft>0){const sp=clamp(1.25-Math.hypot(wx-F.x,(y-F.y)*0.85)/F.r,0,1);L=L*(1-0.82*ft)+sp*0.75*ft;Ls*=(1-0.6*ft);}
+    let lv;
+    if(m===14){lv=clamp(Math.floor(4.6-(y-ROOM.candleTop)/9+bay(wx,y)+room.o[i]*0.9),1,4);if(dead)lv=1;}
+    else{lv=Math.floor(L*4.2+room.o[i]*0.9+bay(wx,y));lv=clamp(lv,0,5);if(L*4.2<0.25)lv=0;}
+    const c=(Ls>Lc*0.9&&Ls>0.05?RC:RW)[m][lv];out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}
+  // emissives
+  const P=(wx,y,c)=>{const x=wx-cam;if(x>=0&&x<W&&y>=0&&y<H){const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}};
+  if(!dead){const ft2=ROOM.candleTop,fx=ROOM.flameX,sway=Math.round(Math.sin(t*3.3)*0.6);
+    const fl3=[[0,-9,[255,200,90]],[0,-8,[255,236,160]],[-1,-7,[255,200,90]],[0,-7,[255,250,220]],[1,-7,[255,236,160]],[-1,-6,[255,236,160]],[0,-6,[255,250,220]],[1,-6,[255,236,160]],[-1,-5,[255,200,90]],[0,-5,[255,236,160]],[1,-5,[255,200,90]],[0,-4,[240,140,50]],[1,-4,[240,140,50]],[0,-3,[255,200,90]]];
+    for(const [dx,dy,c] of fl3)P(fx+dx+(dy<-6?sway:0),ft2+dy,c);}
+  P(ROOM.flameX,ROOM.candleTop-2,[40,30,30]);P(ROOM.flameX,ROOM.candleTop-1,[40,30,30]);
+  {const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);for(let y=224;y<228;y++)for(let x=150;x<154;x++)P(x,y,c);}
+  if(S.playing){P(38,247,[120,255,120]);P(39,247,[120,255,120]);}
+  if(isNight()){for(const [x,y] of [[92,30],[104,40],[130,28],[146,44],[96,72],[140,80],[110,66],[124,38]])P(x,y,[200,200,230]);for(let y=30;y<35;y++)for(let x=136;x<141;x++)P(x,y,[230,226,200]);}
+  hourglassOverlay(t,P);
+  // PC screen: off (standby), booting, on
+  const os=pcScreen(t,F&&F.id==='pc'&&ft>0.6);const dimS=(F&&F.id!=='pc'&&ft>0)?(1-0.55*ft):1;
+  for(let y=0;y<73;y++)for(let x=0;x<79;x++){const j=(y*79+x)*3;const v=(S.pc==='off'?1:(y&1?0.9:1)*(1-0.35*(((x-39.5)/39.5)**2+((y-36.5)/36.5)**2)/2))*dimS;
+    P(79+x,139+y,[os.d[j]*v,os.d[j+1]*v,os.d[j+2]*v]);}
+  if(dead)toD(out,1);
+}
+function toD(out,amt){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(bay(x,y)>=amt)continue;const j=(y*W+x)*3,l=(out[j]*.3+out[j+1]*.55+out[j+2]*.15)/255;
+  const on=l*1.35>bay(x,y)*0.999+0.12;out[j]=on?238:22;out[j+1]=on?226:18;out[j+2]=on?198:26;}}
+const RFOCUS={pc:{x:118,y:178,r:64},clock:{x:219,y:235,r:34},candle:{x:188,y:228,r:30},window:{x:120,y:58,r:46},board:{x:270,y:105,r:42},hourglass:{x:51,y:237,r:24},apps:{x:30,y:110,r:30}};
+function hitRoom(wx,y){
+  const R=(a,b,c,d)=>wx>=a&&wx<=c&&y>=b&&y<=d;
+  if(R(6,236,46,256)||R(6,284,58,318))return 'music';
+  if(R(68,128,168,256))return 'pc';
+  if(Math.hypot(wx-219,y-235)<22||R(198,208,240,219))return 'clock';
+  if(R(176,190,200,260))return 'candle';
+  if(R(84,20,156,98))return 'window';
+  if(R(246,60,294,150))return 'board';
+  if(R(44,220,58,254))return 'hourglass';
+  if(R(4,100,58,124))return 'apps';
+  return null;}
+
+// ---------- PC power ----------
+const BOOT=['ANALOG BIOS 1.0','MEMORIA 640K OK','DISCO C: OK','AVVIO ANALOG OS'];
+const bootP=t=>(t-S.pcT0)*(prem('boot')?6:1);
+function pcGlow(t){if(S.pc==='off')return 0;if(S.pc==='boot'){const p=bootP(t);return p<0.15?0.9:p<2.2?0.35:0.6+0.4*Math.min(1,(p-2.2)/1.5);}return 1;}
+function pcScreen(t,focused){
+  if(S.pc==='on')return drawOS({popup:focused?(S.life<0.3?'1 GIORNO':'3 GIORNI'):null});
+  const s=new RGB(79,73);
+  if(S.pc==='off'){s.fill(0,0,78,72,[22,24,26]);for(let k=0;k<10;k++){s.p(60+k,6+k,[40,44,46]);s.p(61+k,6+k,[34,37,39]);}for(let k=0;k<5;k++)s.p(8+k,60+k,[32,35,37]);return s;}
+  const p=bootP(t);s.fill(0,0,78,72,[8,8,10]);
+  if(p<0.15){s.fill(0,34,78,38,[230,230,240]);return s;}
+  if(p<2.2){const n=Math.min(BOOT.length,Math.floor((p-0.15)/0.45)+1);for(let i=0;i<n;i++)s.txt(3,4+i*7,BOOT[i],[190,190,180]);if(Math.floor(t*3)%2)s.fill(3,4+n*7,5,8+n*7,[190,190,180]);return s;}
+  s.txt(21,26,'ANALOG OS',[220,214,198]);const q=Math.min(1,(p-2.2)/1.6);s.fill(14,36,64,39,[60,60,66]);s.fill(14,36,14+Math.floor(50*q),39,[150,255,150]);
+  if(p>3.9){S.pc='on';}return s;}

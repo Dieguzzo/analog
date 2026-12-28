@@ -1,0 +1,23 @@
+# Analog™
+
+Launcher speculativo in pixel art che rivende l'attrito che il sistema ci ha tolto.
+Progetto per la candidatura al master Visual Communication Design di Aalto (2027).
+
+> When the system sells back what it took away, what is still ours?
+
+**Prova il prototipo sul telefono** https://dieguzzo.github.io/analog/
+
+## Cosa c'è
+- La porta, schermata di blocco (trascina la maniglia verso il basso)
+- La stanza che scorre, luce di candela, ora vera, la candela che si consuma
+- Il PC spento da accendere, con le app che si aprono lente
+- Il Discman visto dall'alto e il cassetto con la pila di custodie
+- La sveglia da vicino (carica, imposta, prova)
+- La bacheca Premium, dove si compra l'attrito in meno
+
+## Struttura
+- `index.html` è il prototipo completo, un solo file
+- `src/` contiene le parti da cui si ricostruisce (`sh src/build.sh`)
+- `font/` contiene Analog 7, il carattere a pixel 5×7 disegnato per il progetto
+
+Diego Palazzo, 2026
