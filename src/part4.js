@@ -12,11 +12,11 @@ const EDGE=152,DX0=12,DX1=168,DBOT=384,CW=121,CH=106;
 const DM={cx:90,cy:76,r:52};
 let MB={};
 function discmanMap(r,cx,cy,open){
-  const x0=cx-55,y0=cy-54,x1=cx+55,y1=cy+64;r.box(x0,y0,x1,y1,31);
+  const x0=cx-55,y0=cy-54,x1=cx+55,y1=cy+64;r.box(x0,y0,x1,y1,43);
   for(let i=0;i<3;i++)r.box(x0+9+i*16,y1-10,x0+21+i*16,y1-3,42);r.box(x1-38,y1-11,x1-6,y1-2,42,true);
   r.line(x1-6,y0,x1-6,y0-12,18);r.line(x1-6,y0-12,x1+14,y0-20,18);
-  if(!open){r.ell(cx-52,cy-52,cx+52,cy+52,42);r.ell(cx-10,cy-10,cx+10,cy+10,39,false);}
-  else{r.ell(cx-52,y0-22,cx+52,y0-2,42);r.rect(cx-44,y0-5,cx+44,y0+1,31);r.ell(cx-51,cy-51,cx+51,cy+51,11);r.rect(cx+8,cy-3,cx+46,cy+3,30);r.ell(cx-5,cy-5,cx+5,cy+5,43,false);}}
+  if(!open){r.ell(cx-52,cy-52,cx+52,cy+52,30);r.ell(cx-10,cy-10,cx+10,cy+10,39,false);}
+  else{r.ell(cx-52,y0-22,cx+52,y0-2,30);r.rect(cx-44,y0-5,cx+44,y0+1,42);r.ell(cx-51,cy-51,cx+51,cy+51,11);r.rect(cx+8,cy-3,cx+46,cy+3,30);r.ell(cx-5,cy-5,cx+5,cy+5,43,false);}}
 function musicMap(open){
   const r=new M(W,H);r.rect(0,0,W-1,H-1,44);for(let y=EDGE+6;y<H;y+=9)r.orow(0,W-1,y,-1);
   r.box(DX0,EDGE-30,DX1,DBOT,9);r.rect(DX0+5,EDGE-30,DX1-5,DBOT-7,45);

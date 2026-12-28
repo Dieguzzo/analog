@@ -1,6 +1,6 @@
 // ---------- PC close-up view ----------
 const PCS={x0:18,y0:62,w:145,h:161};
-const PCV={app:null,popup:true};
+var PCV={app:null,popup:true};
 const APPTXT={MESSAGGI:['Nessun messaggio nuovo','Ultimo, ieri alle 22:14'],MAPPE:['Dove vuoi andare?','Il percorso si stampa'],FOTO:['1.204 foto','Le ultime sono di ieri'],MAIL:['3 messaggi non letti','1 dalla segreteria'],TELEFONO:['Chiamate recenti','2 senza risposta'],METEO:['Sereno, 12 gradi','Domani nuvoloso']};
 let MPC=null;
 function prepPC(){const r=new M(W,H);

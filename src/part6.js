@@ -1,11 +1,11 @@
 // ---------- transitions (style D) ----------
 const TMP=new Float32Array(W*H*3);
 function startTrans(to){const A=new Float32Array(BUF);S.trans={A,to,t0:performance.now()/1000};}
-const VIEWS={door:(t,o)=>renderDoor(t,o),room:(t,o)=>renderRoom(t,o),music:(t,o)=>renderMusic(t,o),pc:(t,o)=>renderPC(t,o),clock:(t,o)=>renderClock(t,o),board:(t,o)=>renderBoard(t,o)};
+var VIEWS={door:(t,o)=>renderDoor(t,o),room:(t,o)=>renderRoom(t,o),music:(t,o)=>renderMusic(t,o),pc:(t,o)=>renderPC(t,o),clock:(t,o)=>renderClock(t,o),board:(t,o)=>renderBoard(t,o)};
 function renderTrans(t,out){const T=S.trans,p=(t-T.t0)/0.85;const target=T.to;
   VIEWS[target](t,TMP);
   if(p<0.35){out.set(T.A);toD(out,p/0.35);}
-  else if(p<0.6){const b=(p-0.35)/0.25;out.set(T.A);toD(out,1);const B=new Float32Array(TMP);toD(B,1);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(bay(x,y)<b){const j=(y*W+x)*3;out[j]=B[j];out[j+1]=B[j+1];out[j+2]=B[j+2];}}
+  else if(p<0.6){const b=(p-0.35)/0.25;out.set(T.A);toD(out,1);const B=TMP;toD(B,1);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(bay(x,y)<b){const j=(y*W+x)*3;out[j]=B[j];out[j+1]=B[j+1];out[j+2]=B[j+2];}}
   else{out.set(TMP);toD(out,1-(p-0.6)/0.4);}
   if(p>=1){S.view=target;S.trans=null;}}
 function goView(v){if(S.view!=='room'||S.trans)return;S.focus=null;S.focusT=0;startTrans(v);try{location.hash=v;}catch(e){}}
@@ -32,7 +32,7 @@ function ripples(out,t){const s=new RGB(W,H,out);UI.rip=UI.rip.filter(r=>t-r.t<0
 const HAND=["..##....",".#11#...",".#11#...",".#11###.",".#11111#","#111111#","#111111#",".#1111#.","..####.."];
 function ghost(out,x,y,alpha){x=Math.round(x);y=Math.round(y);HAND.forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='.')return;const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)return;const jj=(Y*W+X)*3,col=c==='#'?[30,26,28]:[240,232,206];for(let k=0;k<3;k++)out[jj+k]=out[jj+k]*(1-alpha)+col[k]*alpha;}));}
 function hints(out,t){const a=0.75;
-  if(S.view==='room'&&!S.focus&&!UI.seen.room){const p=(t-UI.t0)%2.4/2.4;if(t-UI.t0<7.2){const q=ease(p<0.5?p*2:2-p*2);ghost(out,60+q*60,300,a);}}
+  if(S.view==='room'&&!S.focus&&!UI.seen.room){if(UI.roomT===undefined)UI.roomT=t;const p=(t-UI.roomT)%2.4/2.4;if(t-UI.roomT<7.2){const q=ease(p<0.5?p*2:2-p*2);ghost(out,60+q*60,300,a);}}
   if(S.view==='room'&&S.focus&&S.focus.id==='pc'&&S.focusT>0.8&&S.pc==='off'&&!UI.seen.power){ghost(out,148-Math.round(S.camX),229,a);}
   if(S.view!=='music')return;
   if(MS.mode==='pile'&&MS.front===null&&!UI.seen.pile){const p=(t%1.6)/1.6;ghost(out,96,320-ease(Math.min(1,p*1.4))*50,a*(p<0.85?1:0.3));}
@@ -40,12 +40,17 @@ function hints(out,t){const a=0.75;
   if(MS.front!==null&&!MS.win&&!MS.press&&!UI.seen.press){const p=(t%2)/2;ghost(out,104,258,a);if(p<0.7){const s=new RGB(W,H,out);const rad=3+p*12;for(let k=0;k<20;k++){const an=k/20*6.283;s.p(107+Math.cos(an)*rad,258+Math.sin(an)*rad,[240,232,206]);}}}
   if(MS.mode==='open'&&MS.disc&&!UI.seen.disc){const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,96+(DM.cx-90)*q,262+(DM.cy-258)*q,a*(p<0.85?1:0.3));}}
 const GLINTS=[[160,130,'pc'],[234,212,'clock'],[195,0,'candle'],[41,239,'music'],[57,284,'music'],[153,22,'window'],[292,62,'board'],[57,220,'hourglass'],[53,100,'apps']];
-function glints(out,t){if(S.view!=='room'||S.focus||S.trans)return;const k=Math.floor(t/1.1)%GLINTS.length,ph=(t%1.1)/1.1;if(ph>0.45)return;let [x,y]=GLINTS[k];if(y===0)y=ROOM.candleTop-12;
+function glints(out,t){if(S.view!=='room'||S.trans)return;
+  if(S.focus&&S.focusT>=1){const F=S.focus,inside={clock:[234,212],board:[292,62],hourglass:[57,220],apps:[53,100],pc:[160,130]}[F.id];
+    if(inside&&!(F.id==='pc'&&S.pc!=='on')&&!UI.seen['in_'+F.id]){const ph=(t%1.2)/1.2;if(ph<0.5){const X=inside[0]-Math.round(S.camX),y=inside[1],s=new RGB(W,H,out),c=[255,246,220],r=ph<0.25?1:2;s.p(X,y,c);for(let i=1;i<=r;i++){s.p(X-i,y,c);s.p(X+i,y,c);s.p(X,y-i,c);s.p(X,y+i,c);}}}
+    return;}
+  if(S.focus)return;const k=Math.floor(t/1.1)%GLINTS.length,ph=(t%1.1)/1.1;if(ph>0.45)return;let [x,y]=GLINTS[k];if(y===0)y=ROOM.candleTop-12;
   const X=x-Math.round(S.camX),s=new RGB(W,H,out),c=[255,246,220],r=ph<0.22?1:2;s.p(X,y,c);for(let i=1;i<=r;i++){s.p(X-i,y,c);s.p(X+i,y,c);s.p(X,y-i,c);s.p(X,y+i,c);}}
 // ---------- input ----------
 function toInt(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
 let P=null;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);unlockAudio();const [x,y]=toInt(e);const t=performance.now()/1000;P={x0:x,y0:y,x,y,t0:t,cam0:S.camX,moved:false,lastX:x,lastT:t};S.vx=0;askSensors();UI.rip.push({x,y,t});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{S.idle=performance.now()/1000;cv.setPointerCapture(e.pointerId);unlockAudio();const [x,y]=toInt(e);const t=performance.now()/1000;P={x0:x,y0:y,x,y,t0:t,cam0:S.camX,moved:false,lastX:x,lastT:t};S.vx=0;askSensors();UI.rip.push({x,y,t});
   if(S.view==='door'&&!S.trans){doorDown(x,y,t);}
   if(S.view==='clock'&&!S.trans){clockDown(x,y,t);}
   if(S.view==='music'&&!S.trans&&!MS.win){
@@ -78,11 +83,11 @@ cv.addEventListener('pointerup',e=>{if(!P)return;const [x,y]=toInt(e);const t=pe
 function tapRoom(wx,y){const id=hitRoom(wx,y);
   if(S.focus){const t=performance.now()/1000;
     if(S.focus.id==='pc'&&wx>=142&&wx<=162&&y>=214&&y<=236){if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;}else{S.pc='off';}return;}
-    if(S.focus.id==='pc'&&S.pc==='on'&&wx>=79&&wx<=158&&y>=139&&y<=211){goPC();return;}
-    if(S.focus.id==='clock'&&id==='clock'){goView('clock');return;}
-    if(S.focus.id==='board'&&id==='board'){goView('board');return;}
-    if(S.focus.id==='hourglass'&&id==='hourglass'){HGL.t0=t;HGL.done=false;beep(300,0.05,0,0.03,'triangle');return;}
-    if(S.focus.id==='apps'&&id==='apps'){const n=wx<22?'MESSAGGI':wx<38?'FOTO':'MAPPE';S.pc='on';PCV.popup=false;PCV.app={n,t0:t};goPC();return;}
+    if(S.focus.id==='pc'&&S.pc==='on'&&wx>=79&&wx<=158&&y>=139&&y<=211){UI.seen.in_pc=true;goPC();return;}
+    if(S.focus.id==='clock'&&id==='clock'){UI.seen.in_clock=true;goView('clock');return;}
+    if(S.focus.id==='board'&&id==='board'){UI.seen.in_board=true;goView('board');return;}
+    if(S.focus.id==='hourglass'&&id==='hourglass'){UI.seen.in_hourglass=true;HGL.t0=t;HGL.done=false;beep(300,0.05,0,0.03,'triangle');return;}
+    if(S.focus.id==='apps'&&id==='apps'){UI.seen.in_apps=true;const n=wx<22?'MESSAGGI':wx<38?'FOTO':wx<54?'MAPPE':wx<67?'MAIL':wx<79?'TELEFONO':'METEO';S.pc='on';PCV.popup=false;PCV.app={n,t0:t};goPC();return;}
     if(id!==S.focus.id){S.focus=null;}return;}
   if(id==='music'){goMusic();return;}
   if(id&&RFOCUS[id]){S.focus=Object.assign({id},RFOCUS[id]);S.focusT=0;S.camTarget=clamp(S.focus.x-W/2,0,RW_-W);}}
@@ -103,7 +108,7 @@ function closeCase(){MS.open=null;MS.disc=null;MS.mode='pile';MS.lid=false;}
 function closeWin(){MS.win=null;hideHi();}
 function tapWin(x,y){const B=BTN();if(y>=B.y0-3&&y<=B.y1+3){if(x>=B.chi[0]&&x<=B.chi[1]){closeWin();}else if(x>=B.asc[0]&&x<=B.asc[1]&&MS.win.load>=1){closeWin();openCase();}}}
 function play(on){if(on&&MS.inDisc===null)return;S.playing=on;if(on)startMusic();}
-function renew(){S.life=1;prepRoom();S.focus=null;}
+function renew(){S.life=1;prepRoom(true);S.focus=null;}
 function checkPress(t){if(MS.press&&!MS.win&&t-MS.press.t>0.55&&MS.front!==null){MS.win={a:MS.front,t0:t,load:0};MS.press=null;UI.seen.press=true;}}
 // ---------- sensors (gyroscope): drawer cases slide a little. Blocked inside the Claude page, works on GitHub Pages ----------
 let sensorsAsked=false,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -113,10 +118,11 @@ function askSensors(){if(sensorsAsked)return;sensorsAsked=true;
 // ---------- loop ----------
 let last=performance.now()/1000;
 function frame(){const t=performance.now()/1000,dt=Math.min(0.05,t-last);last=t;
-  const before=Math.round(S.life*50);S.life=Math.max(0,S.life-dt*0.0014);if(Math.round(S.life*50)!==before)prepRoom();
+  const before=Math.round(S.life*56);S.life=Math.max(0,S.life-dt*0.0014);if(Math.round(S.life*56)!==before)prepRoom();
   if(S.focus)S.focusT=Math.min(1,S.focusT+dt*3);
   if(S.camTarget!==undefined&&S.focus){S.camX+=(S.camTarget-S.camX)*Math.min(1,dt*6);}
   if(!P&&!S.focus&&S.view==='room'){S.camX+=S.vx*dt;S.vx*=Math.pow(0.04,dt);if(S.camX<0){S.camX+=(0-S.camX)*Math.min(1,dt*10);S.vx=0;}if(S.camX>RW_-W){S.camX+=(RW_-W-S.camX)*Math.min(1,dt*10);S.vx=0;}}
+  if(S.view==='room'&&!S.trans&&!P&&t-(S.idle||t)>90){S.focus=null;DOOR.ang=0;DOOR.peep=false;DOOR.note=null;startTrans('door');}
   CK.spring=prem('wind')?1:Math.max(0,CK.spring-dt/180);{const d=new Date(),h=d.getHours()%12+d.getMinutes()/60,key=d.toDateString()+d.getHours();if(CK.active&&CK.spring>0&&Math.abs(h-CK.alarm)<1/120&&CK.rang!==key){CK.rang=key;ringNow(t);}}
   if(S.playing&&MS.inDisc!==null){PL.el+=dt;if(PL.el>=PL.len){PL.el=0;PL.track=(PL.track+1)%ALB[MS.inDisc].n;startMusic();}schedMusic();}
   const target=(!reduce&&MS.mode!=='drag'&&MS.front===null)?S.tilt*3:0;MS.slide+=(target-MS.slide)*Math.min(1,dt*4);
@@ -128,5 +134,5 @@ function frame(){const t=performance.now()/1000,dt=Math.min(0.05,t-last);last=t;
   ctx.putImageData(IMG,0,0);requestAnimationFrame(frame);}
 function fit(){const k=Math.min(innerHeight/H,innerWidth/W);cv.style.width=(W*k)+'px';cv.style.height=(H*k)+'px';}
 addEventListener('resize',fit);fit();
-prepRoom();prepMusic();prepSpot();requestAnimationFrame(frame);
-window.__S=S;window.__MS=MS;window.__PL=PL;
+prepRoom(true);prepMusic();prepSpot();requestAnimationFrame(frame);
+window.__S=S;window.__MS=MS;window.__PL=PL;window.__PCV=PCV;

@@ -1,8 +1,8 @@
 // ---------- room lighting ----------
 const S={pc:'off',pcT0:0,view:'door',camX:60,vx:0,life:0.75,focus:null,focusT:0,t0:performance.now(),playing:false,album:null,trans:null,tilt:0};
 let room,RL={};
-function prepRoom(){
-  room=buildRoom(S.life);const n=RW_*H;RL.Lc=new Float32Array(n);RL.Ls=new Float32Array(n);RL.Lw=new Float32Array(n);
+function prepRoom(force){
+  room=buildRoom(S.life);if(!force&&RL.fy!==undefined&&Math.abs((ROOM.candleTop-8)-RL.fy)<3)return;const n=RW_*H;RL.Lc=new Float32Array(n);RL.Ls=new Float32Array(n);RL.Lw=new Float32Array(n);
   const fx=ROOM.flameX,fy=ROOM.candleTop-8;RL.fx=fx;RL.fy=fy;
   const occ=[[68,128,168,236],[200,212,238,256],[45,221,57,253],[250,200,272,214],[100,237,136,255]];
   const inOcc=(x,y)=>occ.some(o=>x>=o[0]&&x<=o[2]&&y>=o[1]&&y<=o[3]);
@@ -12,14 +12,14 @@ function prepRoom(){
     if(y<253&&!inOcc(x,y)){for(let k=0;k<20;k++){const t=0.08+k*0.026;if(inOcc(Math.round(x+(fx-x)*t),Math.round(y+(fy-y)*t))){Lc*=0.35;break;}}}
     RL.Lc[i]=Lc;
     const dx=Math.max(79-x,x-158,0),dy=Math.max(139-y,y-211,0);let Ls=0.5/(1+(Math.hypot(dx,dy)/22)**2);if(y<129)Ls*=0.6;const m=room.m[i];if(m===10||m===11)Ls*=0.15;RL.Ls[i]=Ls;
-    const dw=Math.hypot(x-120,(y-58)*0.8);RL.Lw[i]=(night?0.1:0.55)/(1+(dw/(night?40:70))**2);
+    const dw=Math.hypot(x-120,(y-58)*0.8);RL.Lw[i]=(night?0.17:0.55)/(1+(dw/(night?62:70))**2);
   }}
 function flameFlicker(t){return 0.93+0.04*Math.sin(t*7.1)+0.03*Math.sin(t*13.3+1.7);}
 function renderRoom(t,out){
   const fl=flameFlicker(t),cam=Math.round(S.camX),F=S.focus,ft=ease(S.focusT),dead=S.life<=0.001;const PG=pcGlow(t);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const wx=x+cam,i=y*RW_+wx,m=room.m[i],j=(y*W+x)*3;
     if(!m){out[j]=DARK[0];out[j+1]=DARK[1];out[j+2]=DARK[2];continue;}
-    let Lc=dead?0:RL.Lc[i]*fl,Ls=RL.Ls[i]*PG,L=Lc+Ls+RL.Lw[i]+0.04;
+    let Lc=dead?0:RL.Lc[i]*fl,Ls=RL.Ls[i]*PG,L=Lc+Ls+RL.Lw[i]+0.085;
     if(F&&ft>0){const sp=clamp(1.25-Math.hypot(wx-F.x,(y-F.y)*0.85)/F.r,0,1);L=L*(1-0.82*ft)+sp*0.75*ft;Ls*=(1-0.6*ft);}
     let lv;
     if(m===14){lv=clamp(Math.floor(4.6-(y-ROOM.candleTop)/9+bay(wx,y)+room.o[i]*0.9),1,4);if(dead)lv=1;}
@@ -53,7 +53,7 @@ function hitRoom(wx,y){
   if(R(84,20,156,98))return 'window';
   if(R(246,60,294,150))return 'board';
   if(R(44,220,58,254))return 'hourglass';
-  if(R(4,100,58,124))return 'apps';
+  if(R(4,100,prem('apps')?84:58,124))return 'apps';
   return null;}
 
 // ---------- PC power ----------

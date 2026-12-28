@@ -39,16 +39,18 @@ function buildRoom(life){
   r.box(182,100,216,144,17);r.rect(183,101,215,108,16);const day=String(new Date().getDate());r.text(199-tw(day)/2,120,day,18);
   for(let gx=186;gx<214;gx+=4)for(let gy=132;gy<142;gy+=4)r.set(gx,gy,18,0);
   // shelf with 3 apps
-  r.box(4,118,58,123,3);r.box(8,104,20,117,37);r.box(24,107,36,117,38);r.box(40,101,52,117,6);
+  const more=typeof prem==='function'&&prem('apps');r.box(4,118,more?82:58,123,3);r.box(8,104,20,117,37);r.box(24,107,36,117,38);r.box(40,101,52,117,6);
+  if(more){r.box(56,106,66,117,5);r.box(68,103,78,117,7);r.box(80,108,82,117,4);}
   // Premium board
   r.box(246,60,294,150,46);r.box(251,66,272,92,17);r.text(253,70,'PRO',16);r.box(276,70,290,98,36);r.box(255,100,287,122,23);r.text(258,104,'+3',16);r.box(262,128,290,144,17);
   for(const [x,y] of [[261,67],[283,71],[271,101],[276,129]])r.set(x,y,16,0);
   // PC
   r.box(68,128,168,236,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);
-  for(let x=86;x<142;x+=4)r.rect(x,222,x+1,230,11);r.box(147,221,156,230,10,true);r.box(100,237,136,250,10);r.box(90,250,146,255,10);
+  for(let x=86;x<142;x+=4)r.rect(x,222,x+1,230,11);r.box(147,221,156,230,10,true);
+  if(typeof prem==='function'&&prem('mamma')){r.box(72,132,94,152,36);r.text(74,136,'ESCI',18);r.text(76,143,'UN PO',18);}r.box(100,237,136,250,10);r.box(90,250,146,255,10);
   r.rect(80,262,156,272,13);r.orow(80,156,272,-2);for(let row=0;row<3;row++)for(let x=82+row;x<154;x+=4){r.set(x,264+row*3,null,1);r.set(x+1,264+row*3,null,1);}
   // Discman + headphones
-  r.box(8,243,42,253,31);r.rect(12,240,38,242,42);r.line(42,250,52,256,18);r.line(52,256,64,258,18);r.ell(62,255,70,261,31);
+  r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.line(42,250,52,256,18);r.line(52,256,64,258,18);r.ell(62,255,70,261,31);
   // hourglass
   r.box(45,221,57,224,19);r.box(45,250,57,253,19);
   for(let y=225;y<=249;y++){const w=Math.round(Math.abs(y-237)/12*4)+1;r.rect(51-w,y,51+w,y,47);}
@@ -71,7 +73,7 @@ function buildRoom(life){
   r.rect(0,253,RW_-1,276,8);for(let y=257;y<276;y+=5)r.orow(0,RW_-1,y,(y%2)?1:0);r.orow(0,RW_-1,253,-1);
   r.rect(0,277,RW_-1,H-1,9);r.orow(0,RW_-1,277,2);
   // re-draw desk-standing objects over the desk top edge
-  r.box(8,243,42,253,31);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);r.box(90,250,146,255,10);r.box(45,250,57,253,19);
+  r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);r.box(90,250,146,255,10);r.box(45,250,57,253,19);
   // CD drawer
   r.box(6,284,58,318,9);r.box(24,302,40,305,15);r.rect(22,288,42,295,17);r.text(28,289,'CD',18);
   // drawer under PC is gone; cable from the clock

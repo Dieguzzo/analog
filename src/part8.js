@@ -30,7 +30,7 @@ function doorMove(x,y){if(DOOR.drag)DOOR.ang=clamp((y-DOOR.drag.y0)*2.2,0,55);}
 function doorUp(x,y,t,tap){if(DOOR.drag){DOOR.drag=null;if(DOOR.ang>35){DOOR.openT=t;UI.seen.door=true;beep(220,0.12,0,0.03,'triangle');}else DOOR.ang=0;return;}
   if(!tap||DOOR.eat)return;if(Math.hypot(x-90,y-118)<12){DOOR.peep=true;return;}NOTES.forEach((n,i)=>{if(x>=n.x-4&&x<=n.x+38&&y>=362&&y<=386)DOOR.note=i;});}
 // ---------- 4. the alarm clock up close ----------
-const CK={alarm:7.5,active:true,spring:0.6,ringT:null,drag:null,keyA:0,rangToday:null};
+var CK={alarm:7.5,active:true,spring:0.6,ringT:null,drag:null,keyA:0,rangToday:null};
 let MCLK=null;
 function prepClock(){const r=new M(W,H);r.rect(0,0,W-1,H-1,8);for(let y=4;y<H;y+=6)r.orow(0,W-1,y,((y/6|0)%2)?1:-1);
   r.ell(26,96,76,140,16);r.ell(104,96,154,140,16);r.box(84,104,96,116,16);
@@ -56,15 +56,17 @@ function renderClock(t,out){if(!MCLK)prepClock();out.set(MCLK.base);const s=new 
   s.fill(40,316,140,352,RW[17][4]);s.txt7(48,322,'Sveglia '+ckTime(),PW.tx);s.txt7(48,336,CK.active?'Attiva':'Spenta',CK.active?[70,62,54]:[178,44,36]);
   // spring gauge on the tag (show, don't tell): how much charge is left
   s.fill(110,338,134,341,[106,96,82]);s.fill(110,338,110+Math.round(24*CK.spring),341,CK.spring>0.15?[150,190,90]:[200,80,60]);
-  if(!UI.seen.clock){const p=(t%1.8)/1.8;ghost(out,166,190+ease(Math.min(1,p*1.3))*20,0.75);}}
+  if(CK.thud&&t-CK.thud<0.3){s.fill(86,100,94,108,RW[15][3]);}
+  if(!UI.seen.clock){const p=(t%1.8)/1.8;ghost(out,166,190+ease(Math.min(1,p*1.3))*20,0.75);}
+  else if(!UI.seen.alarm){const p=(t%2)/2,a0=CK.alarm/12*2*Math.PI,a1=a0+ease(Math.min(1,p*1.3))*0.8;ghost(out,88+40*Math.sin(a1),199-40*Math.cos(a1),0.7);}}
 function clockDown(x,y,t){if(x>=154&&x<=180&&y>=180&&y<=216){CK.drag={k:'key',y0:y,last:y};return;}
-  if(Math.hypot(x-90,y-201)<58&&Math.hypot(x-90,y-201)>14){CK.drag={k:'hand'};setAlarm(x,y);return;}}
+  const al=CK.alarm/12*2*Math.PI,tx=90+40*Math.sin(al),ty=201-40*Math.cos(al);if(Math.hypot(x-tx,y-ty)<16){CK.drag={k:'hand'};return;}}
 function setAlarm(x,y){let a=Math.atan2(x-90,-(y-201));if(a<0)a+=2*Math.PI;let h=a/(2*Math.PI)*12;h=Math.round(h*12)/12;CK.alarm=h;}
-function clockMove(x,y){if(!CK.drag)return;if(CK.drag.k==='hand')setAlarm(x,y);else{const dy=y-CK.drag.last;if(Math.abs(dy)>3){CK.keyA+=dy*0.15;CK.spring=clamp(CK.spring+Math.abs(dy)*0.004,0,1);CK.drag.last=y;UI.seen.clock=true;if(Math.random()<0.4)beep(1800,0.02,0,0.015);}}}
+function clockMove(x,y){if(!CK.drag)return;if(CK.drag.k==='hand'){setAlarm(x,y);UI.seen.alarm=true;}else{const dy=y-CK.drag.last;if(Math.abs(dy)>3){CK.keyA+=dy*0.15;CK.spring=clamp(CK.spring+Math.abs(dy)*0.004,0,1);CK.drag.last=y;UI.seen.clock=true;if(Math.random()<0.4)beep(1800,0.02,0,0.015);}}}
 function clockUp(x,y,t,tap){const was=CK.drag;CK.drag=null;if(!tap||was&&was.k==='key')return;
   if(x>=74&&x<=106&&y>=104&&y<=128){CK.active=!CK.active;beep(600,0.05,0,0.03);return;}
   if((Math.hypot(x-51,y-118)<26)||(Math.hypot(x-129,y-118)<26))ringNow(t);}
-function ringNow(t){if(CK.spring<=0)return;CK.ringT=t;if(AC){const now=AC.currentTime;for(let i=0;i<12;i++)beep(i%2?1400:1250,0.07,now+i*0.12,0.03);}}
+function ringNow(t){if(CK.spring<=0){beep(140,0.08,0,0.04,'triangle');CK.thud=t;return;}CK.ringT=t;if(AC){const now=AC.currentTime;for(let i=0;i<12;i++)beep(i%2?1400:1250,0.07,now+i*0.12,0.03);}}
 // ---------- 6. the Premium noticeboard up close ----------
 const OFFERS=[{k:'candle',r:[10,40,84,112],l:['Candela','nuova','2,99 al mese']},{k:'boot',r:[94,44,170,104],l:['Avvio','rapido','1,99']},
  {k:'apps',r:[12,122,86,188],l:['+3 app','sulla mensola','0,99']},{k:'dust',r:[96,116,170,190],l:['Niente','polvere','0,99']},
@@ -80,7 +82,7 @@ function renderBoard(t,out){if(!MBRD)prepBoard();out.set(MBRD.base);const s=new 
     if(PREM[o.k]||PREM.all){const sx=x0+8,sy=y1-18;for(let k=0;k<2;k++){s.fill(sx-k,sy-k,sx+52+k,sy-k,[190,40,40]);s.fill(sx-k,sy+12+k,sx+52+k,sy+12+k,[190,40,40]);s.fill(sx-k,sy-k,sx-k,sy+12+k,[190,40,40]);s.fill(sx+52+k,sy-k,sx+52+k,sy+12+k,[190,40,40]);}s.txt7(sx+6,sy+3,'PAGATO',[190,40,40]);}});
   if(!UI.seen.board){const p=(t%1.4)/1.4;ghost(out,52,80+(p<0.3?2:0),0.75);}}
 function boardUp(x,y,t,tap){if(!tap)return;OFFERS.forEach(o=>{const [x0,y0,x1,y1]=o.r;if(x>=x0&&x<=x1&&y>=y0&&y<=y1){PREM[o.k]=!PREM[o.k];UI.seen.board=true;applyPremium(o.k);if(PREM[o.k]&&AC){beep(880,0.08,AC.currentTime,0.03,'triangle');beep(1320,0.12,AC.currentTime+0.09,0.03,'triangle');}}});}
-function applyPremium(k){const on=PREM[k]||PREM.all;if((k==='candle'||k==='all')&&on){S.life=1;prepRoom();}if(k==='dust'||k==='all')for(let i=0;i<6;i++)MS.dust[i]=on?0:undefined;}
+function applyPremium(k){const on=PREM[k]||PREM.all;if(k==='apps'||k==='mamma'||k==='all')prepRoom(true);if((k==='candle'||k==='all')&&on){S.life=1;prepRoom(true);}if(k==='dust'||k==='all')for(let i=0;i<6;i++)MS.dust[i]=on?0:undefined;}
 const prem=k=>!!(PREM[k]||PREM.all);
 // ---------- hourglass timer (in the room) ----------
 const HGL={t0:null,dur:300};
