@@ -15,14 +15,14 @@ function goRoom(fromHash){if(S.view==='room'||S.view==='door'||S.trans)return;if
 window.addEventListener('hashchange',()=>{if(S.view!=='room'&&S.view!=='door'&&location.hash!=='#'+S.view)goRoom(true);});
 // one back action for every level: window > open case > cover in front > music view > room focus
 function goBack(){if(S.trans)return;
-  if(S.view==='room'){if(S.focus){S.focus=null;}return;}
-  if(S.view==='pc'){if(PCV.app){PCV.app=null;return;}goRoom(false);return;}
-  if(S.view==='clock'||S.view==='board'){goRoom(false);return;}
+  if(S.view==='room'){if(S.focus){S.focus=null;UI.seen.back=true;}return;}
+  if(S.view==='pc'){if(PCV.start){PCV.start=false;return;}if(PCV.app){PCV.app=null;return;}UI.seen.back=true;goRoom(false);return;}
+  if(S.view==='clock'||S.view==='board'){UI.seen.back=true;goRoom(false);return;}
   if(MS.win){closeWin();return;}
   if(MS.mode==='drag')return;
   if(MS.open!==null){closeCase();return;}
   if(MS.front!==null){MS.front=null;return;}
-  goRoom(false);}
+  UI.seen.back=true;goRoom(false);}
 const backVisible=()=>!S.trans&&S.view!=='door'&&(S.view!=='room'||!!S.focus);
 const hitBack=(x,y)=>backVisible()&&x>=58&&x<=122&&y<=24;
 // ---------- UI layer: back tab, touch ripple, ghost hand hints, glints ----------
@@ -90,10 +90,10 @@ function tapRoom(wx,y){const id=hitRoom(wx,y);
     if(S.focus.id==='apps'&&id==='apps'){UI.seen.in_apps=true;const n=wx<22?'MESSAGGI':wx<38?'FOTO':wx<54?'MAPPE':wx<67?'MAIL':wx<79?'TELEFONO':'METEO';S.pc='on';PCV.popup=false;PCV.app={n,t0:t};goPC();return;}
     if(id!==S.focus.id){S.focus=null;}return;}
   if(id==='music'){goMusic();return;}
-  if(id&&RFOCUS[id]){S.focus=Object.assign({id},RFOCUS[id]);S.focusT=0;S.camTarget=clamp(S.focus.x-W/2,0,RW_-W);}}
+  if(id&&RFOCUS[id]){UI.seen.focus=true;S.focus=Object.assign({id},RFOCUS[id]);S.focusT=0;S.camTarget=clamp(S.focus.x-W/2,0,RW_-W);}}
 function tapMusic(x,y,t){
   // Discman controls first (big hit areas: Fitts)
-  if(MS.mode!=='drag'&&y>=126&&y<=144&&x>=40&&x<=92){const i=x<58?0:x<74?1:2;UI.btn={i,t};SFX.click();
+  if(MS.mode!=='drag'&&y>=126&&y<=144&&x>=40&&x<=92){const i=x<58?0:x<74?1:2;UI.btn={i,t};SFX.click();UI.seen.btn=true;
     if(i===0){if(MS.inDisc!==null)play(!S.playing);}
     if(i===1){if(MS.inDisc!==null){play(false);SFX.snap();MS.ejectT=t+0.7;MS.inDisc=null;PL.el=0;PL.track=0;}}
     if(i===2){if(MS.inDisc!==null){PL.track=(PL.track+1)%ALB[MS.inDisc].n;PL.el=0;if(S.playing)startMusic();}}
@@ -129,7 +129,7 @@ function frame(){const t=performance.now()/1000,dt=Math.min(0.05,t-last);last=t;
   const target=(!reduce&&MS.mode!=='drag'&&MS.front===null)?S.tilt*3:0;MS.slide+=(target-MS.slide)*Math.min(1,dt*4);
   checkPress(t);
   if(S.trans)renderTrans(t,BUF);else VIEWS[S.view](t,BUF);
-  flareFx(BUF,t);puffFx(BUF,t);questionFx(BUF,t);glints(BUF,t);hints(BUF,t);if(backVisible())backTab(BUF);ripples(BUF,t);
+  flareFx(BUF,t);puffFx(BUF,t);questionFx(BUF,t);glints(BUF,t);hints(BUF,t);if(backVisible())backTab(BUF);hintFx(BUF,t);ripples(BUF,t);uiTick(t);
   if(S.view!=='music'||!MS.win)hideHi();
   for(let i=0,j=0;i<W*H;i++,j+=3){PX[i*4]=BUF[j];PX[i*4+1]=BUF[j+1];PX[i*4+2]=BUF[j+2];PX[i*4+3]=255;}
   ctx.putImageData(IMG,0,0);requestAnimationFrame(frame);}

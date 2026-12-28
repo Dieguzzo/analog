@@ -38,7 +38,7 @@ const SENS={mic:null,micLevel:0,blowT:0,charging:null,faceDown:false};
 async function askMic(){if(SENS.mic!==null)return;SENS.mic=false;try{const st=await navigator.mediaDevices.getUserMedia({audio:true});unlockAudio();const src=AC.createMediaStreamSource(st),an=AC.createAnalyser();an.fftSize=512;src.connect(an);const d=new Uint8Array(an.frequencyBinCount);
   SENS.mic=()=>{an.getByteFrequencyData(d);let s=0;for(let i=1;i<24;i++)s+=d[i];return s/(23*255);};}catch(e){SENS.mic=false;}}
 function micTick(t,dt){if(typeof SENS.mic!=='function')return;const lv=SENS.mic();SENS.micLevel=lv;if(lv>0.42){SENS.blowT+=dt;if(SENS.blowT>0.15){blowDust(t);SENS.blowT=0;}}else SENS.blowT=0;}
-function blowDust(t){const a=MS.open;if(a===null||!MS.disc)return;const d=MS.dust[a]??dustDefault();if(d<=0)return;MS.dust[a]=Math.max(0,d-4);MB.disc={};MS.puffT=t;SFX.blow();}
+function blowDust(t){const a=MS.open;if(a===null||!MS.disc)return;const d=MS.dust[a]??dustDefault();if(d<=0)return;UI.seen.blow=true;MS.dust[a]=Math.max(0,d-4);MB.disc={};MS.puffT=t;SFX.blow();}
 const dustDefault=()=>prem('dust')?0:(prem('dustauth')?28:14);
 try{if(navigator.getBattery)navigator.getBattery().then(b=>{SENS.charging=b.charging;b.addEventListener('chargingchange',()=>{SENS.charging=b.charging;});});}catch(e){}
 function orientTick(beta){const down=Math.abs(beta)>150;if(down&&!SENS.faceDown){SENS.faceDown=true;SENS.downT=performance.now()/1000;}

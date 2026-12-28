@@ -45,26 +45,33 @@ function renderClock(t,out){if(!MCLK)prepClock();out.set(MCLK.base);const s=new 
   // stop button (up = alarm armed)
   s.fill(78,CK.active?112:117,102,124,RW[15][CK.active?4:2]);s.fill(78,CK.active?112:117,102,CK.active?113:118,RW[15][5]);
   if(ring){s.fill(87+(Math.floor(t*30)%2?-6:6),100,93+(Math.floor(t*30)%2?-6:6),106,RW[15][4]);}
-  // key on the side
-  const ka=CK.keyA;s.fill(160,192,168,204,RW[15][3]);thickLine(s,170,198-10*Math.cos(ka),170,198+10*Math.cos(ka),RW[15][4],3);
+  // winding key on the side, wide brass butterfly that turns while you drag
+  {const ka=CK.keyA,hh=Math.max(2,Math.round(15*Math.abs(Math.cos(ka)))),br=[214,170,72],dk=[110,80,34];s.fill(160,197,167,205,dk);s.fill(167,201-hh-1,179,201+hh+1,dk);s.fill(168,201-hh,178,201+hh,br);s.fill(169,201-hh,170,201+hh,[246,214,130]);
+   if(!UI.seen.clock){const p=(t%1.2)/1.2;for(let i=0;i<3;i++){const y=222+i*3+Math.round(p*6);s.p(173-i,y-i,br);s.p(173+i,y-i,br);}}}
   const d=new Date(),hr=(d.getHours()%12+d.getMinutes()/60)/12*2*Math.PI,mn=(d.getMinutes()+d.getSeconds()/60)/60*2*Math.PI,sc=(CK.spring>0?d.getSeconds():CK.stopSec||0)/60*2*Math.PI;
   if(CK.spring<=0&&CK.stopSec===undefined)CK.stopSec=d.getSeconds();if(CK.spring>0)CK.stopSec=undefined;
-  const al=CK.alarm/12*2*Math.PI;thickLine(s,90+sh,201,90+sh+40*Math.sin(al),201-40*Math.cos(al),[196,150,60],1);s.fill(88+sh+40*Math.sin(al),199-40*Math.cos(al),92+sh+40*Math.sin(al),203-40*Math.cos(al),[196,150,60]);
   thickLine(s,90+sh,201,90+sh+30*Math.sin(hr),201-30*Math.cos(hr),[40,34,34],3);thickLine(s,90+sh,201,90+sh+46*Math.sin(mn),201-46*Math.cos(mn),[40,34,34],2);
+  // alarm hand: gold, with a round knob you can grab
+  const al=CK.alarm/12*2*Math.PI,kx=Math.round(90+sh+38*Math.sin(al)),ky=Math.round(201-38*Math.cos(al)),gold=CK.active?[226,176,52]:[170,150,110];
+  thickLine(s,90+sh,201,kx,ky,gold,2);for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++){const r=Math.hypot(x,y);if(r<=6)s.p(kx+x,ky+y,r>4.9?[70,50,20]:gold);}s.p(kx-2,ky-2,[255,240,190]);s.p(kx-1,ky-2,[255,240,190]);
   thickLine(s,90+sh,201,90+sh+50*Math.sin(sc),201-50*Math.cos(sc),[178,44,36],1);s.fill(88+sh,199,92+sh,203,[40,34,34]);
-  // paper tag with the alarm time
-  s.fill(40,316,140,352,RW[17][4]);s.txt7(48,322,'Sveglia '+ckTime(),PW.tx);s.txt7(48,336,CK.active?'Attiva':'Spenta',CK.active?[70,62,54]:[178,44,36]);
-  // spring gauge on the tag (show, don't tell): how much charge is left
-  s.fill(110,338,134,341,[106,96,82]);s.fill(110,338,110+Math.round(24*CK.spring),341,CK.spring>0.15?[150,190,90]:[200,80,60]);
+  // paper tag: alarm time, on/off switch, charge
+  const P0=RW[17][4];s.dim(28,302,156,362,0.6);s.fill(24,298,152,358,P0);
+  s.txt7(32,304,'Sveglia',[110,100,86]);txt7big(s,32,315,ckTime(),CK.drag&&CK.drag.k==='hand'?[178,44,36]:PW.tx,2);
+  {const sx=112,sy=308;s.fill(sx,sy,sx+32,sy+14,CK.active?[120,170,80]:[150,140,124]);s.fill(sx+1,sy+1,sx+31,sy+13,CK.active?[140,196,96]:[176,166,148]);const kx2=CK.active?sx+18:sx+2;s.fill(kx2,sy+2,kx2+12,sy+12,[244,236,214]);s.fill(kx2,sy+12,kx2+12,sy+12,[120,110,96]);
+   s.txt7(sx+16-tw7(CK.active?'attiva':'spenta')/2,sy+18,CK.active?'attiva':'spenta',CK.active?[70,62,54]:[178,44,36]);}
+  {const y=344;for(let i=0;i<5;i++){s.p(32+i*2,y+(i&1?4:0),[110,100,86]);s.p(33+i*2,y+2,[110,100,86]);}s.fill(46,y,144,y+5,[150,140,124]);s.fill(47,y+1,47+Math.round(96*CK.spring),y+4,CK.spring>0.15?[120,170,80]:[200,80,60]);}
   if(CK.thud&&t-CK.thud<0.3){s.fill(86,100,94,108,RW[15][3]);}
-  if(!UI.seen.clock){const p=(t%1.8)/1.8;ghost(out,166,190+ease(Math.min(1,p*1.3))*20,0.75);}
-  else if(!UI.seen.alarm){const p=(t%2)/2,a0=CK.alarm/12*2*Math.PI,a1=a0+ease(Math.min(1,p*1.3))*0.8;ghost(out,88+40*Math.sin(a1),199-40*Math.cos(a1),0.7);}}
-function clockDown(x,y,t){if(x>=154&&x<=180&&y>=180&&y<=216){CK.drag={k:'key',y0:y,last:y,s0:CK.spring};return;}
-  const al=CK.alarm/12*2*Math.PI,tx=90+40*Math.sin(al),ty=201-40*Math.cos(al);if(Math.hypot(x-tx,y-ty)<16){CK.drag={k:'hand'};return;}}
+  if(!UI.seen.clock){const p=(t%1.8)/1.8;ghost(out,168,188+ease(Math.min(1,p*1.3))*24,0.75);}
+  else if(!UI.seen.alarm){const p=(t%2)/2,a0=CK.alarm/12*2*Math.PI,a1=a0+ease(Math.min(1,p*1.3))*0.8;ghost(out,88+38*Math.sin(a1),199-38*Math.cos(a1),0.7);}
+  else if(!UI.seen.toggle){ghost(out,124,318+((t%1.4)<0.3?2:0),0.7);}}
+function clockDown(x,y,t){if(x>=148&&y>=176&&y<=232){CK.drag={k:'key',y0:y,last:y,s0:CK.spring};return;}
+  const al=CK.alarm/12*2*Math.PI,tx=90+38*Math.sin(al),ty=201-38*Math.cos(al);if(Math.hypot(x-tx,y-ty)<18){CK.drag={k:'hand'};return;}}
 function setAlarm(x,y){let a=Math.atan2(x-90,-(y-201));if(a<0)a+=2*Math.PI;let h=a/(2*Math.PI)*12;h=Math.round(h*12)/12;CK.alarm=h;}
 function clockMove(x,y){if(!CK.drag)return;if(CK.drag.k==='hand'){setAlarm(x,y);UI.seen.alarm=true;}else{const dy=y-CK.drag.last;if(Math.abs(dy)>3){CK.keyA+=dy*0.15;CK.spring=clamp(CK.spring+Math.abs(dy)*0.004,0,1);CK.drag.last=y;UI.seen.clock=true;if(Math.random()<0.4){SFX.tick();buzz(4);}}}}
 function clockUp(x,y,t,tap){const was=CK.drag;CK.drag=null;if(was&&was.k==='key'&&CK.spring-(was.s0??CK.spring)>0.12)ritual('clock');if(!tap||was&&was.k==='key')return;
-  if(x>=74&&x<=106&&y>=104&&y<=128){CK.active=!CK.active;beep(600,0.05,0,0.03);return;}
+  if(x>=74&&x<=106&&y>=96&&y<=128){if(CK.ringT!==null&&t-CK.ringT<1.6){CK.ringT=null;SFX.click();return;}CK.active=!CK.active;SFX.click();return;}
+  if(x>=104&&x<=156&&y>=298&&y<=340){CK.active=!CK.active;UI.seen.toggle=true;SFX.click();buzz(10);return;}
   if((Math.hypot(x-51,y-118)<26)||(Math.hypot(x-129,y-118)<26))ringNow(t);}
 function ringNow(t){if(CK.spring<=0){beep(140,0.08,0,0.04,'triangle');CK.thud=t;return;}CK.ringT=t;if(AC){const now=AC.currentTime;for(let i=0;i<12;i++)beep(i%2?1400:1250,0.07,now+i*0.12,0.03);}}
 // ---------- 6. the Premium noticeboard up close ----------

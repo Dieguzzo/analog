@@ -34,3 +34,9 @@ Apri https://dieguzzo.github.io/analog/sensori.html dal telefono. La pagina dice
 - Soffiare sul CD (microfono) o toccarlo toglie la polvere. Un CD sporco salta.
 - Telefono a faccia in giù gira la clessidra. Telefono in carica carica la sveglia.
 - Tolti i testi minuscoli illeggibili (calendario, schermo del PC da lontano).
+
+## Novità (28 dicembre, notte)
+
+- Il computer acceso riempie tutto lo schermo, come un launcher. Si spegne da Start.
+- Sveglia più chiara. Chiave grande che gira, lancetta della sveglia con un pallino da trascinare, cartellino con ora grande, interruttore e barra della carica.
+- Suggerimenti scritti in basso che respirano e spariscono quando hai fatto il gesto.

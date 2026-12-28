@@ -1,6 +1,6 @@
 // ---------- PC close-up view ----------
 const PCS={x0:18,y0:62,w:145,h:161};
-var PCV={app:null,popup:true};
+var PCV={app:null,popup:true,zT:null,start:false};
 const APPTXT={MESSAGGI:['Nessun messaggio nuovo','Ultimo, ieri alle 22:14'],MAPPE:['Dove vuoi andare?','Il percorso si stampa'],FOTO:['1.204 foto','Le ultime sono di ieri'],MAIL:['3 messaggi non letti','1 dalla segreteria'],TELEFONO:['Chiamate recenti','2 senza risposta'],METEO:['Sereno, 12 gradi','Domani nuvoloso']};
 let MPC=null;
 function prepPC(){const r=new M(W,H);
@@ -32,11 +32,11 @@ function drawOSBig(t){const s=new RGB(PCS.w,PCS.h);
     s.bevel(px0+8,py1-16,px0+56,py1-5);s.txt7(px0+13,py1-14,'Rinnova',PW.tx);s.bevel(px1-54,py1-16,px1-8,py1-5);s.txt7(px1-50,py1-14,'Più tardi',PW.tx);}
   return s;}
 function hgBig(s,x,y){HG.forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='#')s.p(x+i,y+j,PW.tx);}));}
-function renderPC(t,out){if(!MPC)prepPC();out.set(MPC.base);const scr=drawOSBig(t),o=new RGB(W,H,out);
+function renderPC(t,out){if(S.pc==='on'){renderPCFull(t,out);return;}if(!MPC)prepPC();out.set(MPC.base);const scr=drawOSBig(t),o=new RGB(W,H,out);
   for(let y=0;y<PCS.h;y++)for(let x=0;x<PCS.w;x++){const j=(y*PCS.w+x)*3;const v=S.pc==='off'?1:(y&1?0.92:1)*(1-0.3*(((x-72)/72)**2+((y-80)/80)**2)/2);o.p(PCS.x0+x,PCS.y0+y,[scr.d[j]*v,scr.d[j+1]*v,scr.d[j+2]*v]);}
   const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);o.fill(153,240,157,244,c);
   if(S.pc==='off'&&!UI.seen.power){ghost(out,150,246,0.75);}}
-function tapPC(x,y,t){
+function tapPC(x,y,t){if(S.pc==='on'){tapPCFull(x,y,t);return;}
   if(x>=140&&x<=170&&y>=230&&y<=254){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';PCV.app=null;}return;}
   if(S.pc!=='on')return;const sx=x-PCS.x0,sy=y-PCS.y0;
   if(PCV.app){const p=t-PCV.app.t0;if(p>=2.4&&sx>=124&&sx<=136&&sy>=14&&sy<=28)PCV.app=null;return;}
