@@ -16,6 +16,14 @@ Leggi sempre `docs/LINEE_GUIDA.md` prima di toccare grafica, interazione o testi
 - Non fare modifiche distruttive ai suoi file di design, fai copie.
 - Dopo ogni cambiamento aggiungi una riga alla nota Obsidian `Carriera/Launcher dell'attrito - progetto Aalto.md` nel vault `ArchivioObs` (in Documenti). Se cambiano piano o scadenze, aggiorna anche `Piano carriera e scadenze.md`.
 
+## Blocco delle funzioni (deciso da Diego il 29 dicembre)
+
+Fino al 12 gennaio 2027 niente funzioni nuove. Analog serve per il video e per il PDF di Aalto, che vanno chiusi il 30 dicembre. Il tempo che resta è per il portfolio.
+
+- Si correggono solo errori che si vedono nel video o nel percorso porta, stanza, candela, CD, clessidra, buio.
+- Se Diego chiede una funzione nuova, ricordagli il blocco e chiedigli se vuole davvero toglierlo.
+- I punti 1, 3, 4, 6, 7, 8 e 9 di "Cosa resta da fare" sono sospesi fino al 12 gennaio.
+
 ## Scadenze
 
 - 30 dicembre 2026, piano di Diego per registrare il video del prototipo (un paio di minuti) e impaginare il PDF (4-8 pagine).
