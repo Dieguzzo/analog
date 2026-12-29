@@ -1,0 +1,27 @@
+name: Build Analog APK
+description: Puts the prototype into the app and builds a signed APK
+inputs:
+  channel: { description: stable or nightly, required: true }
+  version-name: { description: version shown in the app, required: true }
+  version-code: { description: increasing integer, required: true }
+  keystore-b64: { description: base64 keystore from secrets, required: false, default: '' }
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      with: { distribution: temurin, java-version: '17' }
+    - uses: gradle/actions/setup-gradle@v4
+      with: { gradle-version: '8.9' }
+    - name: Copy the prototype into the app
+      shell: bash
+      run: cp prototipo/index.html android/app/src/main/assets/index.html
+    - name: Signing key from the secrets, if they exist
+      shell: bash
+      env:
+        KS: ${{ inputs.keystore-b64 }}
+      run: |
+        if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/analog.jks"; echo "ANALOG_KEYSTORE_FILE=$RUNNER_TEMP/analog.jks" >> "$GITHUB_ENV"; else echo "No signing secrets, using the debug key"; fi
+    - name: Build
+      shell: bash
+      working-directory: android
+      run: gradle assembleRelease --no-daemon -PanalogChannel=${{ inputs.channel }} -PanalogVersionName=${{ inputs.version-name }} -PanalogVersionCode=${{ inputs.version-code }}

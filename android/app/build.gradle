@@ -1,4 +1,10 @@
 plugins { id 'com.android.application' }
+
+// channel: "stable" (tagged releases) or "nightly" (every push to main). Nightly installs next to stable.
+def channel = project.findProperty('analogChannel') ?: 'nightly'
+def vName = project.findProperty('analogVersionName') ?: '0.0.0-dev'
+def vCode = (project.findProperty('analogVersionCode') ?: '1').toInteger()
+
 android {
   namespace 'it.dieguzzo.analog'
   compileSdk 34
@@ -6,10 +12,28 @@ android {
     applicationId 'it.dieguzzo.analog'
     minSdk 26
     targetSdk 34
-    versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
-    versionName '0.1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    versionCode vCode
+    versionName vName
+    resValue 'string', 'app_name', channel == 'stable' ? 'Analog' : 'Analog Nightly'
+    if (channel != 'stable') applicationIdSuffix '.nightly'
   }
-  buildTypes { debug { minifyEnabled false } }
+  // Signing: the key lives only in the GitHub Secrets (ANALOG_KEYSTORE_FILE etc., decoded by the workflow), never in the repo.
+  // Without them the build falls back to the standard debug key, good for testing.
+  def ks = System.getenv('ANALOG_KEYSTORE_FILE')
+  signingConfigs {
+    if (ks && file(ks).exists()) {
+      analog {
+        storeFile file(ks)
+        storePassword System.getenv('ANALOG_KEYSTORE_PASSWORD')
+        keyAlias System.getenv('ANALOG_KEY_ALIAS')
+        keyPassword System.getenv('ANALOG_KEY_PASSWORD')
+      }
+    }
+  }
+  buildTypes {
+    release { minifyEnabled false; signingConfig (ks && file(ks).exists() ? signingConfigs.analog : signingConfigs.debug) }
+  }
+  buildFeatures { resValues true }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies { implementation 'androidx.webkit:webkit:1.11.0' }

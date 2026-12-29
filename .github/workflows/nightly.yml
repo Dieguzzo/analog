@@ -1,0 +1,47 @@
+name: Nightly
+
+# Every push to main builds "Analog Nightly" and replaces the files of the "nightly" pre-release.
+on:
+  push:
+    branches: [main]
+    paths: ['prototipo/**', 'android/**', '.github/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/build-apk
+        env:
+          ANALOG_KEYSTORE_PASSWORD: ${{ secrets.ANALOG_KEYSTORE_PASSWORD }}
+          ANALOG_KEY_ALIAS: ${{ secrets.ANALOG_KEY_ALIAS }}
+          ANALOG_KEY_PASSWORD: ${{ secrets.ANALOG_KEY_PASSWORD }}
+        with:
+          keystore-b64: ${{ secrets.ANALOG_KEYSTORE_B64 }}
+          channel: nightly
+          version-name: nightly-${{ github.run_number }}-${{ github.sha }}
+          version-code: ${{ github.run_number }}
+      - name: Name the file
+        run: cp android/app/build/outputs/apk/release/app-release.apk Analog-nightly.apk
+      - name: Move the nightly tag to this commit
+        run: |
+          git tag -f nightly
+          git push -f origin nightly
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nightly
+          name: Nightly
+          prerelease: true
+          make_latest: false
+          body: |
+            Latest build from `main` (${{ github.sha }}), build ${{ github.run_number }}.
+            Untested, it can break. It installs next to the stable version as "Analog Nightly".
+          files: Analog-nightly.apk
