@@ -4,7 +4,7 @@ let room,RL={};
 function prepRoom(force){
   room=buildRoom(S.life);if(!force&&RL.fy!==undefined&&Math.abs((ROOM.candleTop-8)-RL.fy)<3)return;const n=RW_*H;RL.Lc=new Float32Array(n);RL.Ls=new Float32Array(n);RL.Lw=new Float32Array(n);
   const fx=ROOM.flameX,fy=ROOM.candleTop-8;RL.fx=fx;RL.fy=fy;
-  const occ=[[68,128,168,236],[204,219,234,254],[45,221,57,253],[266,204,296,253],[163,248,174,274],[100,237,136,255]];
+  const occ=[[68,128,168,236],[204,219,234,254],[45,221,57,253],[262,192,298,253],[238,222,250,253],[30,176,108,252],[100,237,136,255]];
   const inOcc=(x,y)=>occ.some(o=>x>=o[0]&&x<=o[2]&&y>=o[1]&&y<=o[3]);
   const night=isNight();const rad=26+16*S.life;
   // soft shadows: the flame is a small area light (5 samples), visibility computed on a coarse grid and interpolated
@@ -18,9 +18,9 @@ function prepRoom(force){
   for(let y=0;y<H;y++)for(let x=0;x<RW_;x++){const i=y*RW_+x;
     const d=Math.hypot(x-fx,y-fy);let Lc=1.25/(1+(d/rad)**2);
     if(y<253&&!inOcc(x,y))Lc*=0.45+0.55*vis(x,y);
-    RL.Lc[i]=Lc;
+    if(y>283)Lc*=0.22;RL.Lc[i]=Lc;
     const dx=Math.max(79-x,x-158,0),dy=Math.max(139-y,y-211,0);let Ls=0.5/(1+(Math.hypot(dx,dy)/22)**2);if(y<129)Ls*=0.6;const m=room.m[i];if(m===10||m===11)Ls*=0.15;RL.Ls[i]=Ls;
-    const dw=Math.hypot(x-131,(y-70)*0.8);RL.Lw[i]=(night?0.17:0.55)/(1+(dw/(night?80:90))**2);
+    const dw=Math.hypot(x-131,(y-70)*0.8);RL.Lw[i]=(night?0.17:0.55)/(1+(dw/(night?80:90))**2)*(y>283?0.35:1);
   }}
 function flameFlicker(t){return 0.93+0.04*Math.sin(t*7.1)+0.03*Math.sin(t*13.3+1.7);}
 function renderRoom(t,out){
@@ -58,7 +58,7 @@ function toD(out,amt){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(bay(x,y)>=amt)
 const RFOCUS={pc:{x:118,y:178,r:64},clock:{x:219,y:237,r:30},candle:{x:188,y:228,r:30},window:{x:131,y:70,r:60},board:{x:270,y:105,r:42},hourglass:{x:51,y:237,r:24},apps:{x:42,y:110,r:32}};
 function hitRoom(wx,y){
   const R=(a,b,c,d)=>wx>=a&&wx<=c&&y>=b&&y<=d;
-  if(R(6,236,46,256)||R(6,284,58,318))return 'music';
+  if(R(6,236,46,256)||R(2,284,64,309))return 'music';
   if(R(68,128,168,256))return 'pc';
   if(R(200,215,238,256))return 'clock';
   if(R(176,190,200,260))return 'candle';

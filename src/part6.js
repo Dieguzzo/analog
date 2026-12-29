@@ -39,7 +39,7 @@ function hints(out,t){const a=0.75;
   else if(MS.mode==='pile'&&MS.front===null&&UI.seen.pile&&!UI.seen.front){const p=(t%1.4)/1.4;ghost(out,100,256+(p<0.3?2:0),a);}
   if(MS.front!==null&&!MS.win&&!MS.press&&!UI.seen.press){const p=(t%2)/2;ghost(out,104,258,a);if(p<0.7){const s=new RGB(W,H,out);const rad=3+p*12;for(let k=0;k<20;k++){const an=k/20*6.283;s.p(107+Math.cos(an)*rad,258+Math.sin(an)*rad,[240,232,206]);}}}
   if(MS.mode==='open'&&MS.disc&&!UI.seen.disc){const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,96+(DM.cx-90)*q,262+(DM.cy-258)*q,a*(p<0.85?1:0.3));}}
-const GLINTS=[[160,130,'pc'],[219,226,'clock'],[195,0,'candle'],[41,239,'music'],[57,284,'music'],[184,24,'window'],[292,62,'board'],[57,220,'hourglass'],[56,100,'apps']];
+const GLINTS=[[160,130,'pc'],[219,226,'clock'],[195,0,'candle'],[41,239,'music'],[40,297,'music'],[184,24,'window'],[292,62,'board'],[57,220,'hourglass'],[56,100,'apps']];
 function glints(out,t){if(S.view!=='room'||S.trans||S.life<=0)return;
   if(S.focus&&S.focusT>=1){const F=S.focus,inside={clock:[219,226],board:[292,62],hourglass:[57,220],apps:[56,100],pc:[160,130]}[F.id];
     if(inside&&!(F.id==='pc'&&S.pc!=='on')&&!UI.seen['in_'+F.id]){const ph=(t%1.2)/1.2;if(ph<0.5){const X=inside[0]-Math.round(S.camX),y=inside[1],s=new RGB(W,H,out),c=[255,246,220],r=ph<0.25?1:2;s.p(X,y,c);for(let i=1;i<=r;i++){s.p(X-i,y,c);s.p(X+i,y,c);s.p(X,y-i,c);s.p(X,y+i,c);}}}
@@ -83,7 +83,7 @@ cv.addEventListener('pointerup',e=>{if(!P)return;const [x,y]=toInt(e);const t=pe
 function tapRoom(wx,y){if(S.life<=0&&S.deadReady){S.deadReady=false;S.deadT=0;goView('board');return;}if(S.life<=0)return;const id=hitRoom(wx,y);
   if(S.focus){const t=performance.now()/1000;
     if(S.focus.id==='pc'&&wx>=142&&wx<=162&&y>=214&&y<=236){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';}return;}
-    if(S.focus.id==='pc'&&S.pc==='on'&&wx>=79&&wx<=158&&y>=139&&y<=211){UI.seen.in_pc=true;goPC();return;}
+    if(S.focus.id==='pc'&&wx>=79&&wx<=158&&y>=139&&y<=211){UI.seen.in_pc=true;goPC();return;}
     if(S.focus.id==='clock'&&id==='clock'){UI.seen.in_clock=true;goView('clock');return;}
     if(S.focus.id==='board'&&id==='board'){UI.seen.in_board=true;goView('board');return;}
     if(S.focus.id==='hourglass'&&id==='hourglass'){UI.seen.in_hourglass=true;HGL.t0=t;HGL.done=false;SFX.tick();ritual('hourglass');return;}

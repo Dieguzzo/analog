@@ -32,12 +32,15 @@ function buildRoom(life){
   r.rect(0,240,RW_-1,252,19);r.orow(0,RW_-1,240,1);
   // window: real size, cut by the top edge and partly hidden by the monitor (overlap = depth)
   r.box(70,0,192,146,19);r.rect(76,0,186,140,isNight()?24:21);r.rect(129,0,132,140,19);r.rect(76,66,186,69,19);r.box(66,142,196,149,3);r.orow(66,196,142,1);
-  // curtain on the left, half drawn, in front of the frame
-  for(let x=56;x<=80;x++){const fold=Math.sin((x-56)*0.75);const bot=128+Math.round((x-56)*0.5);r.rect(x,0,x,bot,5);for(let y=0;y<=bot;y++)r.set(x,y,null,fold>0.35?1:fold<-0.35?-1:0);}
-  r.rect(60,112,80,116,46);
+  // curtain on the right, half drawn, in front of the frame (nothing crosses it)
+  for(let x=180;x<=204;x++){const fold=Math.sin((x-180)*0.75);const bot=134-Math.round((x-180)*0.4);r.rect(x,0,x,bot,5);for(let y=0;y<=bot;y++)r.set(x,y,null,fold>0.35?1:fold<-0.35?-1:0);}
+  r.rect(180,112,200,116,46);
   // calendar
-  r.box(204,98,238,142,17);r.rect(205,99,237,106,16);{const d=new Date().getDate()-1,cx=208+(d%7)*4,cy=112+Math.floor(d/7)*6;r.ell(cx-2,cy-2,cx+3,cy+3,16,false);r.ell(cx-1,cy-1,cx+2,cy+2,17,false);}
-  for(let gx=208;gx<236;gx+=4)for(let gy=112;gy<140;gy+=6)r.set(gx,gy,18,0);
+  r.box(210,98,242,142,17);r.rect(211,99,241,106,16);{const d=new Date().getDate()-1,cx=213+(d%7)*4,cy=112+Math.floor(d/7)*6;r.ell(cx-2,cy-2,cx+3,cy+3,16,false);r.ell(cx-1,cy-1,cx+2,cy+2,17,false);}
+  for(let gx=213;gx<240;gx+=4)for(let gy=112;gy<140;gy+=6)r.set(gx,gy,18,0);
+  // two LP sleeves leaning on the wall, real size (31 cm), going behind the monitor, in shadow
+  r.box(30,176,108,252,31);r.rect(32,178,106,250,42);r.ell(44,186,96,240,45);r.ell(66,209,74,217,36,false);
+  r.box(4,182,80,252,4);r.orow(4,80,182,1);r.ell(58,186,86,214,31);r.rect(4,182,58,252,4);r.ell(14,196,48,232,46,false);r.ell(28,210,34,216,4,false);
   // shelf with 3 apps
   const more=typeof prem==='function'&&prem('apps');r.box(2,118,76,123,3);r.orow(2,76,118,1);r.box(20,104,32,117,37);r.box(35,107,47,117,38);r.box(50,101,62,117,6);
   if(more){r.box(64,113,76,117,5);r.box(64,108,76,112,7);r.box(65,103,75,107,4);}
@@ -48,9 +51,6 @@ function buildRoom(life){
   const vine=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x,y,b]=pts[i];r.line(x0,y0,x,y,7);leaf(x+(i%2?3:-3),y,b);}};
   vine([[6,118],[4,128,1],[6,138,0],[3,148,1],[5,158,0],[3,168,1],[6,177,0],[4,186,0]]);
   vine([[14,118],[17,130,0],[15,142,1],[18,153,0],[16,163,1]]);
-  // music corner: record sleeves leaning on the wall behind the Discman, in shadow
-  r.box(14,206,52,247,4);r.ell(18,209,48,243,31);r.rect(14,206,33,247,4);r.ell(22,214,30,222,36,false);
-  r.box(2,212,38,252,31);r.rect(4,214,36,250,42);r.ell(10,222,30,242,45);r.ell(18,230,22,234,36,false);
   // Premium board
   r.box(246,60,294,150,46);r.box(251,66,272,92,17);r.rect(254,70,268,72,16);r.rect(254,76,264,77,18);r.box(276,70,290,98,36);r.rect(279,88,287,92,16);r.box(255,100,287,122,23);r.rect(258,104,276,106,16);r.box(262,128,290,144,17);r.rect(265,132,280,133,18);
   for(const [x,y] of [[261,67],[283,71],[271,101],[276,129]])r.set(x,y,16,0);
@@ -58,7 +58,7 @@ function buildRoom(life){
   r.box(68,128,168,236,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);
   for(let x=86;x<142;x+=4)r.rect(x,222,x+1,230,11);r.box(147,221,156,230,10,true);
   if(typeof prem==='function'&&prem('mamma')){r.box(72,132,94,152,36);for(const [a,b,y] of [[75,90,137],[75,86,141],[75,91,145]])r.line(a,y,b,y+1,18);}r.box(100,237,136,250,10);r.box(90,250,146,255,10);
-  r.box(69,130,79,139,36);r.orow(70,78,133,-1);r.orow(70,76,136,-1);r.box(157,196,166,205,48);
+  r.box(64,124,82,142,36);for(const y of [129,132,135,138])r.orow(67,78-(y%3),y,-1);r.box(156,182,172,198,48);for(const y of [187,190,193])r.orow(159,168,y,-1);
   r.rect(72,262,162,272,13);r.orow(72,162,272,-2);for(let row=0;row<3;row++)for(let x=74+row;x<160;x+=4){r.set(x,264+row*3,null,1);r.set(x+1,264+row*3,null,1);}
 
   // Discman + headphones
@@ -77,24 +77,27 @@ function buildRoom(life){
   for(let a=0;a<12;a++){const t=a/12*2*Math.PI;r.set(219+Math.round(10*Math.sin(t)),237-Math.round(10*Math.cos(t)),41,a%3?0:1);}
   const d=new Date(),hh=(d.getHours()%12+d.getMinutes()/60)/12*2*Math.PI,mm=d.getMinutes()/60*2*Math.PI;
   r.line(219,237,219+5*Math.sin(hh),237-5*Math.cos(hh),41);r.line(219,237,219+8*Math.sin(mm),237-8*Math.cos(mm),41);r.set(219,237,6,0);
-  // bonsai on the right: shallow ceramic pot, twisted trunk, cloud-shaped foliage pads
-  r.box(266,246,296,253,39);r.orow(266,296,246,1);r.rect(268,253,271,254,39);r.rect(291,253,294,254,39);r.rect(268,244,294,245,9);
-  for(const [x0,y0,x1,y1,w] of [[281,244,277,234,3],[277,234,284,225,3],[284,225,280,216,2],[280,216,283,208,2],[284,225,292,220,1],[277,234,269,229,1]])for(let k=0;k<w;k++)r.line(x0+k,y0,x1+k,y1,9);
-  for(const [cx,cy,rx,ry] of [[270,226,8,4],[292,217,8,4],[281,206,9,5],[285,214,6,3]]){r.ell(cx-rx,cy-ry,cx+rx,cy+ry,7);r.ell(cx-rx+2,cy-ry,cx+rx-2,cy,22,false);for(let x=cx-rx+1;x<cx+rx;x+=3)r.set(x,cy-ry+1,null,1);}
+  // two books, the bonsai stands on them
+  r.box(262,245,298,249,38);r.orow(262,298,245,1);r.rect(263,247,297,247,17);r.box(265,250,296,253,4);r.orow(265,296,250,1);
+  // bonsai (informal upright juniper): oval unglazed pot with feet, tapering S-shaped trunk, layered foliage pads (dark undersides, light tops)
+  r.box(268,237,294,244,46);r.orow(268,294,237,1);r.rect(270,236,292,236,22);r.rect(271,244,273,244,19);r.rect(289,244,291,244,19);
+  for(const [x0,y0,x1,y1,w] of [[278,236,275,228,5],[275,228,280,220,4],[280,220,285,213,3],[285,213,282,206,2],[282,206,280,199,2],[276,226,268,222,1],[283,216,292,213,1],[281,209,272,206,1]])for(let k=0;k<w;k++)r.line(x0+k,y0,x1+k,y1,k===0?19:9);
+  for(const [cx,cy,rx,ry] of [[267,221,9,3],[293,212,8,3],[271,205,7,3],[281,196,6,4]]){r.ell(cx-rx,cy-ry,cx+rx,cy+ry+1,7,false);r.ell(cx-rx+1,cy-ry-1,cx+rx-1,cy+ry-2,22,false);for(let x=cx-rx+2;x<cx+rx-1;x+=2)r.set(x,cy-ry-1,null,1);r.set(cx-2,cy-ry,36,0);}
+  // pen cup with markers, between the clock and the books
+  for(const [x,y,c] of [[240,224,16],[243,222,6],[246,225,21],[248,223,22]])r.line(x,y,x,236,c);r.rect(238,232,250,253,35);r.ocol(238,232,253,1);r.ocol(250,232,253,-1);r.orow(238,250,232,1);
   // desk
   r.rect(0,253,RW_-1,276,8);for(let y=257;y<276;y+=5)r.orow(0,RW_-1,y,(y%2)?1:0);r.orow(0,RW_-1,253,-1);
-  r.rect(0,277,RW_-1,H-1,9);r.orow(0,RW_-1,277,2);
+  r.rect(0,277,RW_-1,283,9);r.orow(0,RW_-1,277,2);r.orow(0,RW_-1,283,-2);
+  for(let x=0;x<RW_;x+=8){r.rect(x,284,x+3,361,1);r.rect(x+4,284,x+7,361,2);}r.rect(0,362,RW_-1,367,19);r.orow(0,RW_-1,362,1);r.rect(0,368,RW_-1,H-1,44);for(let y=372;y<H;y+=6)r.orow(0,RW_-1,y,-1);
+  r.rect(16,284,19,364,19);r.rect(281,284,284,364,19);r.box(2,284,9,375,9);r.box(291,284,298,375,9);
   // re-draw desk-standing objects over the desk top edge
   r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);r.box(90,250,146,255,10);r.box(45,250,57,253,19);
-  // mug with pens, at the front of the desk
-  r.line(166,262,163,249,6);r.line(168,262,169,247,18);r.line(171,262,174,250,4);r.rect(163,258,174,273,35);r.ocol(163,258,273,1);r.ocol(174,258,273,-1);r.orow(163,174,258,1);r.ell(159,261,163,269,35,false);r.ell(160,263,162,267,8,false);
-  // notebooks lying on the desk
-  r.rect(4,262,40,267,4);r.orow(4,40,262,1);r.rect(5,268,39,269,17);r.rect(8,270,44,274,38);r.orow(8,44,270,1);r.rect(9,275,43,275,17);
-  // 90s Walkman headphones hanging from the desk edge by their cord: thin metal band, orange foam pads
-  r.line(42,250,52,262,18);r.line(52,262,60,276,18);r.line(60,276,63,290,18);r.line(63,290,62,300,18);
-  for(let a=0;a<=180;a+=4){const an=a*Math.PI/180;r.set(64+Math.cos(an)*11,318-Math.sin(an)*13,43,a<90?1:-1);}
-  r.ell(48,312,57,326,37);r.ell(71,312,80,326,37);for(let y=313;y<326;y+=2)for(let x=49;x<57;x+=2){r.set(x+((y>>1)&1),y,null,1);r.set(x+71-48+((y>>1)&1),y,null,1);}
-  r.rect(56,316,58,322,31);r.rect(70,316,72,322,31);
-  // CD drawer
-  r.box(6,284,44,318,9);r.box(24,302,40,305,15);r.rect(22,288,42,295,17);r.ell(29,288,35,294,32);r.set(32,291,18,0);
+  // mouse on a pad, cable to the PC
+  r.rect(164,260,184,274,24);r.orow(164,184,260,1);r.ell(170,262,178,271,10);r.set(174,263,null,-1);r.line(174,262,172,256,18);r.line(172,256,160,254,18);
+  // 90s Walkman headphones hanging from the desk edge by their cord: cord taut, cups hang below, the band loops underneath
+  r.line(42,250,58,264,18);r.line(58,264,76,281,18);r.line(76,281,77,312,18);r.line(77,312,71,318,18);r.line(77,312,84,319,18);
+  r.ell(67,317,75,329,37);r.ell(80,318,88,330,37);for(let y=318;y<329;y+=2){r.set(69+((y>>1)&1),y,null,1);r.set(82+((y>>1)&1),y,null,1);}
+  for(let a=0;a<=180;a+=3){const an=a*Math.PI/180;r.set(77.5+Math.cos(an)*9,329+Math.sin(an)*10,43,a<90?-1:1);}
+  // CD drawer hanging under the desk top, pulled out a little: you see the CD cases inside
+  r.rect(4,284,62,288,45);for(let x=7;x<60;x+=5)r.rect(x,285,x+3,288,[16,21,38,37,5,6][(x/5|0)%6]);r.box(2,289,64,307,9);r.orow(2,64,289,1);r.box(22,296,44,299,15);r.rect(2,308,64,309,45);
   return r;}
