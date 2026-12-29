@@ -4,7 +4,7 @@ let room,RL={};
 function prepRoom(force){
   room=buildRoom(S.life);if(!force&&RL.fy!==undefined&&Math.abs((ROOM.candleTop-8)-RL.fy)<3)return;const n=RW_*H;RL.Lc=new Float32Array(n);RL.Ls=new Float32Array(n);RL.Lw=new Float32Array(n);
   const fx=ROOM.flameX,fy=ROOM.candleTop-8;RL.fx=fx;RL.fy=fy;
-  const occ=[[68,128,168,236],[204,219,234,254],[45,221,57,253],[248,210,278,253],[220,134,246,153],[100,237,136,255]];
+  const occ=[[68,128,168,236],[204,219,234,254],[45,221,57,253],[266,204,296,253],[163,248,174,274],[100,237,136,255]];
   const inOcc=(x,y)=>occ.some(o=>x>=o[0]&&x<=o[2]&&y>=o[1]&&y<=o[3]);
   const night=isNight();const rad=26+16*S.life;
   // soft shadows: the flame is a small area light (5 samples), visibility computed on a coarse grid and interpolated
@@ -20,7 +20,7 @@ function prepRoom(force){
     if(y<253&&!inOcc(x,y))Lc*=0.45+0.55*vis(x,y);
     RL.Lc[i]=Lc;
     const dx=Math.max(79-x,x-158,0),dy=Math.max(139-y,y-211,0);let Ls=0.5/(1+(Math.hypot(dx,dy)/22)**2);if(y<129)Ls*=0.6;const m=room.m[i];if(m===10||m===11)Ls*=0.15;RL.Ls[i]=Ls;
-    const dw=Math.hypot(x-120,(y-58)*0.8);RL.Lw[i]=(night?0.17:0.55)/(1+(dw/(night?62:70))**2);
+    const dw=Math.hypot(x-131,(y-70)*0.8);RL.Lw[i]=(night?0.17:0.55)/(1+(dw/(night?80:90))**2);
   }}
 function flameFlicker(t){return 0.93+0.04*Math.sin(t*7.1)+0.03*Math.sin(t*13.3+1.7);}
 function renderRoom(t,out){
@@ -44,17 +44,18 @@ function renderRoom(t,out){
   P(ROOM.flameX,ROOM.candleTop-2,[40,30,30]);P(ROOM.flameX,ROOM.candleTop-1,[40,30,30]);
   {const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);for(let y=224;y<228;y++)for(let x=150;x<154;x++)P(x,y,c);}
   if(S.playing){P(38,247,[120,255,120]);P(39,247,[120,255,120]);}
-  if(isNight()){for(const [x,y] of [[92,30],[104,40],[130,28],[146,44],[96,72],[140,80],[110,66],[124,38]])P(x,y,[200,200,230]);for(let y=30;y<35;y++)for(let x=136;x<141;x++)P(x,y,[230,226,200]);}
+  if(isNight()){for(const [x,y] of [[86,20],[100,44],[150,12],[172,34],[92,100],[178,112],[112,88],[162,56],[142,122],[120,30]])P(x,y,[200,200,230]);for(let y=14;y<20;y++)for(let x=104;x<110;x++)P(x,y,[230,226,200]);}
   hourglassOverlay(t,P);
   // PC screen: off (standby), booting, on
   const os=pcScreen(t,F&&F.id==='pc'&&ft>0.6);const dimS=(F&&F.id!=='pc'&&ft>0)?(1-0.55*ft):1;
   for(let y=0;y<73;y++)for(let x=0;x<79;x++){const j=(y*79+x)*3;const v=(S.pc==='off'?1:(y&1?0.9:1)*(1-0.35*(((x-39.5)/39.5)**2+((y-36.5)/36.5)**2)/2))*dimS;
     P(79+x,139+y,[os.d[j]*v,os.d[j+1]*v,os.d[j+2]*v]);}
+  chairFx(out,t,cam,fl);
   if(dead)toD(out,1);
 }
 function toD(out,amt){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(bay(x,y)>=amt)continue;const j=(y*W+x)*3,l=(out[j]*.3+out[j+1]*.55+out[j+2]*.15)/255;
   const on=l*1.35>bay(x,y)*0.999+0.12;out[j]=on?238:22;out[j+1]=on?226:18;out[j+2]=on?198:26;}}
-const RFOCUS={pc:{x:118,y:178,r:64},clock:{x:219,y:237,r:30},candle:{x:188,y:228,r:30},window:{x:120,y:58,r:46},board:{x:270,y:105,r:42},hourglass:{x:51,y:237,r:24},apps:{x:30,y:110,r:30}};
+const RFOCUS={pc:{x:118,y:178,r:64},clock:{x:219,y:237,r:30},candle:{x:188,y:228,r:30},window:{x:131,y:70,r:60},board:{x:270,y:105,r:42},hourglass:{x:51,y:237,r:24},apps:{x:42,y:110,r:32}};
 function hitRoom(wx,y){
   const R=(a,b,c,d)=>wx>=a&&wx<=c&&y>=b&&y<=d;
   if(R(6,236,46,256)||R(6,284,58,318))return 'music';
@@ -64,7 +65,7 @@ function hitRoom(wx,y){
   if(R(84,20,156,98))return 'window';
   if(R(246,60,294,150))return 'board';
   if(R(44,220,58,254))return 'hourglass';
-  if(R(4,100,prem('apps')?84:58,124))return 'apps';
+  if(R(18,96,prem('apps')?78:64,124))return 'apps';
   return null;}
 
 // ---------- PC power ----------
@@ -80,3 +81,10 @@ function pcScreen(t,focused){
   if(p<2.2){const n=Math.min(BOOT.length,Math.floor((p-0.15)/0.45)+1);for(let i=0;i<n;i++)s.fill(3,5+i*7,3+BOOT[i],6+i*7,[190,190,180]);if(Math.floor(t*3)%2)s.fill(3,4+n*7,5,8+n*7,[190,190,180]);return s;}
   s.fill(30,22,48,30,[220,214,198]);s.fill(33,25,45,27,[8,8,10]);const q=Math.min(1,(p-2.2)/1.6);s.fill(14,36,64,39,[60,60,66]);s.fill(14,36,14+Math.floor(50*q),39,[150,255,150]);
   if(p>3.9){S.pc='on';}return s;}
+
+// foreground chair, seen from behind: darker, bigger, moves faster than the room when you scroll (parallax = depth)
+function chairFx(out,t,cam,fl){const k=1.35,cx=Math.round((122-cam)*k-12),top=330;const s=new RGB(W,H,out);const lit=S.life>0?fl:0;
+  for(let y=top;y<H;y++)for(let x=cx-46;x<=cx+46;x++){if(x<0||x>=W)continue;const dx=Math.abs(x-cx),r=y<top+12?Math.sqrt(Math.max(0,144-(top+12-y)**2)):99;if(dx>46-12+r&&y<top+12)continue;
+    const edge=(y===top||(y<top+12&&dx>=46-12+r-1));let c=[22,18,20];if((x+y)%4===0)c=[30,24,26];if(edge)c=[70+60*lit,46+34*lit,30+16*lit];else if(y<top+3)c=[40,30,28];
+    const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}
+  for(let y=top+18;y<H;y+=10)for(let x=cx-38;x<=cx+38;x+=2){if(x<0||x>=W)continue;const j=(y*W+x)*3;out[j]=16;out[j+1]=13;out[j+2]=15;}}

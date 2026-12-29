@@ -85,15 +85,27 @@ function buildRoom(life){
   for(let x=0;x<RW_;x+=8){r.rect(x,0,x+3,252,1);r.rect(x+4,0,x+7,252,2);}
   for(let y=6;y<250;y+=12)for(let x=2;x<RW_;x+=8){r.set(x,y,null,1);r.set(x+4,y+6,null,-1);}
   r.rect(0,240,RW_-1,252,19);r.orow(0,RW_-1,240,1);
-  // window
-  r.box(84,20,156,94,19);r.rect(88,24,152,90,isNight()?24:21);r.rect(118,24,121,90,19);r.rect(88,55,152,58,19);r.box(82,94,158,98,3);
-  // painting + calendar
-  r.box(176,38,222,88,19);r.rect(180,42,218,84,21);for(let x=180;x<=218;x++){const hy=Math.round(64+(x-199)**2/34);r.rect(x,Math.max(hy,42),x,84,22);}
-  r.box(182,100,216,144,17);r.rect(183,101,215,108,16);{const d=new Date().getDate()-1,cx=186+(d%7)*4,cy=114+Math.floor(d/7)*6;r.ell(cx-2,cy-2,cx+3,cy+3,16,false);r.ell(cx-1,cy-1,cx+2,cy+2,17,false);}
-  for(let gx=186;gx<214;gx+=4)for(let gy=114;gy<142;gy+=6)r.set(gx,gy,18,0);
+  // window: real size, cut by the top edge and partly hidden by the monitor (overlap = depth)
+  r.box(70,0,192,146,19);r.rect(76,0,186,140,isNight()?24:21);r.rect(129,0,132,140,19);r.rect(76,66,186,69,19);r.box(66,142,196,149,3);r.orow(66,196,142,1);
+  // curtain on the left, half drawn, in front of the frame
+  for(let x=56;x<=80;x++){const fold=Math.sin((x-56)*0.75);const bot=128+Math.round((x-56)*0.5);r.rect(x,0,x,bot,5);for(let y=0;y<=bot;y++)r.set(x,y,null,fold>0.35?1:fold<-0.35?-1:0);}
+  r.rect(60,112,80,116,46);
+  // calendar
+  r.box(204,98,238,142,17);r.rect(205,99,237,106,16);{const d=new Date().getDate()-1,cx=208+(d%7)*4,cy=112+Math.floor(d/7)*6;r.ell(cx-2,cy-2,cx+3,cy+3,16,false);r.ell(cx-1,cy-1,cx+2,cy+2,17,false);}
+  for(let gx=208;gx<236;gx+=4)for(let gy=112;gy<140;gy+=6)r.set(gx,gy,18,0);
   // shelf with 3 apps
-  const more=typeof prem==='function'&&prem('apps');r.box(4,118,more?82:58,123,3);r.box(8,104,20,117,37);r.box(24,107,36,117,38);r.box(40,101,52,117,6);
-  if(more){r.box(56,106,66,117,5);r.box(68,103,78,117,7);r.box(80,108,82,117,4);}
+  const more=typeof prem==='function'&&prem('apps');r.box(2,118,76,123,3);r.orow(2,76,118,1);r.box(20,104,32,117,37);r.box(35,107,47,117,38);r.box(50,101,62,117,6);
+  if(more){r.box(64,113,76,117,5);r.box(64,108,76,112,7);r.box(65,103,75,107,4);}
+  // trailing pothos on the shelf (heart leaves, cream marbling), the vines fall along the wall
+  for(let y=106;y<=117;y++)r.rect(5,y,16,y,41);r.ocol(5,106,117,1);r.ocol(16,106,117,-1);r.orow(4,17,106,1);
+  const leaf=(x,y,big)=>{const w=big?3:2,h=big?3:2;r.ell(x-w,y-h,x+w,y+h,(x*5+y*3)%4===0?7:22);r.set(x-1,y-1,36,0);if(big)r.set(x+1,y,36,0);r.set(x,y+h,null,-2);};
+  for(const [lx,ly,b] of [[10,101,1],[5,103,0],[15,102,0],[11,96,0]]){r.line(lx,ly,10,106,7);leaf(lx,ly,b);}
+  const vine=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x,y,b]=pts[i];r.line(x0,y0,x,y,7);leaf(x+(i%2?3:-3),y,b);}};
+  vine([[6,118],[4,128,1],[6,138,0],[3,148,1],[5,158,0],[3,168,1],[6,177,0],[4,186,0]]);
+  vine([[14,118],[17,130,0],[15,142,1],[18,153,0],[16,163,1]]);
+  // music corner: record sleeves leaning on the wall behind the Discman, in shadow
+  r.box(14,206,52,247,4);r.ell(18,209,48,243,31);r.rect(14,206,33,247,4);r.ell(22,214,30,222,36,false);
+  r.box(2,212,38,252,31);r.rect(4,214,36,250,42);r.ell(10,222,30,242,45);r.ell(18,230,22,234,36,false);
   // Premium board
   r.box(246,60,294,150,46);r.box(251,66,272,92,17);r.rect(254,70,268,72,16);r.rect(254,76,264,77,18);r.box(276,70,290,98,36);r.rect(279,88,287,92,16);r.box(255,100,287,122,23);r.rect(258,104,276,106,16);r.box(262,128,290,144,17);r.rect(265,132,280,133,18);
   for(const [x,y] of [[261,67],[283,71],[271,101],[276,129]])r.set(x,y,16,0);
@@ -101,7 +113,9 @@ function buildRoom(life){
   r.box(68,128,168,236,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);
   for(let x=86;x<142;x+=4)r.rect(x,222,x+1,230,11);r.box(147,221,156,230,10,true);
   if(typeof prem==='function'&&prem('mamma')){r.box(72,132,94,152,36);for(const [a,b,y] of [[75,90,137],[75,86,141],[75,91,145]])r.line(a,y,b,y+1,18);}r.box(100,237,136,250,10);r.box(90,250,146,255,10);
-  r.rect(80,262,156,272,13);r.orow(80,156,272,-2);for(let row=0;row<3;row++)for(let x=82+row;x<154;x+=4){r.set(x,264+row*3,null,1);r.set(x+1,264+row*3,null,1);}
+  r.box(69,130,79,139,36);r.orow(70,78,133,-1);r.orow(70,76,136,-1);r.box(157,196,166,205,48);
+  r.rect(72,262,162,272,13);r.orow(72,162,272,-2);for(let row=0;row<3;row++)for(let x=74+row;x<160;x+=4){r.set(x,264+row*3,null,1);r.set(x+1,264+row*3,null,1);}
+
   // Discman + headphones
   r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.line(42,250,52,256,18);r.line(52,256,64,258,18);r.ell(62,255,70,261,31);
   // hourglass
@@ -118,31 +132,26 @@ function buildRoom(life){
   for(let a=0;a<12;a++){const t=a/12*2*Math.PI;r.set(219+Math.round(10*Math.sin(t)),237-Math.round(10*Math.cos(t)),41,a%3?0:1);}
   const d=new Date(),hh=(d.getHours()%12+d.getMinutes()/60)/12*2*Math.PI,mm=d.getMinutes()/60*2*Math.PI;
   r.line(219,237,219+5*Math.sin(hh),237-5*Math.cos(hh),41);r.line(219,237,219+8*Math.sin(mm),237-8*Math.cos(mm),41);r.set(219,237,6,0);
-  // pothos (Epipremnum) like Diego's reference: white pot, variegated leaves that trail down
-  for(let y=238;y<=253;y++)r.rect(254,y,270,y,41);r.ocol(254,238,253,1);r.ocol(270,238,253,-1);r.orow(254,270,238,1);
-  const leaf=(x,y,big)=>{const w=big?4:3,h=big?3:2;r.ell(x-w,y-h,x+w,y+h,(x*7+y*3)%5===0?7:22);r.set(x+1,y-1,36,0);if(big)r.set(x-1,y,36,0);};
-  const PL0=[[262,230,1],[256,226,1],[268,227,1],[259,219,0],[266,218,0],[252,233,0],[273,233,1],[262,212,0],[249,224,0],[276,222,0]];
-  for(const [lx,ly,b] of PL0){r.line(lx,ly,262,238,22);leaf(lx,ly,b);}
-  // shelf with a trailing pothos above the clock
-  r.box(220,150,246,153,3);for(let y=139;y<=150;y++)r.rect(226,y,240,y,41);r.ocol(226,139,150,1);r.ocol(240,139,150,-1);
-  for(const [lx,ly,b] of [[233,134,1],[227,136,0],[239,135,0]]){r.line(lx,ly,233,139,22);leaf(lx,ly,b);}
-  const vine=(x0,y0,pts)=>{let px=x0,py=y0;for(const [x,y,b] of pts){r.line(px,py,x,y,22);leaf(x+(b?2:-2),y,b);px=x;py=y;}};
-  vine(224,151,[[222,160,0],[223,170,1],[221,181,0],[222,192,1],[220,202,0]]);
-  vine(242,151,[[244,162,1],[243,174,0],[245,186,1]]);
+  // bonsai on the right: shallow ceramic pot, twisted trunk, cloud-shaped foliage pads
+  r.box(266,246,296,253,39);r.orow(266,296,246,1);r.rect(268,253,271,254,39);r.rect(291,253,294,254,39);r.rect(268,244,294,245,9);
+  for(const [x0,y0,x1,y1,w] of [[281,244,277,234,3],[277,234,284,225,3],[284,225,280,216,2],[280,216,283,208,2],[284,225,292,220,1],[277,234,269,229,1]])for(let k=0;k<w;k++)r.line(x0+k,y0,x1+k,y1,9);
+  for(const [cx,cy,rx,ry] of [[270,226,8,4],[292,217,8,4],[281,206,9,5],[285,214,6,3]]){r.ell(cx-rx,cy-ry,cx+rx,cy+ry,7);r.ell(cx-rx+2,cy-ry,cx+rx-2,cy,22,false);for(let x=cx-rx+1;x<cx+rx;x+=3)r.set(x,cy-ry+1,null,1);}
   // desk
   r.rect(0,253,RW_-1,276,8);for(let y=257;y<276;y+=5)r.orow(0,RW_-1,y,(y%2)?1:0);r.orow(0,RW_-1,253,-1);
   r.rect(0,277,RW_-1,H-1,9);r.orow(0,RW_-1,277,2);
   // re-draw desk-standing objects over the desk top edge
   r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);r.box(90,250,146,255,10);r.box(45,250,57,253,19);
-  // trailing vines of the desk pothos falling over the desk edge, and the headphones hanging by their cable (depth)
-  const leaf2=(x,y,big)=>{const w=big?4:3,h=big?3:2;r.ell(x-w,y-h,x+w,y+h,(x*7+y*3)%5===0?7:22);r.set(x+1,y-1,36,0);};
-  {let px=270,py=246;for(const [x,y,b] of [[276,252,1],[280,262,0],[282,273,1],[281,284,0],[283,295,1],[282,306,0]]){r.line(px,py,x,y,22);leaf2(x+(b?3:-3),y,b);px=x;py=y;}}
-  {let px=256,py=248;for(const [x,y,b] of [[252,258,0],[251,270,1],[253,281,0]]){r.line(px,py,x,y,22);leaf2(x+(b?-3:3),y,b);px=x;py=y;}}
-  r.line(42,250,54,262,18);r.line(54,262,62,276,18);r.line(62,276,64,290,18);r.line(64,290,62,304,18);
-  for(let a=0;a<=180;a+=6){const an=a*Math.PI/180;r.set(62+Math.cos(an)*9,316-Math.sin(an)*10,31,a<90?1:-1);r.set(62+Math.cos(an)*8,316-Math.sin(an)*9,31,0);}
-  r.ell(50,312,57,324,31);r.ell(67,312,74,324,31);r.ell(52,314,55,322,42,false);r.ell(69,314,72,322,42,false);
+  // mug with pens, at the front of the desk
+  r.line(166,262,163,249,6);r.line(168,262,169,247,18);r.line(171,262,174,250,4);r.rect(163,258,174,273,35);r.ocol(163,258,273,1);r.ocol(174,258,273,-1);r.orow(163,174,258,1);r.ell(159,261,163,269,35,false);r.ell(160,263,162,267,8,false);
+  // notebooks lying on the desk
+  r.rect(4,262,40,267,4);r.orow(4,40,262,1);r.rect(5,268,39,269,17);r.rect(8,270,44,274,38);r.orow(8,44,270,1);r.rect(9,275,43,275,17);
+  // 90s Walkman headphones hanging from the desk edge by their cord: thin metal band, orange foam pads
+  r.line(42,250,52,262,18);r.line(52,262,60,276,18);r.line(60,276,63,290,18);r.line(63,290,62,300,18);
+  for(let a=0;a<=180;a+=4){const an=a*Math.PI/180;r.set(64+Math.cos(an)*11,318-Math.sin(an)*13,43,a<90?1:-1);}
+  r.ell(48,312,57,326,37);r.ell(71,312,80,326,37);for(let y=313;y<326;y+=2)for(let x=49;x<57;x+=2){r.set(x+((y>>1)&1),y,null,1);r.set(x+71-48+((y>>1)&1),y,null,1);}
+  r.rect(56,316,58,322,31);r.rect(70,316,72,322,31);
   // CD drawer
-  r.box(6,284,48,318,9);r.box(24,302,40,305,15);r.rect(22,288,42,295,17);r.ell(29,288,35,294,32);r.set(32,291,18,0);
+  r.box(6,284,44,318,9);r.box(24,302,40,305,15);r.rect(22,288,42,295,17);r.ell(29,288,35,294,32);r.set(32,291,18,0);
   return r;}
 const F7={"A":[".###.","#...#","#...#","#####","#...#","#...#","#...#",".....","....."],"B":["####.","#...#","#...#","####.","#...#","#...#","####.",".....","....."],"C":[".###.","#...#","#....","#....","#....","#...#",".###.",".....","....."],"D":["####.","#...#","#...#","#...#","#...#","#...#","####.",".....","....."],"E":["#####","#....","#....","####.","#....","#....","#####",".....","....."],"F":["#####","#....","#....","####.","#....","#....","#....",".....","....."],"G":[".###.","#...#","#....","#.###","#...#","#...#",".####",".....","....."],"H":["#...#","#...#","#...#","#####","#...#","#...#","#...#",".....","....."],"I":["###",".#.",".#.",".#.",".#.",".#.","###","...","..."],"J":["..###","...#.","...#.","...#.","...#.","#..#.",".##..",".....","....."],"K":["#...#","#..#.","#.#..","##...","#.#..","#..#.","#...#",".....","....."],"L":["#....","#....","#....","#....","#....","#....","#####",".....","....."],"M":["#...#","##.##","#.#.#","#.#.#","#...#","#...#","#...#",".....","....."],"N":["#...#","##..#","##..#","#.#.#","#..##","#..##","#...#",".....","....."],"O":[".###.","#...#","#...#","#...#","#...#","#...#",".###.",".....","....."],"P":["####.","#...#","#...#","####.","#....","#....","#....",".....","....."],"Q":[".###.","#...#","#...#","#...#","#.#.#","#..#.",".##.#",".....","....."],"R":["####.","#...#","#...#","####.","#.#..","#..#.","#...#",".....","....."],"S":[".###.","#...#","#....",".###.","....#","#...#",".###.",".....","....."],"T":["#####","..#..","..#..","..#..","..#..","..#..","..#..",".....","....."],"U":["#...#","#...#","#...#","#...#","#...#","#...#",".###.",".....","....."],"V":["#...#","#...#","#...#","#...#",".#.#.",".#.#.","..#..",".....","....."],"W":["#...#","#...#","#...#","#.#.#","#.#.#","##.##","#...#",".....","....."],"X":["#...#","#...#",".#.#.","..#..",".#.#.","#...#","#...#",".....","....."],"Y":["#...#","#...#",".#.#.","..#..","..#..","..#..","..#..",".....","....."],"Z":["#####","....#","...#.","..#..",".#...","#....","#####",".....","....."],"0":[".###.","#...#","#..##","#.#.#","##..#","#...#",".###.",".....","....."],"1":[".#.","##.",".#.",".#.",".#.",".#.","###","...","..."],"2":[".###.","#...#","....#","...#.","..#..",".#...","#####",".....","....."],"3":["#####","...#.","..#..","...#.","....#","#...#",".###.",".....","....."],"4":["...#.","..##.",".#.#.","#..#.","#####","...#.","...#.",".....","....."],"5":["#####","#....","####.","....#","....#","#...#",".###.",".....","....."],"6":["..##.",".#...","#....","####.","#...#","#...#",".###.",".....","....."],"7":["#####","....#","...#.","..#..",".#...",".#...",".#...",".....","....."],"8":[".###.","#...#","#...#",".###.","#...#","#...#",".###.",".....","....."],"9":[".###.","#...#","#...#",".####","....#","...#.",".##..",".....","....."],".":[".",".",".",".",".",".","#",".","."],":":[".",".","#",".",".","#",".",".","."],"!":["#","#","#","#","#",".","#",".","."],"?":[".###.","#...#","....#","...#.","..#..",".....","..#..",".....","....."],"'":["#","#",".",".",".",".",".",".","."],"\"":["#.#","#.#","...","...","...","...","...","...","..."],"-":["...","...","...","###","...","...","...","...","..."],"+":[".....","..#..","..#..","#####","..#..","..#..",".....",".....","....."],"/":["....#","...#.","...#.","..#..",".#...",".#...","#....",".....","....."],"(":[".#","#.","#.","#.","#.","#.",".#","..",".."],")":["#.",".#",".#",".#",".#",".#","#.","..",".."],"%":["##..#","##..#","...#.","..#..",".#...","#..##","#..##",".....","....."],"&":[".##..","#..#.","#.#..",".#...","#.#.#","#..#.",".##.#",".....","....."],"@":[".###.","#...#","#.###","#.#.#","#.###","#....",".###.",".....","....."]," ":["...","...","...","...","...","...","...","...","..."],"™":["###.#.#",".#..###",".#..#.#",".......",".......",".......",".......",".......","......."],"·":[".",".",".","#",".",".",".",".","."],"a":["....","....",".##.","...#",".###","#..#",".###","....","...."],"b":["#...","#...","###.","#..#","#..#","#..#","###.","....","...."],"c":["....","....",".###","#...","#...","#...",".###","....","...."],"d":["...#","...#",".###","#..#","#..#","#..#",".###","....","...."],"e":["....","....",".##.","#..#","####","#...",".###","....","...."],"f":[".##","#..","###","#..","#..","#..","#..","...","..."],"g":["....","....",".###","#..#","#..#","#..#",".###","...#","###."],"h":["#...","#...","###.","#..#","#..#","#..#","#..#","....","...."],"i":["#",".","#","#","#","#","#",".","."],"j":["..#","...","..#","..#","..#","..#","..#","..#","##."],"k":["#...","#...","#..#","#.#.","##..","#.#.","#..#","....","...."],"l":["#.","#.","#.","#.","#.","#.",".#","..",".."],"m":[".....",".....","####.","#.#.#","#.#.#","#.#.#","#.#.#",".....","....."],"n":["....","....","###.","#..#","#..#","#..#","#..#","....","...."],"o":["....","....",".##.","#..#","#..#","#..#",".##.","....","...."],"p":["....","....","###.","#..#","#..#","#..#","###.","#...","#..."],"q":["....","....",".###","#..#","#..#","#..#",".###","...#","...#"],"r":["...","...","#.#","##.","#..","#..","#..","...","..."],"s":["....","....",".###","#...",".##.","...#","###.","....","...."],"t":[".#.",".#.","###",".#.",".#.",".#.","..#","...","..."],"u":["....","....","#..#","#..#","#..#","#..#",".###","....","...."],"v":[".....",".....","#...#","#...#",".#.#.",".#.#.","..#..",".....","....."],"w":[".....",".....","#...#","#...#","#.#.#","#.#.#",".#.#.",".....","....."],"x":["....","....","#..#","#..#",".##.","#..#","#..#","....","...."],"y":["....","....","#..#","#..#","#..#","#..#",".###","...#","###."],"z":["....","....","####","...#",".##.","#...","####","....","...."],",":["..","..","..","..","..","..",".#","#.",".."],";":["..","..",".#","..","..",".#",".#","#.",".."],"à":[".#..","..#.",".##.","...#",".###","#..#",".###","....","...."],"è":[".#..","..#.",".##.","#..#","####","#...",".###","....","...."],"é":["..#.",".#..",".##.","#..#","####","#...",".###","....","...."],"ì":["#.",".#",".#",".#",".#",".#",".#","..",".."],"ò":[".#..","..#.",".##.","#..#","#..#","#..#",".##.","....","...."],"ù":[".#..","..#.","#..#","#..#","#..#","#..#",".###","....","...."]};
 function glyphs7(s,cb,x,y){for(const ch of s){const g=F7[ch]||F7['?'];for(let j=0;j<9;j++)for(let i=0;i<g[j].length;i++)if(g[j][i]==='#')cb(x+i,y+j);x+=g[0].length+1;}return x;}
@@ -154,7 +163,7 @@ let room,RL={};
 function prepRoom(force){
   room=buildRoom(S.life);if(!force&&RL.fy!==undefined&&Math.abs((ROOM.candleTop-8)-RL.fy)<3)return;const n=RW_*H;RL.Lc=new Float32Array(n);RL.Ls=new Float32Array(n);RL.Lw=new Float32Array(n);
   const fx=ROOM.flameX,fy=ROOM.candleTop-8;RL.fx=fx;RL.fy=fy;
-  const occ=[[68,128,168,236],[204,219,234,254],[45,221,57,253],[248,210,278,253],[220,134,246,153],[100,237,136,255]];
+  const occ=[[68,128,168,236],[204,219,234,254],[45,221,57,253],[266,204,296,253],[163,248,174,274],[100,237,136,255]];
   const inOcc=(x,y)=>occ.some(o=>x>=o[0]&&x<=o[2]&&y>=o[1]&&y<=o[3]);
   const night=isNight();const rad=26+16*S.life;
   // soft shadows: the flame is a small area light (5 samples), visibility computed on a coarse grid and interpolated
@@ -170,7 +179,7 @@ function prepRoom(force){
     if(y<253&&!inOcc(x,y))Lc*=0.45+0.55*vis(x,y);
     RL.Lc[i]=Lc;
     const dx=Math.max(79-x,x-158,0),dy=Math.max(139-y,y-211,0);let Ls=0.5/(1+(Math.hypot(dx,dy)/22)**2);if(y<129)Ls*=0.6;const m=room.m[i];if(m===10||m===11)Ls*=0.15;RL.Ls[i]=Ls;
-    const dw=Math.hypot(x-120,(y-58)*0.8);RL.Lw[i]=(night?0.17:0.55)/(1+(dw/(night?62:70))**2);
+    const dw=Math.hypot(x-131,(y-70)*0.8);RL.Lw[i]=(night?0.17:0.55)/(1+(dw/(night?80:90))**2);
   }}
 function flameFlicker(t){return 0.93+0.04*Math.sin(t*7.1)+0.03*Math.sin(t*13.3+1.7);}
 function renderRoom(t,out){
@@ -194,17 +203,18 @@ function renderRoom(t,out){
   P(ROOM.flameX,ROOM.candleTop-2,[40,30,30]);P(ROOM.flameX,ROOM.candleTop-1,[40,30,30]);
   {const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);for(let y=224;y<228;y++)for(let x=150;x<154;x++)P(x,y,c);}
   if(S.playing){P(38,247,[120,255,120]);P(39,247,[120,255,120]);}
-  if(isNight()){for(const [x,y] of [[92,30],[104,40],[130,28],[146,44],[96,72],[140,80],[110,66],[124,38]])P(x,y,[200,200,230]);for(let y=30;y<35;y++)for(let x=136;x<141;x++)P(x,y,[230,226,200]);}
+  if(isNight()){for(const [x,y] of [[86,20],[100,44],[150,12],[172,34],[92,100],[178,112],[112,88],[162,56],[142,122],[120,30]])P(x,y,[200,200,230]);for(let y=14;y<20;y++)for(let x=104;x<110;x++)P(x,y,[230,226,200]);}
   hourglassOverlay(t,P);
   // PC screen: off (standby), booting, on
   const os=pcScreen(t,F&&F.id==='pc'&&ft>0.6);const dimS=(F&&F.id!=='pc'&&ft>0)?(1-0.55*ft):1;
   for(let y=0;y<73;y++)for(let x=0;x<79;x++){const j=(y*79+x)*3;const v=(S.pc==='off'?1:(y&1?0.9:1)*(1-0.35*(((x-39.5)/39.5)**2+((y-36.5)/36.5)**2)/2))*dimS;
     P(79+x,139+y,[os.d[j]*v,os.d[j+1]*v,os.d[j+2]*v]);}
+  chairFx(out,t,cam,fl);
   if(dead)toD(out,1);
 }
 function toD(out,amt){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(bay(x,y)>=amt)continue;const j=(y*W+x)*3,l=(out[j]*.3+out[j+1]*.55+out[j+2]*.15)/255;
   const on=l*1.35>bay(x,y)*0.999+0.12;out[j]=on?238:22;out[j+1]=on?226:18;out[j+2]=on?198:26;}}
-const RFOCUS={pc:{x:118,y:178,r:64},clock:{x:219,y:237,r:30},candle:{x:188,y:228,r:30},window:{x:120,y:58,r:46},board:{x:270,y:105,r:42},hourglass:{x:51,y:237,r:24},apps:{x:30,y:110,r:30}};
+const RFOCUS={pc:{x:118,y:178,r:64},clock:{x:219,y:237,r:30},candle:{x:188,y:228,r:30},window:{x:131,y:70,r:60},board:{x:270,y:105,r:42},hourglass:{x:51,y:237,r:24},apps:{x:42,y:110,r:32}};
 function hitRoom(wx,y){
   const R=(a,b,c,d)=>wx>=a&&wx<=c&&y>=b&&y<=d;
   if(R(6,236,46,256)||R(6,284,58,318))return 'music';
@@ -214,7 +224,7 @@ function hitRoom(wx,y){
   if(R(84,20,156,98))return 'window';
   if(R(246,60,294,150))return 'board';
   if(R(44,220,58,254))return 'hourglass';
-  if(R(4,100,prem('apps')?84:58,124))return 'apps';
+  if(R(18,96,prem('apps')?78:64,124))return 'apps';
   return null;}
 
 // ---------- PC power ----------
@@ -230,6 +240,13 @@ function pcScreen(t,focused){
   if(p<2.2){const n=Math.min(BOOT.length,Math.floor((p-0.15)/0.45)+1);for(let i=0;i<n;i++)s.fill(3,5+i*7,3+BOOT[i],6+i*7,[190,190,180]);if(Math.floor(t*3)%2)s.fill(3,4+n*7,5,8+n*7,[190,190,180]);return s;}
   s.fill(30,22,48,30,[220,214,198]);s.fill(33,25,45,27,[8,8,10]);const q=Math.min(1,(p-2.2)/1.6);s.fill(14,36,64,39,[60,60,66]);s.fill(14,36,14+Math.floor(50*q),39,[150,255,150]);
   if(p>3.9){S.pc='on';}return s;}
+
+// foreground chair, seen from behind: darker, bigger, moves faster than the room when you scroll (parallax = depth)
+function chairFx(out,t,cam,fl){const k=1.35,cx=Math.round((122-cam)*k-12),top=330;const s=new RGB(W,H,out);const lit=S.life>0?fl:0;
+  for(let y=top;y<H;y++)for(let x=cx-46;x<=cx+46;x++){if(x<0||x>=W)continue;const dx=Math.abs(x-cx),r=y<top+12?Math.sqrt(Math.max(0,144-(top+12-y)**2)):99;if(dx>46-12+r&&y<top+12)continue;
+    const edge=(y===top||(y<top+12&&dx>=46-12+r-1));let c=[22,18,20];if((x+y)%4===0)c=[30,24,26];if(edge)c=[70+60*lit,46+34*lit,30+16*lit];else if(y<top+3)c=[40,30,28];
+    const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}
+  for(let y=top+18;y<H;y+=10)for(let x=cx-38;x<=cx+38;x+=2){if(x<0||x>=W)continue;const j=(y*W+x)*3;out[j]=16;out[j+1]=13;out[j+2]=15;}}
 // ---------- albums (invented) ----------
 const ALB=[
  {t:"MARE D'INVERNO",t7:"Mare d'inverno",a7:'I Pomeriggi',a:'I POMERIGGI',y:1996,n:11,min:43,col:38,f:(u,v)=>{let c=v<.55?[250-80*v,150-40*v,110+60*v]:[40,60+40*(v-.55),90+50*(v-.55)];const d=Math.hypot(u-.6,v-.5);if(d<.14&&v<.55)c=[255,230,170];if(v>.55&&Math.abs(u-.6)<.08*(1-(v-.55)*2)&&((v*60)|0)%2)c=[230,170,120];return c;}},
@@ -895,9 +912,9 @@ function hints(out,t){const a=0.75;
   else if(MS.mode==='pile'&&MS.front===null&&UI.seen.pile&&!UI.seen.front){const p=(t%1.4)/1.4;ghost(out,100,256+(p<0.3?2:0),a);}
   if(MS.front!==null&&!MS.win&&!MS.press&&!UI.seen.press){const p=(t%2)/2;ghost(out,104,258,a);if(p<0.7){const s=new RGB(W,H,out);const rad=3+p*12;for(let k=0;k<20;k++){const an=k/20*6.283;s.p(107+Math.cos(an)*rad,258+Math.sin(an)*rad,[240,232,206]);}}}
   if(MS.mode==='open'&&MS.disc&&!UI.seen.disc){const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,96+(DM.cx-90)*q,262+(DM.cy-258)*q,a*(p<0.85?1:0.3));}}
-const GLINTS=[[160,130,'pc'],[219,226,'clock'],[195,0,'candle'],[41,239,'music'],[57,284,'music'],[153,22,'window'],[292,62,'board'],[57,220,'hourglass'],[53,100,'apps']];
+const GLINTS=[[160,130,'pc'],[219,226,'clock'],[195,0,'candle'],[41,239,'music'],[57,284,'music'],[184,24,'window'],[292,62,'board'],[57,220,'hourglass'],[56,100,'apps']];
 function glints(out,t){if(S.view!=='room'||S.trans||S.life<=0)return;
-  if(S.focus&&S.focusT>=1){const F=S.focus,inside={clock:[219,226],board:[292,62],hourglass:[57,220],apps:[53,100],pc:[160,130]}[F.id];
+  if(S.focus&&S.focusT>=1){const F=S.focus,inside={clock:[219,226],board:[292,62],hourglass:[57,220],apps:[56,100],pc:[160,130]}[F.id];
     if(inside&&!(F.id==='pc'&&S.pc!=='on')&&!UI.seen['in_'+F.id]){const ph=(t%1.2)/1.2;if(ph<0.5){const X=inside[0]-Math.round(S.camX),y=inside[1],s=new RGB(W,H,out),c=[255,246,220],r=ph<0.25?1:2;s.p(X,y,c);for(let i=1;i<=r;i++){s.p(X-i,y,c);s.p(X+i,y,c);s.p(X,y-i,c);s.p(X,y+i,c);}}}
     return;}
   if(S.focus)return;const k=Math.floor(t/1.1)%GLINTS.length,ph=(t%1.1)/1.1;if(ph>0.45)return;let [x,y]=GLINTS[k];if(y===0)y=ROOM.candleTop-12;
@@ -943,7 +960,7 @@ function tapRoom(wx,y){if(S.life<=0&&S.deadReady){S.deadReady=false;S.deadT=0;go
     if(S.focus.id==='clock'&&id==='clock'){UI.seen.in_clock=true;goView('clock');return;}
     if(S.focus.id==='board'&&id==='board'){UI.seen.in_board=true;goView('board');return;}
     if(S.focus.id==='hourglass'&&id==='hourglass'){UI.seen.in_hourglass=true;HGL.t0=t;HGL.done=false;SFX.tick();ritual('hourglass');return;}
-    if(S.focus.id==='apps'&&id==='apps'){UI.seen.in_apps=true;const n=wx<22?'MESSAGGI':wx<38?'FOTO':wx<54?'MAPPE':wx<67?'MAIL':wx<79?'TELEFONO':'METEO';S.pc='on';PCV.popup=false;PCV.app={n,t0:t};goPC();return;}
+    if(S.focus.id==='apps'&&id==='apps'){UI.seen.in_apps=true;const n=wx<34?'MESSAGGI':wx<49?'FOTO':wx<64?'MAPPE':y<108?'METEO':y<113?'TELEFONO':'MAIL';S.pc='on';PCV.popup=false;PCV.app={n,t0:t};goPC();return;}
     if(id!==S.focus.id){S.focus=null;}return;}
   if(id==='music'){goMusic();return;}
   if(id&&RFOCUS[id]){UI.seen.focus=true;S.focus=Object.assign({id},RFOCUS[id]);S.focusT=0;S.camTarget=clamp(S.focus.x-W/2,0,RW_-W);}}
