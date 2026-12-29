@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the flame cross of the Analog logo, the same five rows of pixels as in the wordmark -->
+<!-- the flame cross of the Analog logo, five rows of pixels, centred in the 108dp adaptive icon -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="27" android:viewportHeight="27">
-  <path android:fillColor="#FFC85A" android:pathData="M12,5h3v3h-3z M9,11h3v3h-3z M15,11h3v3h-3z M12,14h3v3h-3z"/>
-  <path android:fillColor="#FFF0BE" android:pathData="M12,8h3v3h-3z M12,11h3v3h-3z"/>
-  <path android:fillColor="#F08C32" android:pathData="M12,17h3v3h-3z"/>
+  <path android:fillColor="#FFC85A" android:pathData="M12,6h3v3h-3z M9,12h3v3h-3z M15,12h3v3h-3z M12,15h3v3h-3z"/>
+  <path android:fillColor="#FFF0BE" android:pathData="M12,9h3v3h-3z M12,12h3v3h-3z"/>
+  <path android:fillColor="#F08C32" android:pathData="M12,18h3v3h-3z"/>
 </vector>

@@ -60,11 +60,11 @@ function toD(out,amt){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(bay(x,y)>=amt)
 const RFOCUS={pc:{x:118,y:178,r:64},clock:{x:219,y:237,r:30},candle:{x:188,y:228,r:30},window:{x:131,y:70,r:60},board:{x:270,y:105,r:42},hourglass:{x:51,y:237,r:24},apps:{x:42,y:110,r:32}};
 function hitRoom(wx,y){
   const R=(a,b,c,d)=>wx>=a&&wx<=c&&y>=b&&y<=d;
-  const vd=ROOM.vdy||0;if(R(6,236,46,258+vd)||R(2,295,64,325))return 'music';
+  const vd=ROOM.vdy||0;if(R(6,236,46,258+vd)||R(0,296,66,326))return 'music';
   if(R(68,128,168,256))return 'pc';
   if(R(200,215,238,258+vd))return 'clock';
   if(R(176,190,200,260))return 'candle';
-  if(R(84,20,156,98))return 'window';
+  if(R(208,96,244,144))return 'calendar';if(R(84,20,156,98))return 'window';
   if(R(246,60,294,150))return 'board';
   if(R(42,216,60,258+vd))return 'hourglass';
   if(R(18,96,prem('apps')?78:64,124))return 'apps';

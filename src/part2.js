@@ -142,8 +142,12 @@ function buildRoom(life){
   // mouse (beige box with one wide button), plugged into the keyboard like on early Macs
   cable([[218,266],[214,263],[204,262],[188,262],[176,261],[171,258],[169,255],[168,252]]);
   r.rect(212,267,224,278,10);r.orow(212,224,267,1);r.rect(212,270,224,270,11);r.ocol(224,267,278,-1);r.rect(212,279,224,280,10);r.orow(212,224,280,-2);r.orow(210,226,281,-1);
-  // CD drawer hanging under the desk top, pulled out a little: you see the CD cases inside
-  r.rect(4,298,62,304,45);for(let x=6;x<61;x+=3)r.rect(x,299+((x*7)%3===0?0:1),x+1,304,[16,21,38,37,5,6,24,4,36][(x/3|0)%9]);r.box(30,295,46,299,32);r.orow(30,46,295,1);r.box(2,305,64,323,9);r.orow(2,64,305,1);r.box(22,312,44,315,15);r.rect(2,324,64,325,45);
+  // CD drawer hanging under the desk top, closed: a wooden front with a brass pull and a small paper label (CD)
+  r.rect(0,298,66,300,45);r.box(2,301,64,322,9);r.orow(3,63,301,2);r.orow(3,63,302,1);r.ocol(2,301,322,1);r.ocol(64,301,322,-2);r.orow(2,64,322,-2);
+  for(const y of [306,311,316])r.orow(6,60,y,(y%2)?-1:1);
+  r.rect(26,309,40,312,15);r.orow(26,40,309,2);r.orow(26,40,312,-2);r.rect(24,310,25,311,15);r.rect(41,310,42,311,15);
+  r.rect(28,303,38,307,17);r.orow(28,38,303,1);r.set(31,305,18,0);r.set(32,305,18,0);r.set(34,305,18,0);r.set(35,305,18,0);
+  r.rect(2,323,64,325,45);
   return r;}
 
 // desk objects with volume: we look at the desk slightly from above, so every object shows its top face (lighter), a front face,

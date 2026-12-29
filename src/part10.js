@@ -12,7 +12,7 @@ function drawOSFull(t){const s=new RGB(W,H);s.fill(0,0,W-1,H-1,PW.desk);
     if(i<5)for(let x=x0+8;x<x1-8;x+=2)s.p(x,ry+PCF.rowH-2,PW.face);});
   // taskbar
   const ty=PCF.task;s.fill(0,ty,W-1,H-1,PW.face);for(let x=0;x<W;x++)s.p(x,ty,PW.hi);s.bevel(2,ty+2,46,H-2,PCV.start);
-  [[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>s.fill(9+dx*2,ty+12+dy*2,10+dx*2,ty+13+dy*2,c));s.txt7(16,ty+4,'Start',PW.tx);
+  [[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>s.fill(9+dx*2,ty+12+dy*2,10+dx*2,ty+13+dy*2,c));s.txt7(16,ty+4,'Start',PW.tx);if(UPD.avail&&Math.floor(t*2)%2)s.fill(42,ty+4,44,ty+6,PW.ic3);
   const d=new Date();s.bevel(W-34,ty+2,W-3,H-2,true);s.txt7(W-30,ty+4,String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),PW.tx);
   // candle level in the tray (show, don't tell)
   s.fill(W-44,ty+5,W-40,ty+12,[120,110,96]);s.fill(W-44,ty+12-Math.round(7*S.life),W-40,ty+12,[236,226,196]);s.p(W-42,ty+3,[255,200,90]);
@@ -26,18 +26,14 @@ function drawOSFull(t){const s=new RGB(W,H);s.fill(0,0,W-1,H-1,PW.desk);
     s.fill(px0+10,py0+20,px0+21,py0+31,PW.ic3);s.fill(px0+15,py0+22,px0+16,py0+27,PW.hi);s.fill(px0+15,py0+29,px0+16,py0+30,PW.hi);
     s.txt7(px0+30,py0+20,'Il tuo attrito',PW.tx);s.txt7(px0+30,py0+31,'scade tra '+(S.life<0.3?'1 giorno':'3 giorni'),PW.tx);
     s.bevel(px0+10,py1-26,px0+70,py1-8);s.txt7(px0+40-tw7('Rinnova')/2,py1-21,'Rinnova',PW.tx);s.bevel(px1-70,py1-26,px1-10,py1-8);s.txt7(px1-40-tw7('Più tardi')/2,py1-21,'Più tardi',PW.tx);}
-  if(PCV.start){const ex=ANDROID?30:0,mx0=2,my0=300-ex,mx1=124,my1=373;s.bevel(mx0,my0,mx1,my1);for(let y=my0+2;y<=my1-2;y++){const k=(y-my0)/(my1-my0),c=PW.t1.map((v,i)=>v*k+PW.t2[i]*(1-k));for(let x=mx0+2;x<=mx0+13;x++)s.p(x,y,c);}
-    if(ANDROID){for(let k=0;k<3;k++)for(let q=0;q<3;q++)s.fill(mx0+20+k*3,my0+8+q*3,mx0+21+k*3,my0+9+q*3,PW.ic2);s.txt7(mx0+34,my0+8,'Tutte le app',PW.tx);}
-    const m2=my0+ex;s.fill(mx0+20,m2+8,mx0+27,m2+15,[236,226,196]);s.p(mx0+23,m2+6,[255,200,90]);s.txt7(mx0+34,m2+8,'Rinnova attrito',PW.tx);
-    for(let x=mx0+18;x<mx1-4;x++)s.p(x,m2+30,PW.sh);
-    s.fill(mx0+20,m2+44,mx0+28,m2+52,PW.ic3);s.fill(mx0+23,m2+42,mx0+25,m2+48,PW.hi);s.txt7(mx0+34,m2+45,'Spegni',PW.tx);}
+  if(PCV.start)drawStart(s,t);
   return s;}
 function renderPCFull(t,out){if(PCV.zT===null)PCV.zT=t;const F=drawOSFull(t).d,p=ease((t-PCV.zT)/0.45);
   if(p<1){const ax0=PCS.x0*(1-p),ay0=PCS.y0*(1-p),ax1=(PCS.x0+PCS.w)*(1-p)+W*p,ay1=(PCS.y0+PCS.h)*(1-p)+H*p;
     for(let y=Math.floor(ay0);y<Math.ceil(ay1)&&y<H;y++)for(let x=Math.floor(ax0);x<Math.ceil(ax1)&&x<W;x++){const sx=clamp(Math.floor((x-ax0)/(ax1-ax0)*W),0,W-1),sy=clamp(Math.floor((y-ay0)/(ay1-ay0)*H),0,H-1),k=(sy*W+sx)*3,j=(y*W+x)*3;out[j]=F[k];out[j+1]=F[k+1];out[j+2]=F[k+2];}return;}
   for(let y=0;y<H;y++){const v=y&1?0.95:1;for(let x=0;x<W;x++){const j=(y*W+x)*3;out[j]=F[j]*v;out[j+1]=F[j+1]*v;out[j+2]=F[j+2]*v;}}}
 function tapPCFull(x,y,t){if((t-(PCV.zT||t))<0.45)return;
-  if(PCV.start){if(x<=124&&y>=(ANDROID?270:300)&&y<=373){if(ANDROID&&y<300){SFX.click();try{AnalogAndroid.allApps();}catch(e){}}else if(y<330){renew();PCV.popup=false;SFX.click();}else{SFX.click();S.pc='off';PCV.app=null;PCV.zT=null;tone(300,80,0.4,0.05,'sine');}}PCV.start=false;return;}
+  if(PCV.start){tapStart(x,y,t);return;}
   if(y>=PCF.task&&x<=48){PCV.start=true;UI.seen.start=true;SFX.click();return;}
   if(PCV.app){if(t-PCV.app.t0>=2.4&&x>=160&&y>=22&&y<=38){PCV.app=null;SFX.click();}return;}
   if(PCV.popup){if(y>=194&&y<=214){if(x>=24&&x<=84){renew();PCV.popup=false;SFX.click();}else if(x>=96&&x<=156){PCV.popup=false;SFX.click();}}return;}
@@ -76,7 +72,7 @@ function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t
   for(let y=y0-12;y<H-mb;y++){const k=clamp((y-(y0-12))/14,0,1)*0.85*a;for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.22;out[j+1]*=0.22;out[j+2]*=0.22;}}
   const al=a*breath,c=[246,236,210];
   lines.forEach((l,i)=>{const lx=Math.round(90-tw7(l)/2),ly=y0+i*11;glyphs7(l,(px,py)=>{if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+c[0]*al;out[j+1]=out[j+1]*(1-al)+c[1]*al;out[j+2]=out[j+2]*(1-al)+c[2]*al;},lx,ly);});}
-function uiTick(t){if(S.view!=='pc'){PCV.zT=null;PCV.start=false;}
+function uiTick(t){if(S.view!=='pc'){PCV.zT=null;PCV.start=false;}if(!PCV.start||S.view!=='pc')placeQ(false);
   // someone knocks at the door: the first time after half a minute in the room, then again every few minutes
   if(S.view==='room'&&!S.trans&&S.life>0){if(S.roomSince===undefined)S.roomSince=t;
     if(!S.knock&&t-S.roomSince>30){S.knock={t0:t,done:false};}
@@ -90,3 +86,57 @@ const logoW=()=>{const fake={p(){}};let x=txtTrim(fake,0,0,'Ana',[0,0,0]);x+=2;x
 function drawLogo(s,x,y,col,t,lit=true,lcol){x=txtTrim(s,x,y,'Ana',col);const lx=x;for(let yy=y;yy<y+7;yy++)s.p(lx,yy,lcol||[232,222,196]);
   if(lit){const fy=y-2;[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>s.p(lx+dx,fy+dy,c));}
   x+=2;x=txtTrim(s,x,y,'og',col);txtTrim(s,x+1,y-2,'™',col);}
+
+// ---------- Start menu: search your apps by name, settings, notifications, renew, switch off ----------
+// The panel fills the screen above the taskbar; the search field and the results stay in the top half, where the keyboard does not cover them.
+const UPD={avail:null,busy:false};
+window.analogUpdate=j=>{try{const o=typeof j==='string'?JSON.parse(j):j;UPD.avail=o&&o.available?o:null;}catch(e){}};
+const SM={x0:4,y0:26,x1:175,y1:372,fy:52,ry:74,rh:17,rows:8,by:236};
+let SAPPS=null;
+function startApps(){if(SAPPS)return SAPPS;try{SAPPS=ANDROID?JSON.parse(AnalogAndroid.apps()):APPS.map(n=>({l:n[0]+n.slice(1).toLowerCase(),fake:n}));}catch(e){SAPPS=[];}return SAPPS;}
+function startResults(){const q=(PCV.q||'').trim().toLowerCase(),A=startApps();if(!q)return A.slice(0,SM.rows);
+  const a=A.filter(o=>o.l.toLowerCase().startsWith(q)),b=A.filter(o=>!o.l.toLowerCase().startsWith(q)&&o.l.toLowerCase().includes(q));return a.concat(b).slice(0,SM.rows);}
+const QIN=(()=>{const e=document.createElement('input');e.type='text';e.autocomplete='off';e.setAttribute('autocapitalize','off');e.setAttribute('aria-label','Cerca un\'app');
+  e.style.cssText='position:fixed;opacity:0.01;font-size:16px;border:0;padding:0;background:transparent;color:transparent;caret-color:transparent;z-index:5;';e.style.display='none';
+  e.addEventListener('input',()=>{PCV.q=e.value;});e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){const r=startResults();if(r[0])openStartApp(r[0]);}});document.body.appendChild(e);return e;})();
+function placeQ(on){if(!on){if(QIN.style.display!=='none'){QIN.blur();QIN.style.display='none';}return;}const r=cv.getBoundingClientRect(),k=r.width/W;
+  QIN.style.display='block';QIN.style.left=(r.left+(SM.x0+8)*k)+'px';QIN.style.top=(r.top+SM.fy*k)+'px';QIN.style.width=((SM.x1-SM.x0-16)*k)+'px';QIN.style.height=(16*k)+'px';}
+function openStartApp(o){SFX.click();if(o.fake){PCV.start=false;PCV.q='';QIN.value='';placeQ(false);PCV.app={n:o.fake,t0:performance.now()/1000};return;}
+  try{AnalogAndroid.launch(o.p,o.c);}catch(e){}PCV.start=false;PCV.q='';QIN.value='';placeQ(false);}
+function drawStart(s,t){const {x0,y0,x1,y1}=SM;placeQ(true);s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.bevel(x0,y0,x1,y1);
+  // title band: the candle and how much is left
+  for(let y=y0+2;y<=y0+20;y++){const k=(y-y0)/20,c=PW.t1.map((v,i)=>v*(1-k)+PW.t2[i]*k);s.fill(x0+2,y,x1-2,y,c);}
+  s.fill(x0+8,y0+7,x0+12,y0+17,[236,226,196]);s.fill(x0+8,y0+17-Math.round(10*(1-S.life)),x0+12,y0+17,PW.t1);s.p(x0+10,y0+5,[255,200,90]);s.p(x0+10,y0+4,[255,240,190]);
+  s.txt7(x0+20,y0+8,'Analog',PW.tt);s.txt7(x1-6-tw7(Math.round(S.life*100)+'%'),y0+8,Math.round(S.life*100)+'%',PW.tt);
+  // search field
+  const fy=SM.fy;s.bevel(x0+6,fy-2,x1-6,fy+14,true);s.fill(x0+7,fy-1,x1-7,fy+13,[250,246,236]);
+  const q=PCV.q||'';if(q)s.txt7(x0+11,fy+3,q.length>24?q.slice(-24):q,PW.tx);else s.txt7(x0+11,fy+3,'Cerca un\'app',[150,140,124]);
+  if(document.activeElement===QIN&&Math.floor(t*2)%2)s.fill(x0+11+(q?tw7(q.length>24?q.slice(-24):q)+1:0),fy+2,x0+11+(q?tw7(q.length>24?q.slice(-24):q)+1:0),fy+10,PW.tx);
+  // results
+  const R=startResults();s.fill(x0+3,SM.ry-4,x1-3,SM.by-4,PW.hi);
+  if(!R.length)s.txt7(x0+12,SM.ry+4,'Nessuna app con questo nome',[150,140,124]);
+  R.forEach((o,i)=>{const y=SM.ry+i*SM.rh;if(PCV.hot===i)s.fill(x0+4,y-2,x1-4,y+SM.rh-4,PW.t2);const c=PCV.hot===i?PW.tt:PW.tx;
+    s.fill(x0+10,y+1,x0+16,y+7,[PW.ic1,PW.ic2,PW.ic3,PW.ic4][(o.l.charCodeAt(0)||0)%4]);s.txt7(x0+22,y+1,o.l.length>26?o.l.slice(0,25)+'…':o.l,c);});
+  if(!q&&ANDROID){const y=SM.ry+SM.rows*SM.rh-2;}
+  // fixed items
+  const by=SM.by;for(let x=x0+6;x<x1-6;x++)s.p(x,by-2,PW.sh);
+  const items=startItems();items.forEach((it,i)=>{const y=by+4+i*20;s.fill(x0+10,y,x0+17,y+7,it.c);s.txt7(x0+24,y+1,it.l,PW.tx);if(it.badge&&Math.floor(t*2)%2)s.fill(x1-14,y+1,x1-10,y+5,PW.ic3);});}
+function startItems(){const L=[];if(UPD.avail)L.push({k:'upd',l:UPD.busy?'Scarico l\'aggiornamento…':'Aggiorna Analog ('+UPD.avail.version+')',c:PW.ic2,badge:true});
+  if(ANDROID){L.push({k:'all',l:'Tutte le app',c:PW.ic4});L.push({k:'set',l:'Impostazioni',c:PW.sh});L.push({k:'not',l:'Notifiche',c:PW.ic1});}
+  L.push({k:'ren',l:'Rinnova attrito',c:[236,226,196]});L.push({k:'off',l:'Spegni',c:PW.ic3});return L;}
+function tapStart(x,y,t){const {x0,y0,x1,y1}=SM;
+  if(x<x0||x>x1||y<y0||y>y1){PCV.start=false;PCV.q='';QIN.value='';placeQ(false);return;}
+  if(y>=SM.fy-2&&y<=SM.fy+14){QIN.focus();return;}
+  if(y>=SM.ry-3&&y<SM.ry+SM.rows*SM.rh){const i=Math.floor((y-SM.ry+3)/SM.rh),R=startResults();if(R[i]){PCV.hot=i;openStartApp(R[i]);PCV.hot=null;}return;}
+  if(y>=SM.by){const i=Math.floor((y-SM.by-1)/20),it=startItems()[i];if(!it)return;SFX.click();QIN.blur();
+    if(it.k==='upd'){if(!UPD.busy){UPD.busy=true;try{AnalogAndroid.installUpdate();}catch(e){}setTimeout(()=>{UPD.busy=false;},20000);}return;}
+    if(it.k==='all'){try{AnalogAndroid.allApps();}catch(e){}}
+    if(it.k==='set'){try{AnalogAndroid.settings();}catch(e){}}
+    if(it.k==='not'){try{AnalogAndroid.notifications();}catch(e){}}
+    if(it.k==='ren'){renew();PCV.popup=false;}
+    if(it.k==='off'){S.pc='off';PCV.app=null;PCV.zT=null;tone(300,80,0.4,0.05,'sine');}
+    PCV.start=false;PCV.q='';QIN.value='';placeQ(false);}}
+// Android: keep the system alarm in step with the Braun clock (set when you leave the clock), and ask for updates once in a while
+if(ANDROID){let last='';setInterval(()=>{try{if(S.view==='clock')return;const sig=CK.active+'|'+CK.alarm;if(!last){last=sig;return;}if(sig===last)return;last=sig;
+    const h=Math.floor(CK.alarm)%12,m=Math.round((CK.alarm-Math.floor(CK.alarm))*60)%60;if(CK.active)AnalogAndroid.setAlarm(h,m);else AnalogAndroid.dismissAlarm();}catch(e){}},1000);
+  setTimeout(()=>{try{AnalogAndroid.checkUpdate();}catch(e){}},4000);setInterval(()=>{try{AnalogAndroid.checkUpdate();}catch(e){}},3*3600*1000);}

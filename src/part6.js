@@ -16,7 +16,7 @@ window.addEventListener('hashchange',()=>{if(S.view!=='room'&&S.view!=='door'&&l
 // one back action for every level: window > open case > cover in front > music view > room focus
 function goBack(){if(S.trans)return;
   if(S.view==='room'){if(S.focus){S.focus=null;UI.seen.back=true;}return;}
-  if(S.view==='pc'){if(PCV.start){PCV.start=false;return;}if(PCV.app){PCV.app=null;return;}UI.seen.back=true;goRoom(false);return;}
+  if(S.view==='pc'){if(PCV.start){PCV.start=false;PCV.q='';try{QIN.value='';placeQ(false);}catch(e){}return;}if(PCV.app){PCV.app=null;return;}UI.seen.back=true;goRoom(false);return;}
   if(S.view==='clock'||S.view==='board'){UI.seen.back=true;goRoom(false);return;}
   if(MS.win){closeWin();return;}
   if(MS.mode==='drag')return;
@@ -39,7 +39,7 @@ function hints(out,t){const a=0.75;
   else if(MS.mode==='pile'&&MS.front===null&&UI.seen.pile&&!UI.seen.front){const p=(t%1.4)/1.4;ghost(out,100,256+(p<0.3?2:0),a);}
   if(MS.front!==null&&!MS.win&&!MS.press&&!UI.seen.press){const p=(t%2)/2;ghost(out,104,258,a);if(p<0.7){const s=new RGB(W,H,out);const rad=3+p*12;for(let k=0;k<20;k++){const an=k/20*6.283;s.p(107+Math.cos(an)*rad,258+Math.sin(an)*rad,[240,232,206]);}}}
   if(MS.mode==='open'&&MS.disc&&!UI.seen.disc){const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,96+(DM.cx-90)*q,262+(DM.cy-258)*q,a*(p<0.85?1:0.3));}}
-const GLINTS=[[160,130,'pc'],[219,226,'clock'],[195,0,'candle'],[41,239,'music'],[40,313,'music'],[184,24,'window'],[292,62,'board'],[57,220,'hourglass'],[56,100,'apps']];
+const GLINTS=[[160,130,'pc'],[219,226,'clock'],[195,0,'candle'],[41,239,'music'],[33,310,'music'],[184,24,'window'],[292,62,'board'],[57,220,'hourglass'],[56,100,'apps']];
 function glints(out,t){if(S.view!=='room'||S.trans||S.life<=0)return;
   if(S.focus&&S.focusT>=1){const F=S.focus,inside={clock:[219,226],board:[292,62],hourglass:[57,220],apps:[56,100],pc:[160,130]}[F.id];
     if(inside&&!(F.id==='pc'&&S.pc!=='on')&&!UI.seen['in_'+F.id]){const ph=(t%1.2)/1.2;if(ph<0.5){const X=inside[0]-Math.round(S.camX),y=inside[1],s=new RGB(W,H,out),c=[255,246,220],r=ph<0.25?1:2;s.p(X,y,c);for(let i=1;i<=r;i++){s.p(X-i,y,c);s.p(X+i,y,c);s.p(X,y-i,c);s.p(X,y+i,c);}}}
@@ -89,6 +89,7 @@ function tapRoom(wx,y){if(S.knock&&!S.knock.done&&y>340){S.knock.done=true;answe
     if(S.focus.id==='hourglass'&&id==='hourglass'){UI.seen.in_hourglass=true;HGL.t0=t;HGL.done=false;SFX.tick();ritual('hourglass');return;}
     if(S.focus.id==='apps'&&id==='apps'){UI.seen.in_apps=true;const n=wx<38?'MESSAGGI':wx<56?'FOTO':(wx<72&&(y<108||!prem('apps')))?'MAPPE':y<111?'METEO':y<114?'TELEFONO':'MAIL';S.pc='on';PCV.popup=false;PCV.app={n,t0:t};goPC();return;}
     if(id!==S.focus.id){S.focus=null;}return;}
+  if(id==='calendar'){SFX.click();buzz(8);if(typeof ANDROID!=='undefined'&&ANDROID){try{AnalogAndroid.calendar();}catch(e){}}return;}
   if(id==='music'){goMusic();return;}
   if(id&&RFOCUS[id]){UI.seen.focus=true;S.focus=Object.assign({id},RFOCUS[id]);S.focusT=0;S.camTarget=clamp(S.focus.x-W/2,0,RW_-W);}}
 function tapMusic(x,y,t){

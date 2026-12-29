@@ -16,7 +16,18 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.provider.AlarmClock;
 import android.provider.Settings;
+import androidx.core.content.FileProvider;
+import org.json.JSONObject;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -52,6 +63,12 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+        // draw under the camera hole too: the room reaches the very top of the screen
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
         getWindow().setStatusBarColor(Color.BLACK);
         getWindow().setNavigationBarColor(Color.BLACK);
 
@@ -159,6 +176,63 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static final String REPO = "https://api.github.com/repos/Dieguzzo/analog/releases/";
+
+    private static String get(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setRequestProperty("Accept", "application/vnd.github+json");
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(15000);
+        try (InputStream in = c.getInputStream()) {
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            return b.toString("UTF-8");
+        }
+    }
+
+    private static void download(String url, File to) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(60000);
+        try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(to)) {
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        }
+    }
+
+    /** Nightly compares its build number with the one written in the "nightly" release, stable compares version tags. */
+    private JSONObject findUpdate() throws Exception {
+        boolean nightly = !"stable".equals(BuildConfig.CHANNEL);
+        JSONObject rel = new JSONObject(get(REPO + (nightly ? "tags/nightly" : "latest")));
+        int remote;
+        String version;
+        if (nightly) {
+            Matcher m = Pattern.compile("build (\\d+)").matcher(rel.optString("body"));
+            remote = m.find() ? Integer.parseInt(m.group(1)) : 0;
+            version = "build " + remote;
+        } else {
+            version = rel.optString("tag_name").replaceFirst("^v", "");
+            String[] p = version.split("[.-]");
+            remote = Integer.parseInt(p[0]) * 10000 + Integer.parseInt(p[1]) * 100 + Integer.parseInt(p[2]);
+        }
+        String url = "";
+        JSONArray as = rel.optJSONArray("assets");
+        if (as != null) for (int k = 0; k < as.length(); k++) {
+            JSONObject a = as.getJSONObject(k);
+            if (a.optString("name").endsWith(".apk")) { url = a.optString("browser_download_url"); break; }
+        }
+        JSONObject r = new JSONObject();
+        r.put("available", remote > BuildConfig.VERSION_CODE && !url.isEmpty());
+        r.put("version", version);
+        r.put("url", url);
+        r.put("current", BuildConfig.VERSION_CODE);
+        return r;
+    }
+
     private Intent category(String cat) {
         return Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, cat);
     }
@@ -238,6 +312,110 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "";
             }
+        }
+
+        /** Every app you can open, for the search in the Start menu: [{l: label, p: package, c: class}] sorted by name. */
+        @JavascriptInterface
+        public String apps() {
+            try {
+                PackageManager pm = getPackageManager();
+                Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+                List<ResolveInfo> list = pm.queryIntentActivities(main, 0);
+                List<JSONObject> out = new ArrayList<>();
+                for (ResolveInfo r : list) {
+                    if (r.activityInfo.packageName.equals(getPackageName())) continue;
+                    JSONObject o = new JSONObject();
+                    o.put("l", r.loadLabel(pm).toString());
+                    o.put("p", r.activityInfo.packageName);
+                    o.put("c", r.activityInfo.name);
+                    out.add(o);
+                }
+                Collections.sort(out, (a, b) -> a.optString("l").compareToIgnoreCase(b.optString("l")));
+                JSONArray a = new JSONArray();
+                for (JSONObject o : out) a.put(o);
+                return a.toString();
+            } catch (Exception e) {
+                return "[]";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean launch(String pkg, String cls) {
+            Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setClassName(pkg, cls);
+            return start(i);
+        }
+
+        @JavascriptInterface
+        public void settings() { start(new Intent(Settings.ACTION_SETTINGS)); }
+
+        /** Pulls down the notification shade, like swiping from the top. */
+        @JavascriptInterface
+        public void notifications() {
+            try {
+                Object sb = getSystemService("statusbar");
+                Class.forName("android.app.StatusBarManager").getMethod("expandNotificationsPanel").invoke(sb);
+            } catch (Exception e) {
+                start(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+            }
+        }
+
+        @JavascriptInterface
+        public boolean calendar() { return start(category(Intent.CATEGORY_APP_CALENDAR)); }
+
+        /** The Braun clock sets the real alarm of the phone, so it rings even when Analog is closed. */
+        @JavascriptInterface
+        public void setAlarm(int hour, int minutes) {
+            Intent i = new Intent(AlarmClock.ACTION_SET_ALARM)
+                    .putExtra(AlarmClock.EXTRA_HOUR, hour).putExtra(AlarmClock.EXTRA_MINUTES, minutes)
+                    .putExtra(AlarmClock.EXTRA_MESSAGE, "Analog").putExtra(AlarmClock.EXTRA_SKIP_UI, true);
+            start(i);
+        }
+
+        @JavascriptInterface
+        public void dismissAlarm() {
+            Intent i = new Intent(AlarmClock.ACTION_DISMISS_ALARM)
+                    .putExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE, AlarmClock.ALARM_SEARCH_MODE_LABEL)
+                    .putExtra(AlarmClock.EXTRA_MESSAGE, "Analog");
+            start(i);
+        }
+
+        @JavascriptInterface
+        public String version() {
+            return BuildConfig.CHANNEL + " " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")";
+        }
+
+        /** Looks on GitHub for a newer build of the same channel and tells the page (window.analogUpdate). */
+        @JavascriptInterface
+        public void checkUpdate() {
+            new Thread(() -> {
+                try {
+                    JSONObject r = findUpdate();
+                    String js = "window.analogUpdate&&window.analogUpdate(" + JSONObject.quote(r.toString()) + ")";
+                    runOnUiThread(() -> web.evaluateJavascript(js, null));
+                } catch (Exception ignored) { }
+            }).start();
+        }
+
+        /** Downloads the newer APK and opens the Android installer on it. */
+        @JavascriptInterface
+        public void installUpdate() {
+            new Thread(() -> {
+                try {
+                    JSONObject r = findUpdate();
+                    if (!r.optBoolean("available")) return;
+                    File dir = new File(getCacheDir(), "updates");
+                    dir.mkdirs();
+                    File apk = new File(dir, "Analog-update.apk");
+                    download(r.getString("url"), apk);
+                    runOnUiThread(() -> {
+                        // the first time Android asks to allow installs from Analog, then it installs over this version
+                        Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", apk);
+                        Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/vnd.android.package-archive")
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        start(i);
+                    });
+                } catch (Exception ignored) { }
+            }).start();
         }
 
         @JavascriptInterface
