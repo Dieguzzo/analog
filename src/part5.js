@@ -13,10 +13,10 @@ function renderMusic(t,out){
   let fl=null;if(MS.mode==='flip'){const p=(t-MS.flipT)/(0.95/habit('flip'));if(p>=1){MS.order.push(MS.order.shift());MS.mode='pile';}else fl=p;}
   const ord=MS.order;
   if(fl!==null&&fl>0.62){ // lifted case slides back under the pile
-    const q=ease((fl-0.62)/0.38),[bx,by]=slot(5),[cx0,cy0]=slot(0);
+    const q=ease((fl-0.62)/0.38),[bx,by]=slot(Math.min(5,ord.length-1)),[cx0,cy0]=slot(0);
     blit(out,MB.spr[ord[0]],cx0+150+(bx-cx0-150)*q+slide,cy0-10+(by-cy0+10)*q,1.04-0.04*q,q,0,true);}
   const shift=(fl!==null&&fl>0.62)?ease((fl-0.62)/0.38):0;
-  for(let p=5;p>=0;p--){const a=ord[p];if(fl!==null&&p===0)continue;if(MS.front===a||MS.open===a)continue;
+  for(let p=Math.min(5,ord.length-1);p>=0;p--){const a=ord[p];if(a===undefined||!MB.spr[a])continue;if(fl!==null&&p===0)continue;if(MS.front===a||MS.open===a)continue;
     const [cx,cy]=slot(p-shift);blit(out,MB.spr[a],cx+slide*(1+p*0.15),cy,1,1,0,true);}
   if(fl!==null&&fl<=0.62){const [cx0,cy0]=slot(0);
     if(fl<0.3){const q=ease(fl/0.3);blit(out,MB.spr[ord[0]],cx0+q*4,cy0-q*34,1+0.1*q,1-q,Math.round(2+4*q));}

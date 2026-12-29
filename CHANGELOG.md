@@ -12,6 +12,8 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 - Hints come back after 12 seconds without touching, and the hand shows the gesture.
 - The shop has a sign and says how much you are paying each month.
 
+- Real music on Android: the albums on your phone become the CDs in the drawer, with their covers. Settings › "Scegli i CD" to choose up to twelve. Android's player plays them, also while you use other apps; dust really skips the track.
+
 ### Changed
 - The back tab is at the bottom left, where the thumb is (on the computer above the clock).
 - The search in Start sits at the bottom and moves up above the keyboard while you type. Logo centred in Start and in the Start button.

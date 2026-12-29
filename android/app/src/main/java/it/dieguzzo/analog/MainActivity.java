@@ -59,6 +59,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private WebView web;
     private static MainActivity current;
+    private Music music;
 
     /** Called by the notification service: the page reloads its letters. */
     static void notifsChanged() {
@@ -122,15 +123,25 @@ public class MainActivity extends Activity {
         List<String> ask = new ArrayList<>();
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) ask.add(Manifest.permission.RECORD_AUDIO);
         if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) ask.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        String audio = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : Manifest.permission.READ_EXTERNAL_STORAGE;
+        if (checkSelfPermission(audio) != PackageManager.PERMISSION_GRANTED) ask.add(audio);
         if (!ask.isEmpty()) requestPermissions(ask.toArray(new String[0]), 1);
 
         current = this;
+        music = new Music(this);
         web.loadUrl(URL);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (web != null) web.evaluateJavascript("window.analogAlbumsChanged&&analogAlbumsChanged()", null);
     }
 
     @Override
     protected void onDestroy() {
         if (current == this) current = null;
+        if (music != null) music.stop();
         super.onDestroy();
     }
 
@@ -433,6 +444,36 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) { }
             return 0;
         }
+
+        // ---------- music from the phone ----------
+        @JavascriptInterface
+        public boolean hasMusic() {
+            String audio = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : Manifest.permission.READ_EXTERNAL_STORAGE;
+            return checkSelfPermission(audio) == PackageManager.PERMISSION_GRANTED;
+        }
+        @JavascriptInterface
+        public void askMusic() {
+            String audio = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : Manifest.permission.READ_EXTERNAL_STORAGE;
+            runOnUiThread(() -> requestPermissions(new String[]{audio}, 2));
+        }
+        @JavascriptInterface
+        public String myAlbums() { return music.myAlbums(); }
+        @JavascriptInterface
+        public void pickAlbums() { music.pick(() -> js("window.analogAlbumsChanged&&analogAlbumsChanged()")); }
+        @JavascriptInterface
+        public void mPlay(String track, int posMs) { music.play(Long.parseLong(track), posMs, () -> js("window.analogTrackEnd&&analogTrackEnd()")); }
+        @JavascriptInterface
+        public void mPause() { music.pause(); }
+        @JavascriptInterface
+        public void mResume() { music.resume(); }
+        @JavascriptInterface
+        public void mStop() { music.stop(); }
+        @JavascriptInterface
+        public void mSeek(int ms) { music.seek(ms); }
+        @JavascriptInterface
+        public int mPos() { return music.pos(); }
+        @JavascriptInterface
+        public boolean mPlaying() { return music.playing(); }
 
         @JavascriptInterface
         public String version() {

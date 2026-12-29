@@ -53,7 +53,7 @@ const hitClose=(x,y,x1,y0)=>x>=x1-26&&x<=x1+4&&y>=y0-6&&y<=y0+20;
 function toggle(s,x,y,on){s.bevel(x,y,x+22,y+11,true);s.fill(x+1,y+1,x+21,y+10,on?[150,200,140]:[200,190,176]);s.bevel(on?x+11:x+1,y+1,on?x+21:x+11,y+10);}
 
 // ---------- settings of Analog ----------
-const SETROWS=()=>[
+var SETROWS=()=>[
   {k:'sound',l:'Suoni',v:SET.sound?'Sì':'No',sw:SET.sound},
   {k:'calm',l:'Movimento ridotto',v:SET.calm?'Sì':'No',sw:SET.calm},
   {k:'meteo',l:'Meteo',v:{vero:'Vero',sereno:'Sereno',pioggia:'Pioggia',temporale:'Temporale',neve:'Neve',nebbia:'Nebbia'}[LS('meteo','vero')]||'Vero'},
