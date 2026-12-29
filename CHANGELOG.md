@@ -16,9 +16,15 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 - The alarm is written on a paper tag lit by the candle, no longer cut by the bottom of the screen; on and off are ringed in red pencil.
 - The hourglass up close is the hourglass of the room (round wooden caps, dark rods, conical glass, candle light), without the display; minutes are paper tags on the desk.
 - The board of offers is lit by the candle like the rest of the room.
+- The shop sells only more friction, one flyer at a time: New candle, Human Error™ (alarm three minutes late, CDs that skip), Authentic dust, Weak spring, Mamma Premium (asks why before every app), Total friction. Quick start, No dust, Wireless charging and the three extra floppies are gone.
+- When the candle is out you go by touch: you only see what has its own light (moon, screen, displays, the green hand of the alarm) and the shop, whose lamp never goes off. Letters, calls, the alarm and the apps on the computer stay usable.
+- 300 more characters: punctuation, accents, symbols, Greek, Cyrillic and other alphabets. Faces become kaomoji, other emoji small one-ink icons. Messages are never translated.
+- The CDs, the computer (while it is off or starting) and the alarm are lit by the live candle: they tremble with the flame, dim when it is low and stay in the dark when it is out.
 - The CD drawer is seen from straight above like the rest of the view: shut, only the top of its front and the handle stick out from under the desk; pulled, you see the tops of its walls and the floor around it.
 - Back is again at the bottom left under the centred hint (variants B to F can be tried with ?indietro=).
 ### Fixed
+- "Open" on a letter opens the notification again (from Android 14 the system blocked it silently). If nothing opens, the letter stays and says so.
+- The bottom of the CD drawer no longer shows past its sides and under its front.
 - The disc stays in the well of the Discman, and starts to spin, while the lid closes; before, it vanished as soon as you let it go.
 - A CD case taken out of the drawer lies in front of the drawer instead of under its edge.
 - The hourglass comes to rest upright after its turn instead of staying crooked.

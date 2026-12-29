@@ -23,7 +23,7 @@ Leggi sempre `docs/LINEE_GUIDA.md` prima di toccare grafica, interazione o testi
 
 ## Struttura
 
-- `src/` contiene i pezzi del prototipo (`head.html`, `part1.js` … `part28.js`, `font7.js`, `propic.js`). `src/build.sh` li unisce in un solo HTML.
+- `src/` contiene i pezzi del prototipo (`head.html`, `part1.js` … `part33.js`, `font7.js`, `propic.js`). `src/build.sh` li unisce in un solo HTML.
 - `prototipo/index.html` è il prototipo costruito (GitHub Pages lo serve su /prototipo/). L'app Android carica lo stesso file.
 - `android/` contiene il launcher Java: `MainActivity` (WebView + ponte `AnalogAndroid`), `NotifService` (notifiche come lettere, chiamate alla porta), `Music` (album veri dal telefono), `Hourglass` (timer della clessidra).
 - `.github/workflows/nightly.yml` crea la Nightly a ogni push su main che tocca prototipo/, android/ o .github/. `release.yml` crea la stabile dai tag vX.Y.Z.

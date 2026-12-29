@@ -144,8 +144,8 @@ function tapStart(x,y,t){const {x0,y0,x1,y1}=SM;
     if(it.k==='off'){S.pc='off';PCV.app=null;PCV.zT=null;tone(300,80,0.4,0.05,'sine');}
     PCV.start=false;PCV.q='';QIN.value='';placeQ(false);}}
 // Android: keep the system alarm in step with the Braun clock (set when you leave the clock), and ask for updates once in a while
-if(ANDROID){let last='';setInterval(()=>{try{if(S.view==='clock')return;const sig=CK.active+'|'+CK.alarm;if(!last){last=sig;return;}if(sig===last)return;last=sig;
-    const h=Math.floor(CK.alarm)%12,m=Math.round((CK.alarm-Math.floor(CK.alarm))*60)%60;if(CK.active)AnalogAndroid.setAlarm(h,m);else AnalogAndroid.dismissAlarm();}catch(e){}},1000);
+if(ANDROID){let last='';setInterval(()=>{try{if(S.view==='clock')return;const late=prem('human')?3:0,sig=CK.active+'|'+CK.alarm+'|'+late;if(!last){last=sig;return;}if(sig===last)return;last=sig;
+    const am=Math.round(CK.alarm*60)+late,h=Math.floor(am/60)%12,m=am%60;if(CK.active)AnalogAndroid.setAlarm(h,m);else AnalogAndroid.dismissAlarm();}catch(e){}},1000);
   setTimeout(()=>{try{AnalogAndroid.checkUpdate();}catch(e){}},4000);setInterval(()=>{try{AnalogAndroid.checkUpdate();}catch(e){}},3*3600*1000);}
 
 // ---------- real notifications (Android): every notification is a letter in the letterbox, a ringing call knocks at the door ----------

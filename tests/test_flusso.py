@@ -45,5 +45,24 @@ async def main():
         await pg.mouse.move(X(150),Y(173)); await pg.mouse.down()
         for i in range(1,43): await pg.mouse.move(X(90+60*math.cos(i*0.16)),Y(173+60*math.sin(i*0.16))); await pg.wait_for_timeout(16)
         await pg.mouse.up(); await pg.wait_for_timeout(1100); ok(await ev('HGL.t0!==null&&HGR.prev===0&&HGR.rest===null'),'clessidra girata, parte e torna dritta')
+        # the shop: one flyer at a time, swipe and buy; what you buy does what it says
+        await ev("goRoom()"); await pg.wait_for_timeout(1100); await ev("goView('board')"); await pg.wait_for_timeout(1100)
+        await drag(130,200,60,200); await pg.wait_for_timeout(500); ok(await ev("OFFERS[BD.i].k")=='human' and not await ev("prem('human')"),'bacheca, scorro senza comprare')
+        await tap(90,200); await pg.wait_for_timeout(200); ok(await ev("prem('human')"),'bacheca, tocco e compro')
+        ok(not await ev("(()=>{PREM.all=true;const r=['boot','dust','wind','apps'].some(prem);delete PREM.all;return r})()"),'il negozio non toglie attrito')
+        await ev("(()=>{PREM.mamma=true;goRoom()})()"); await pg.wait_for_timeout(1100); await ev("(()=>{S.pc='on';PCV.popup=false;goView('pc')})()"); await pg.wait_for_timeout(1500)
+        await ev("(()=>{PCV.app={n:'MAIL',t0:performance.now()/1000};})()"); await pg.wait_for_timeout(300); await tap(45,205); ok(await ev("PCV.app===null"),'Mamma, hai ragione e non apre')
+        await ev("(()=>{PCV.app={n:'MAIL',t0:performance.now()/1000};})()"); await pg.wait_for_timeout(300); await tap(130,205); ok(await ev("!!PCV.app&&PCV.app.mok"),'Mamma, mi serve e apre')
+        # in the dark: the floppies can still be taken, the shop is lit
+        await ev("(()=>{PCV.app=null;S.pc='off';goRoom()})()"); await pg.wait_for_timeout(1100); await ev("(()=>{S.life=0;S.deadT=performance.now()/1000-90;S.qGone=true;prepRoom(true);flOpenOverlay()})()"); await pg.wait_for_timeout(300); ok(await ev("FL.open&&flCur()!==undefined"),'al buio, i floppy si prendono ancora')
+        await ev("(()=>{FL.open=false;goView('board')})()"); await pg.wait_for_timeout(1100); ok(await ev("OFFERS[BD.i].k")=='candle','al buio, il negozio mostra la candela'); await tap(90,200); ok(await ev("S.life>0.9"),'al buio, compro la candela e torna la luce')
+        # letters on Android: any character has a shape, "Open" removes the letter only if something opened
+        import json
+        N=json.dumps(json.dumps([dict(key=str(i),app='App',title='Zoë 😂',time='10:00',text='“Ciao”… 25€ 🍷 Привет') for i in range(2)]))
+        p2=await b.new_page(viewport={'width':390,'height':844}); p2.on('pageerror',lambda e:errs.append(str(e)))
+        await p2.add_init_script("window.__O=[];window.AnalogAndroid=new Proxy({},{get:(o,k)=>k==='notifs'?()=>"+N+":k==='hasNotifAccess'?()=>true:k==='openNotif'?q=>{window.__O.push(q);return q==='1'}:()=>''});")
+        await p2.goto(PAGE); await p2.wait_for_timeout(1200); ev2=p2.evaluate; await ev2("(()=>{notiRefresh();DOOR.mail=true;NOTI.i=0;tapLetter(90,250)})()")
+        ok(await ev2("__O.join()==='0'&&NOTI.list.length===2&&DOOR.mail"),'lettera che non si apre, resta'); await ev2("(()=>{NOTI.i=1;tapLetter(90,250)})()"); ok(await ev2("__O.join()==='0,1'&&NOTI.list.length===1&&!DOOR.mail"),'lettera, Apri la apre')
+        ok(await ev2("[...pxText('“Ciao”… 25€ 🍷🫥 Привет 東京 ñ ő 👨‍👩‍👧 🇮🇹')].every(c=>c==='?'||F7[c]!==F7['?'])&&!pxText('🫥 😂 🍷').includes('?')"),'nessun segno diventa un punto interrogativo'); await p2.close()
         print('errors',errs[:5]); await b.close()
 asyncio.run(main())

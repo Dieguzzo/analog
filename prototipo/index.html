@@ -983,7 +983,7 @@ function renderBoard(t,out){if(!MBRD)prepBoard();out.set(MBRD.base);const s=new 
 function boardUp(x,y,t,tap){if(!tap)return;OFFERS.forEach(o=>{const [x0,y0,x1,y1]=o.r;if(x>=x0&&x<=x1&&y>=y0&&y<=y1){PREM[o.k]=!PREM[o.k];UI.seen.board=true;
   if(PREM[o.k]){if(o.col===0){TORN[o.k]=Math.min(6,(TORN[o.k]||0)+1);SFX.tear();}else SFX.stamp();if(AC){beep(880,0.08,AC.currentTime+0.15,0.03,'triangle');beep(1320,0.12,AC.currentTime+0.24,0.03,'triangle');}}else SFX.click();applyPremium(o.k);}});}
 function applyPremium(k){const on=PREM[k]||PREM.all;if(k==='apps'||k==='mamma'||k==='all')prepRoom(true);if((k==='candle'||k==='all')&&on){S.life=1;S.deadT=0;prepRoom(true);}if(k==='dust'||k==='dustauth'||k==='all')for(let i=0;i<6;i++)MS.dust[i]=undefined;MB.disc={};}
-const prem=k=>!!(PREM[k]||PREM.all);
+const prem=k=>!!(PREM[k]||PREM.all)&&!/^(boot|dust|wind|apps)$/.test(k); // the shop no longer sells less friction
 // ---------- hourglass timer (in the room) ----------
 const HGL={t0:null,dur:300};
 function hourglassOverlay(t,P){if(HGL.t0===null)return;const p=clamp((t-HGL.t0)/HGL.dur,0,1);const sand=RW[48][3],glass=RW[47][2];
@@ -1208,8 +1208,8 @@ function tapStart(x,y,t){const {x0,y0,x1,y1}=SM;
     if(it.k==='off'){S.pc='off';PCV.app=null;PCV.zT=null;tone(300,80,0.4,0.05,'sine');}
     PCV.start=false;PCV.q='';QIN.value='';placeQ(false);}}
 // Android: keep the system alarm in step with the Braun clock (set when you leave the clock), and ask for updates once in a while
-if(ANDROID){let last='';setInterval(()=>{try{if(S.view==='clock')return;const sig=CK.active+'|'+CK.alarm;if(!last){last=sig;return;}if(sig===last)return;last=sig;
-    const h=Math.floor(CK.alarm)%12,m=Math.round((CK.alarm-Math.floor(CK.alarm))*60)%60;if(CK.active)AnalogAndroid.setAlarm(h,m);else AnalogAndroid.dismissAlarm();}catch(e){}},1000);
+if(ANDROID){let last='';setInterval(()=>{try{if(S.view==='clock')return;const late=prem('human')?3:0,sig=CK.active+'|'+CK.alarm+'|'+late;if(!last){last=sig;return;}if(sig===last)return;last=sig;
+    const am=Math.round(CK.alarm*60)+late,h=Math.floor(am/60)%12,m=am%60;if(CK.active)AnalogAndroid.setAlarm(h,m);else AnalogAndroid.dismissAlarm();}catch(e){}},1000);
   setTimeout(()=>{try{AnalogAndroid.checkUpdate();}catch(e){}},4000);setInterval(()=>{try{AnalogAndroid.checkUpdate();}catch(e){}},3*3600*1000);}
 
 // ---------- real notifications (Android): every notification is a letter in the letterbox, a ringing call knocks at the door ----------
@@ -2410,4 +2410,285 @@ function ckTag(out,t){if(!CKT.map)ckTagMap();const s=new RGB(W,H,out),{x0,x1,y0,
   const c=new Float32Array(out);for(let y=0;y<H;y++){let sy=y+CKT.dy;while(sy>=H)sy-=25;out.set(c.subarray(sy*W*3,(sy+1)*W*3),y*W*3);}
   if(UI.seen.clock&&UI.seen.alarm&&!UI.seen.toggle)ghost(out,126,CKT.y0-CKT.dy+18+((t%1.4)<0.3?2:0),0.7);};}
 {const up=()=>CK.style==='C'?CKT.dy:0,_d=clockDown,_m=clockMove,_u=clockUp;clockDown=function(x,y,t){_d(x,y+up(),t);};clockMove=function(x,y){_m(x,y+up());};clockUp=function(x,y,t,tap){_u(x,y+up(),t,tap);};}
+
+// =====================================================================
+// part 30. One candle for every close-up. The CDs, the computer and the alarm were painted once and stood still;
+// now they take the light of the flame at every frame like the room, the hourglass, the board and the Discman:
+// they tremble with it, get dark when it is low, stay in the dark when it is out. With a full candle they look as before.
+// =====================================================================
+const candleK=t=>S.life>0?flameFlicker(t)/0.93:0.25,candleAmb=a=>S.life>0?a:a*0.3;
+function lightField(lights){const F=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let L=0;for(const l of lights)L+=l[2]/(1+(Math.hypot(x-l[0],y-l[1])/l[3])**2);F[y*W+x]=L;}return F;}
+// like litInto, with the distances already measured
+function relit(map,F,amb,f,out){for(let i=0,j=0;i<W*H;i++,j+=3){const m=map.m[i];let c=DARK;if(m){const L=(amb+F[i]*f)*4.2;c=RW[m][L<0.25?0:clamp(Math.floor(L+map.o[i]*0.9+bay(i%W,(i/W)|0)),0,5)];}out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
+
+// ---------- the alarm ----------
+{let F=null,FT=null;const _rc=renderClock;renderClock=function(t,out){if(!MCLK)prepClock();if(!F){F=lightField([[-10,150,1.0,95],[90,200,0.35,90]]);FT=lightField([[-10,262,0.82,150],[90,200,0.3,90]]);}
+  const f=candleK(t);relit(MCLK.map,F,candleAmb(0.12),f,MCLK.base);if(!CKT.map)ckTagMap();relit(CKT.map,FT,S.life>0?0.2:0.42,f,CKT.lit);_rc(t,out);
+  // in the dark hands and key are only just seen, the tag can still be read
+  if(S.life<=0)for(let y=0;y<297-CKT.dy;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(Math.max(out[j],out[j+1],out[j+2])>95){out[j]*=0.5;out[j+1]*=0.5;out[j+2]*=0.5;}}};}
+
+// ---------- the computer ----------
+{let F=null;const _rp=renderPC;renderPC=function(t,out){if(S.pc!=='on'){if(!MPC)prepPC();if(!F)F=lightField([[200,180,1.0,80],[90,140,0.55,70]]);relit(MPC.map,F,candleAmb(0.08),candleK(t),MPC.base);}_rp(t,out);};}
+
+// ---------- the CDs: desk, Discman, drawer, cases and floor under the same light ----------
+const MLT={f:1,amb:0.14,F:null,c:null,o:null,sh:null};
+function mltPrep(){MLT.F=lightField(MLIGHTS);
+  // the inside of the drawer is one board of wood, from wall to wall
+  const inside=r=>{for(let y=EDGE+5;y<H;y++)for(let x=DX0-2;x<=DX1+2;x++){const g=((x*5+((y*0.35)|0)*17)%29)<3;r.m[y*W+x]=3;r.o[y*W+x]=(x<DX0||x>DX1||g)?-2:-1;}return r;};
+  MLT.c=inside(musicMap(false));MLT.o=inside(musicMap(true));
+  MLT.sh=[];for(let y=EDGE+5;y<EDGE+18;y++)for(let x=DX0-2;x<=DX1+2;x++)if(bay(x,y)<1-(y-EDGE-4)/14)MLT.sh.push((y*W+x)*3);}
+function mltBase(open){const b=open?MB.open:MB.closed;relit(open?MLT.o:MLT.c,MLT.F,MLT.amb,MLT.f,b);for(const j of MLT.sh)for(let k=0;k<3;k++)b[j+k]=b[j+k]*0.45+DARK[k]*0.55;}
+const mltLv=(x,y,o)=>clamp(Math.floor((MLT.amb+MLT.F[y*W+x]*MLT.f)*4.2+o*0.9+bay(x,y)),0,5);
+// things painted with their own light (cases, discs) follow the flame: 1 with a full candle, in dithered steps
+const mltMul=(x,y,w=1)=>{const F=MLT.F[y*W+x],m=1+((MLT.amb+F*MLT.f)/(0.14+F)-1)*w;return Math.floor(m*14+bay(x,y))/14;};
+function mltPx(out,x,y,w){if(x<0||y<0||x>=W||y>=H)return;const k=mltMul(x,y,w),j=(y*W+x)*3;out[j]*=k;out[j+1]*=k;out[j+2]*=k;}
+function mltDisc(out,cx,cy){cx=Math.round(cx);cy=Math.round(cy);for(let y=-51;y<=51;y++)for(let x=-51;x<=51;x++)if(x*x+y*y<=51.4*51.4)mltPx(out,cx+x,cy+y);}
+drawerFloor=function(){};
+floorPx=function(out,x,y){const j=(y*W+x)*3,seam=((x+((y>>5)&1)*9)%22)===0,q=0.36+MLT.f*(0.14+0.5*clamp(1-Math.hypot(x-150,y-EDGE)/270,0,1)),L=Math.floor(q*(S.life>0?1:0.6)*9+bay(x,y))/9,c=seam?[20,14,11]:[42,30,22];out[j]=c[0]*L;out[j+1]=c[1]*L;out[j+2]=c[2]*L;};
+drawerBox=function(out,s,fy){for(let y=EDGE;y<fy;y++)for(let x=0;x<W;x++){
+    if(x<DX0-6||x>DX1+6){floorPx(out,x,y);continue;}
+    if(x<=DX0-3||x>=DX1+3){const c=WOODR[mltLv(x,y,x===DX0-6||x===DX1+3?2:(x===DX0-3||x===DX1+6)?-1:1)],j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
+  for(let x=DX0-5;x<=DX1+5;x++)for(let y=EDGE;y<EDGE+4;y++){const j=(y*W+x)*3,k=0.35+0.15*(y-EDGE);out[j]*=k;out[j+1]*=k;out[j+2]*=k;}};
+drawerFront=function(s,y0){
+  // around and under the front there is the floor, not the bottom of the drawer
+  for(let y=Math.max(y0,EDGE+5);y<=Math.min(H-1,y0+DRW.front);y++)for(let x=0;x<W;x++)floorPx(s.d,x,y);
+  for(let y=y0;y<y0+5;y++)for(let x=DX0-6;x<=DX1+6;x++)s.p(x,y,WOODR[mltLv(x,y,y===y0?2:y===y0+4?-1:1)]);
+  const hy=y0+5,br=(x,y,o)=>s.p(x,y,RW[15][clamp(mltLv(x,y,o),1,5)]);
+  for(let x=72;x<=111;x++)if(bay(x,hy+6)<0.5)s.dim(x,hy+6,x,hy+6,0.5);
+  for(const px of [72,73,106,107])for(let y=hy;y<hy+3;y++)br(px,y,0);for(let x=70;x<=109;x++){br(x,hy+3,3);br(x,hy+4,2);br(x,hy+5,-1);}};
+// the pile, before anything is drawn over it; then the disc in the well
+{const _du=discmanUI;discmanUI=function(out,t,open){const b=open?MB.open:MB.closed;
+  for(let y=EDGE+5;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(out[j]!==b[j]||out[j+1]!==b[j+1]||out[j+2]!==b[j+2])mltPx(out,x,y);}
+  _du(out,t,open);if(MS.inDisc!==null&&open)mltDisc(out,DM.cx,DM.cy);};}
+{const _rm=renderMusic;renderMusic=function(t,out){if(!MLT.F)mltPrep();MLT.f=candleK(t);MLT.amb=candleAmb(0.14);
+  const open=!!(MS.mode==='drag'||(MS.mode==='open'&&MS.lid)||(MS.mode==='pile'&&MS.lid)||(MS.ejectT&&t<MS.ejectT));mltBase(open);if(open!==MS.lidWas||t-(MS.lidT||-9)<0.25)mltBase(!open);
+  _rm(t,out);if(MS.win||MS.drawer<0.98)return;
+  // what you took out of the drawer
+  if(MS.front!==null){const k=ease(clamp((t-MS.frontT)/0.35,0,1));for(let y=196;y<=320;y++)for(let x=20;x<=160;x++)mltPx(out,x,y,k);}
+  else if(MS.open!==null)for(let y=205;y<=311;y++)for(let x=0;x<=151;x++)mltPx(out,x,y);
+  if(MS.mode==='drag'&&MS.disc&&MS.disc.drag&&MS.disc.y<205-51)mltDisc(out,MS.disc.x,MS.disc.y);};}
+
+// =====================================================================
+// part 31. Every character has a shape: punctuation, accents, symbols, other alphabets. Faces become kaomoji,
+// the other emoji small icons in one ink. "Open" on a letter opens it, or says that it can't.
+// =====================================================================
+var pxText;
+{const add=(k,v)=>{const r=v.split('|'),w=Math.max(...r.map(q=>q.length));while(r.length<9)r.push('');F7[k]=r.map(q=>q.padEnd(w,'.'));};
+const N7={
+'…':"|||||.....|#.#.#",'’':".#|.#|#.",'‘':"#.|#.|.#",'“':"#..#.|#..#.|.#..#",'”':".#..#|.#..#|#..#.",'„':"||||||.#.#|#.#.",'‚':"||||||.#|#.",'`':"#.|.#",'´':".#|#.",
+'«':"||.#.#|#.#.|#.#.|#.#.|.#.#",'»':"||#.#.|.#.#|.#.#|.#.#|#.#.",'‹':"||.#|#.|#.|#.|.#",'›':"||#.|.#|.#|.#|#.",'–':"|||####",'—':"|||######",'−':"|||###",'•':"||.#.|###|.#.",
+'_':"|||||||###",'^':"|.#.|#.#",'~':"|||.#..#|#.##.",'=':"||###||###",'<':"|..#|.#.|#..|.#.|..#",'>':"|#..|.#.|..#|.#.|#..",'*':"|#.#|.#.|#.#",'#':"|.#.#.|#####|.#.#.|#####|.#.#.",
+'[':"##|#.|#.|#.|#.|#.|##",']':"##|.#|.#|.#|.#|.#|##",'{':".##|.#.|.#.|#..|.#.|.#.|.##",'}':"##.|.#.|.#.|..#|.#.|.#.|##.",'|':"#|#|#|#|#|#|#|#",'\\':"#....|.#...|.#...|..#..|...#.|...#.|....#",
+'€':"..###|.#...|####.|.#...|####.|.#...|..###",'$':"..#..|.####|#.#..|.###.|..#.#|####.|..#..",'£':"..##.|.#..#|.#...|###..|.#...|.#...|#####",'¥':"#...#|.#.#.|#####|..#..|#####|..#..|..#..",'¢':"|..#.|.###|#.#.|#.#.|.###|..#.",
+'°':".#.|#.#|.#.",'º':".#.|#.#|.#.||###",'ª':".##|#.#|.##||###",'§':".##|#..|##.|#.#|.##|..#|##.",'©':".#####.|#.....#|#.###.#|#.#...#|#.###.#|#.....#|.#####.",'®':".#####.|#.##..#|#.#.#.#|#.##..#|#.#.#.#|#.....#|.#####.",
+'¿':"..#..|.....|..#..|.#...|#....|#...#|.###.",'¡':"#||#|#|#|#|#",'×':"||#.#|.#.|#.#",'÷':"|.#.||###||.#.",'±':"|.#.|###|.#.||###",'¬':"|||####|...#",'¯':"####",'¦':"#|#|||#|#",
+'→':"||..#..|...#.|#####|...#.|..#..",'←':"||..#..|.#...|#####|.#...|..#..",'↑':"|..#..|.###.|#.#.#|..#..|..#..|..#..",'↓':"|..#..|..#..|..#..|#.#.#|.###.|..#..",
+'✓':"|....#|...#.|#..#.|.##..|.#...",'✗':"|#...#|.#.#.|..#..|.#.#.|#...#",'■':"||####|####|####|####",'□':"||####|#..#|#..#|####",'●':"||.##.|####|####|.##.",'○':"||.##.|#..#|#..#|.##.",'▲':"||..#..|..#..|.###.|#####",'▼':"||#####|.###.|..#..|..#..",'▶':"|#...|##..|###.|##..|#...",
+'★':"...#...|...#...|#######|.#####.|..###..|.##.##.|.#...#.",'☆':"...#...|..#.#..|##...##|.#...#.|..#.#..|.#.#.#.|.##.##.",'♥':"|.#.#.|#####|#####|.###.|..#..",'♪':"..##|..#.#|..#..|..#..|###..|###..",'♫':"..####|..#..#|..#..#|..#..#|##.##.|##.##.",
+'ß':".##.|#..#|#..#|#.#.|#..#|#..#|#.#.",'æ':"||.##.#.|...#.#|.#####|#..#..|.##.##",'œ':"||.##.#.|#..#.#|#..###|#..#..|.##.##",'ø':"||.###.|#..##|#.#.#|##..#|.###.",'đ':".###|...#|.###|#..#|#..#|#..#|.###",'ð':"#.#.|.#..|#.#.|.###|#..#|#..#|.##.",'þ':"#...|#...|###.|#..#|#..#|#..#|###.|#...",'ł':".#.|.#.|.##|.#.|##.|.#.|..#",'ı':"||#|#|#|#|#",
+'Æ':".#####|#.#...|#.#...|#####.|#.#...|#.#...|#.####",'Œ':".#####|#.#...|#.#...|#.###.|#.#...|#.#...|.#####",'Ø':".###.|#..##|#.#.#|#.#.#|#.#.#|##..#|.###.",'Đ':".###.|.#..#|.#..#|###.#|.#..#|.#..#|.###.",'Ł':".#...|.#...|.##..|##...|.#...|.#...|.####",
+'µ':"||#..#|#..#|#..#|#..#|####|#...",'№':"#..#...|##.#...|####.##|#.##.##|#..#...|#..#.##",'ツ':"|#.#..#|#.#..#|.....#|....#.|..##..",'▽':"||#####|.#.#.|..#..",
+};
+for(const k in N7)add(k,N7[k]);F7['\u200b']=Array(9).fill({length:-1}); // takes no room: marks the words that are not ours, so they are never translated
+
+// ---------- accents, put together from the letter and its mark ----------
+const MARK={'\u0300':['#.','.#'],'\u0301':['.#','#.'],'\u0302':['.#.','#.#'],'\u0303':['.#.#','#.#.'],'\u0308':['#.#','...'],'\u030a':['.#.','#.#'],'\u030c':['#.#','.#.'],'\u0304':['###','...'],'\u0306':['#.#','.#.'],'\u0307':['#','.'],'\u030b':['.#.#','#.#.'],'\u0309':['##','.#']};
+const LOWM={'\u0327':['.#','#.'],'\u0326':['.#','#.'],'\u0328':['#.','.#']};
+const accent=ch=>{const d=[...ch.normalize('NFD')];if(d.length<2||!Object.hasOwn(F7,d[0]))return null;let b=d[0],g=F7[b==='i'?'ı':b].map(r=>r),w=g[0].length;const up=b!==b.toLowerCase();
+  for(const m of d.slice(1)){const a=MARK[m],l=LOWM[m];
+    if(l){const x=(w-2)>>1;for(let j=0;j<2;j++)g[7+j]=[...'.'.repeat(w)].map((c,i)=>l[j][i-x]==='#'?'#':'.').join('');continue;}
+    if(!a)continue;const aw=a[0].length;if(aw>w){const p=aw-w,L=p>>1;g=g.map(r=>'.'.repeat(L)+r+'.'.repeat(p-L));w=aw;}
+    if(up){const k=[];let drop=2;for(let j=0;j<7;j++){if(drop&&j&&g[j]===g[j-1]){drop--;continue;}k.push(g[j]);}while(k.length>5)k.splice(k.length-2,1);g=['','',...k,g[7],g[8]];}
+    else if(g[0].includes('#')||g[1].includes('#'))continue; // tall letters have no room above
+    const x=(w-aw)>>1;for(let j=0;j<2;j++)g[j]=[...'.'.repeat(w)].map((c,i)=>a[j][i-x]==='#'?'#':'.').join('');}
+  return g;};
+// ---------- alphabets that share most shapes with ours ----------
+const LIKE={};const like=(a,b)=>[...a].forEach((c,i)=>LIKE[c]=[...b][i]);
+like('АВЕЅІЈКМНОРСТХаеорсухіјѕЗз','ABESIJKMHOPCTXaeopcyxijs33');like('ΑΒΕΖΗΙΚΜΝΟΡΤΥΧαοιυνκ','ABEZHIKMNOPTYXaoıuvk');
+// ---------- anything else: the phone's own letter, cut into pixels ----------
+let RC=null;const raster=ch=>{try{if(!RC){const c=document.createElement('canvas');c.width=16;c.height=12;RC=c.getContext('2d',{willReadFrequently:true});}
+  const big=/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff]/.test(ch);RC.clearRect(0,0,16,12);RC.font=(big?'9px':'9px')+' sans-serif';RC.textBaseline='alphabetic';RC.fillStyle='#000';RC.fillText(ch,1,big?8:7);
+  const d=RC.getImageData(0,0,16,9).data;let x0=16,x1=-1;const on=(x,y)=>d[(y*16+x)*4+3]>105;for(let y=0;y<9;y++)for(let x=0;x<16;x++)if(on(x,y)){x0=Math.min(x0,x);x1=Math.max(x1,x);}
+  if(x1<0)return null;return Array.from({length:9},(_,y)=>Array.from({length:x1-x0+1},(_,i)=>on(x0+i,y)?'#':'.').join(''));}catch(e){return null;}};
+Object.setPrototypeOf(F7,new Proxy({},{get(_,k){if(typeof k!=='string'||!k||[...k].length>1)return undefined;
+  const g=accent(k)||(LIKE[k]&&F7[LIKE[k]])||raster(k)||F7['·'];F7[k]=g;return g;}}));
+
+// ---------- emoji ----------
+const IC={
+heart:".##.##.|#######|#######|#######|.#####.|..###..|...#...",broken:".##..##|####.##|###.###|####.##|.##.##.|..#.#..|...#...",star:"...#...|...#...|#######|.#####.|..###..|.##.##.|.#...#.",spark:"..#....|..#..#.|#####..|..#..#.|..#.###|.....#.",
+fire:"...#...|..##...|..###.#|.######|##.####|##..##.|##..##.|.####..",up:"...#....|..##....|..##....|########|########|#######.|########|######..",down:"######..|########|#######.|########|########|..##....|..##....|...#....",
+ok:"....#.#|..#.#.#|.#.##.#|#..#.##|#..####|.######|..####.",hand:"..#.#..|#.#.#.#|#.#.#.#|#######|#######|.######|..####.",pray:"...#...|..###..|..#.#..|.##.##.|.##.##.|###.###|###.###",fist:".######|##.#.##|#######|#######|.######|..####.",muscle:".###....|.####...|..##....|..##.##.|.#######|########|#######.",
+note:"..#####|..#...#|..#...#|..#...#|###.###|###.###",party:"#..#..#|..#..#.|.#..#..|.##..#.|.###...|####...|##.....",gift:".##.##.|..###..|#######|###.###|.......|###.###|###.###|###.###",cake:"..#.#..|..#.#..|.......|.#####.|#######|#.#.#.#|#######|#######",
+cam:"..###...|########|###..###|##.##.##|##.##.##|###..###|########",phone:"##.....|###....|##.....|.##....|..##..#|...####|....##.",mail:"########|##....##|#.#..#.#|#..##..#|#......#|########",clock:"#.....#|..###..|.#.#.#.|#..#..#|#..##.#|#.....#|.#...#.|..###..",pin:"..###..|.#####.|.##.##.|.##.##.|.#####.|..###..|..###..|...#...",
+sun:"...#...|.#...#.|..###..|#.###.#|..###..|.#...#.|...#...",moon:"..###..|.##....|##.....|##.....|##....#|.##..##|..####.",cloud:"...###..|..#####.|.#######|########|########|.######.",rain:"..###...|.#####..|#######.|########|........|.#..#..#|#..#..#.",snow:"...#...|.#.#.#.|..###..|#######|..###..|.#.#.#.|...#...",bolt:"...##|..##.|.##..|#####|..##.|.##..|#....",
+cup:".#..#...|..#..#..|........|######..|########|######.#|#######.|.####...",glass:"#.#.##..|######..|#.#.####|#.#.##.#|#.#.##.#|#.#.####|######..",fork:"#.#.#..#|#.#.#.##|#.#.#.##|.###..##|..#...##|..#....#|..#....#|..#....#",
+car:"..####..|.#..#.#.|.#..#..#|########|########|########|.##..##.",plane:"...#...|...#...|..###..|.#####.|#######|...#...|..###..",house:"...#....|..###.#.|.#######|#########|.#####..|.##.##..|.##.##..",ball:"..###..|.#.#.#.|#.###.#|##.#.##|#..#..#|.##.##.|..###..",
+flower:"..##...|.##.##.|##.#.##|.#####.|..###..|...#.#.|...##..|...#...",tree:"...#...|..###..|.#####.|..###..|.#####.|#######|...#...|...#...",paw:".#..#..|.#..#..|#....#.|#.##.#.|.####..|.####..|.#..#..",skull:".#####.|#######|#..#..#|#..#..#|###.###|.#####.|.#.#.#.",ghost:"..###..|.#####.|#.##.##|#.##.##|#######|#######|#.#.#.#",
+warn:"....#....|...###...|...#.#...|..##.##..|..##.##..|.#######.|.###.###.|#########",lock:"..###..|.#...#.|.#...#.|#######|###.###|###.###|#######",key:".###....|#...####|#...#.#.|.###..#.",bulb:"..###..|.#...#.|#.#.#.#|#..#..#|.#...#.|..###..|..###..|...#...",coin:"..###..|.#...#.|#..##.#|#.#...#|#..##.#|.#...#.|..###..",
+book:".##.##.|#..#..#|#..#..#|#..#..#|#..#..#|###.###|...#...",cal:".#...#.|#######|#######|#.....#|#.#.#.#|#.....#|#.#.#.#|#######",pc:".######.|.#....#.|.#....#.|.######.|........|########|########",eyes:".##..##.|#..##..#|#.###.##|#.###.##|#..##..#|.##..##.",crown:"#..#..#|#..#..#|##.#.##|#######|#######|.......|#######",bell:"...#...|..###..|.#####.|.#####.|.#####.|#######|.......|...#...",
+person:"..##..|..##..|......|.####.|######|######|######",bag:"..###..|.#...#.|#######|#.....#|#.....#|#.....#|#######",ring:"..###..|...#...|..###..|.#...#.|#.....#|.#...#.|..###..",trophy:".#####.|#######|#.###.#|.#####.|...#...|...#...|.#####.",globe:"..###..|.#.#.#.|#..#..#|#######|#..#..#|.#.#.#.|..###..",mic:"..##..|..##..|..##..|#.##.#|#....#|.####.|..##..|.####.",film:"#######|#.###.#|#.....#|#.....#|#.....#|#.###.#|#######"};
+const EM={};let pua=0xE100;const ic=(n,list)=>{const c=String.fromCharCode(pua++);add(c,IC[n]);for(const e of list.split(' '))if(e)EM[e]=c;return c;};
+ic('heart','❤ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💕 💖 💗 💓 💞 💘 💝 ♥ 🩷 🩵 🩶 💟 ❣ 💌');ic('broken','💔');ic('star','⭐ 🌟');const SPARK=ic('spark','✨ 💫 ❇ ✴');ic('fire','🔥');ic('up','👍');ic('down','👎');ic('ok','👌 🤌 🤏');ic('hand','👋 ✋ 🖐 🤚 👏 🙌 🖖 🫶 ✌ 🤞 🤟 🤘');ic('pray','🙏');ic('fist','👊 ✊ 🤛 🤜 🤝');ic('muscle','💪');
+ic('note','🎵 🎶 🎼 🎧 🎸 🎹 🎷 🎺 🎻 🥁 📻');ic('party','🎉 🎊');ic('gift','🎁');ic('cake','🎂 🍰 🧁');ic('cam','📷 📸 🤳 📹 📽 🎥');ic('phone','📞 ☎ 📱 📲');ic('mail','✉ 📧 📩 📨 📬 📫 📮 📭');ic('clock','⏰ ⏱ ⌚ 🕐 🕑 🕒 🕓 🕔 🕕 🕖 🕗 🕘 🕙 🕚 🕛 ⏳ ⌛ ⏲ 🕰');ic('pin','📍 📌');
+ic('sun','☀ 🌞 🌅 🌄 🌤 ⛅');ic('moon','🌙 🌛 🌜 🌕 🌝 🌚 🌑');ic('cloud','☁ 🌥 🌫');ic('rain','🌧 ☔ 🌦 ⛈ 🌂 ☂');ic('snow','❄ ⛄ ☃ 🌨');ic('bolt','⚡ 🌩');ic('cup','☕ 🍵 🫖');ic('glass','🍺 🍻 🥂 🍷 🍸 🍹 🥃 🍾');const FORK=ic('fork','🍴 🍽');const CAR=ic('car','🚗 🚙 🚕');ic('plane','✈ 🛫 🛬');ic('house','🏠 🏡');ic('ball','⚽ 🏀 🏐 🏈 ⚾ 🎾');
+const FLOWER=ic('flower','🌸 🌹 🌺 🌻 🌼 🌷 💐');ic('tree','🌲 🌳 🎄 🌴');const PAW=ic('paw','🐾');ic('skull','💀 ☠');ic('ghost','👻');ic('warn','⚠ 🚨 🚧 ❗ ❕ ‼');ic('lock','🔒 🔓 🔐');ic('key','🔑 🗝');ic('bulb','💡');ic('coin','💰 💵 💶 💸 🪙 💳 🤑');ic('book','📚 📖 📕 📗 📘 📙 📔 📓');ic('cal','📅 📆 🗓');ic('pc','💻 🖥');ic('eyes','👀 👁');ic('crown','👑');ic('bell','🔔 📣 📢 🛎');const PERSON=ic('person','👤 👥');ic('bag','🛍 🛒 👜 🎒 📦');ic('ring','💍 💎');ic('trophy','🏆 🏅 🥇 🥈 🥉');ic('globe','🌍 🌎 🌏 🌐');ic('mic','🎤 🎙');ic('film','🎬 🎞 📺 🎮');
+const fa=(k,list)=>{for(const e of list.split(' '))EM[e]=k;};
+fa('(^_^)','😀 😃 😄 😊 🙂 ☺ 😇 😌 🥲');fa('(^o^)','😁 😆 😂 🤣 😸 😹 😺');fa('(T_T)','😢 😭 😿 😥');fa('(;_;)','🥺 😟 🥹 🙁 ☹ 😰 😨 😧 😦');fa('(._.)','😞 😔 😓 😕 😪 😩 😫 🫠 🙍');fa('(♥_♥)','😍 🥰 🤩 😻');fa('(^3^)','😘 😗 😙 😚 😽 💋');fa('(^_~)','😉');fa('(■_■)','😎 🕶');fa('(>_<)','😣 😖 😤 🤯 🙎');fa('(`_´)','😠 😡 🤬 👿 😈 😾 💢');fa('(O_O)','😱 😮 😯 😲 😳 🙀 🫢');fa('(-_-)','😐 😑 😒 🫤 😬 🤐 😶');fa('(-_-)a','🤔 🧐 🤨');fa('(-_-)zz','😴 💤 🥱 🛌');fa('(^_^;)','😅');fa('(¬_¬)','🙄 😏');fa('\\(^o^)/','🥳 🤗 🙋');fa('(x_x)','🤒 🤕 🤢 🤮 😵 🤧 😷 🥴 🤥');fa('(^p^)','😛 😜 😝 🤪 😋 🤤');fa('¯\\_(ツ)_/¯','🤷');fa('(-_-)/','🤦');fa('(o_o)','🤓 🤖 👽 🤡 🤠 🤫 🤭 🙊 🙉 🙈');fa('m(_ _)m','🙇');
+fa('✓','✅ ✔ ☑');fa('✗','❌ ✖ ❎ 🚫 ⛔');fa('?','❓ ❔');fa('100','💯');fa('→','➡ 👉 ➜ ➔');fa('←','⬅ 👈');fa('↑','⬆ 👆 ☝ 📈');fa('↓','⬇ 👇 📉');fa('●','🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🔘');fa('■','⬛ ⬜ ◼ ◻ ▪ ▫ 🟥 🟧 🟨 🟩 🟦');fa('▶','▶ ⏩ ⏭');fa('OK','🆗');fa('NEW','🆕');
+const guess=c=>c>=0x1F600&&c<=0x1F644||c>=0x1F910&&c<=0x1F92F||c>=0x1F970&&c<=0x1F97A?'(o_o)':c>=0x1F400&&c<=0x1F43F||c>=0x1F980&&c<=0x1F9AE?PAW:c>=0x1F32D&&c<=0x1F37F||c>=0x1F950&&c<=0x1F96F||c>=0x1F9C0&&c<=0x1F9CB?FORK:c>=0x1F330&&c<=0x1F344?FLOWER:c>=0x1F680&&c<=0x1F6F6?CAR:c>=0x1F464&&c<=0x1F487||c>=0x1F9D1&&c<=0x1F9DD||c>=0x1F930&&c<=0x1F93E?PERSON:SPARK;
+const one=e=>{const b=[...e].filter(c=>c!=='\ufe0f'&&!(c>='\u{1F3FB}'&&c<='\u{1F3FF}'))[0];return EM[b]||guess(b.codePointAt(0));};
+const RXE=/[0-9#*]\ufe0f?\u20e3|[\u{1F1E6}-\u{1F1FF}]{2}|\p{Extended_Pictographic}(?:[\ufe0f\u{1F3FB}-\u{1F3FF}]|\u200d\p{Extended_Pictographic})*/gu,SEEN=new Map();
+// from any text to a text the font can write
+pxText=function(s){if(typeof s!=='string'||!s||/^[\x20-\x7e]*$/.test(s))return s;let r=SEEN.get(s);if(r!==undefined)return r;
+  let prev='',n=0;r=s.normalize('NFC').replace(RXE,(e,at)=>{if(Object.hasOwn(F7,e))return e; // ours already, like the trademark
+    if(/\u20e3$/.test(e))return e[0];const c=e.codePointAt(0);if(c>=0x1F1E6&&c<=0x1F1FF)return [...e].map(x=>String.fromCharCode(x.codePointAt(0)-0x1F1E6+65)).join('');
+    const k=one(e);n=k===prev&&at===pxText.end?n+1:1;prev=k;pxText.end=at+e.length;const face=k.length>1;if(n>(face?1:3))return '';return face?' '+k+' ':k;});
+  r=r.replace(/[\u200c-\u200f\u202a-\u202e\u2060-\u2069\ufe00-\ufe0f\ufeff\u00ad]/g,'').replace(/[\u00a0\u2000-\u200a\u202f\u3000]/g,' ');
+  if(r!==s)r=r.replace(/ {2,}/g,' ').replace(/ ([.,;:!?)])/g,'$1').replace(/^ | $/g,'');
+  r=[...r].map(c=>Object.hasOwn(F7,c)?c:/[\u2100-\u214f\u2460-\u24ff\ufb00-\ufb06\uff01-\uff5e]|[\u{1D400}-\u{1D7FF}]/u.test(c)?c.normalize('NFKC'):c).join('');
+  if(SEEN.size>3000)SEEN.clear();SEEN.set(s,r);return r;};}
+
+T7=(o=>s=>pxText(o(s)))(T7);
+function fit7(s,w){if(tw7(s)<=w)return s;const a=[...s];while(a.length&&tw7(a.join('')+'…')>w)a.pop();return a.join('').trimEnd()+'…';}
+
+// ---------- letters: other people's words are written as they are, never translated ----------
+const RAW='\u200b';
+{const _nr=notiRefresh;notiRefresh=function(){_nr();for(const n of NOTI.list){if(n.px)continue;n.px=true;n.title=RAW+fit7(pxText(n.title||''),130);n.app=RAW+fit7(pxText(n.app||''),96);n.text=pxText(n.text||'').split(/\s+/).map(w=>RAW+w).join(' ');}};}
+// "Open": the letter goes only if something opened
+{const _tl=tapLetter;tapLetter=function(x,y){const n=NOTI.list[NOTI.i%(NOTI.list.length||1)];
+  if(NOTI.access&&n&&x>=16&&x<=164&&y>=234&&y<=262){let ok=false;try{ok=AnalogAndroid.openNotif(n.key)!==false;}catch(e){}
+    if(!ok){n.fail=performance.now()/1000;tone(120,70,0.12,0.06,'triangle');buzz([12,40,12]);return true;}
+    SFX.tear();NOTI.list.splice(NOTI.i%NOTI.list.length,1);DOOR.mail=false;return true;}
+  return _tl(x,y);};}
+EN['Questa lettera non si apre più']='This letter no longer opens';
+{const _dl=drawLetter;drawLetter=function(s,t){_dl(s,t);const n=NOTI.list[NOTI.i%(NOTI.list.length||1)];if(NOTI.access&&n&&n.fail&&performance.now()/1000-n.fail<2.5){const l='Questa lettera non si apre più',x0=16+Math.round(NOTI.dx||0);s.fill(x0+4,237,x0+144,257,[244,238,222]);s.txt7(x0+74-Math.round(tw7(l)/2),243,l,[150,40,34]);}};}
+
+// =====================================================================
+// part 32. When the candle is out you only see what has a light of its own: the moon, the screen, the displays,
+// the glowing hand of the alarm, the hallway behind the door, and the shop, that never switches off.
+// Everything else is still there and still works, but by touch.
+// =====================================================================
+const isDark=()=>S.life<=0.001;
+// the view as two tones, like the room; keep(x,y,r,g,b) leaves the things that shine as they are
+function darken(out,gain,keep){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3,r=out[j],g=out[j+1],b=out[j+2];if(keep&&keep(x,y,r,g,b))continue;
+  const on=(r*.3+g*.55+b*.15)/255*gain>bay(x,y)*0.999+0.12;out[j]=on?150:16;out[j+1]=on?142:13;out[j+2]=on?128:20;}}
+const glow=(x,y,r,g,b)=>g>90&&g>r*1.25&&g>b*1.15; // green light
+{const _r=renderMusic;renderMusic=function(t,out){_r(t,out);if(isDark()&&!MS.win)darken(out,0.42,(x,y,r,g,b)=>x>=107&&x<=139&&y>=129&&y<=138);};}
+{const _r=renderClock;renderClock=function(t,out){_r(t,out);if(isDark())darken(out,0.4,(x,y,r,g,b)=>g>60&&g>r*1.25&&g>b*1.25);};}
+{const _r=renderHourglass;renderHourglass=function(t,out){_r(t,out);if(isDark())darken(out,0.42);};}
+{const _r=renderPC;renderPC=function(t,out){_r(t,out);if(isDark()&&S.pc!=='on')darken(out,0.4,(x,y)=>(x>=143&&x<=148&&y>=203&&y<=208)||(S.pc==='boot'&&x>=PCS.x0&&x<PCS.x0+PCS.w&&y>=PCS.y0&&y<PCS.y0+PCS.h));};}
+{const _r=renderDiscman;renderDiscman=function(t,out){_r(t,out);if(isDark())darken(out,0.42,(x,y,r,g,b)=>glow(x,y,r,g,b)||(g>r*1.15&&g>b*1.05&&x>120&&y>215));};}
+{const _r=renderFloppy;renderFloppy=function(t,out){_r(t,out);if(isDark())darken(out,0.17);};}
+{const _d=drawFloppyOverlay;drawFloppyOverlay=function(t,out){_d(t,out);if(isDark()&&FL.open)darken(out,0.5,(x,y)=>FL.ask&&x>=22&&x<=160&&y>=214&&y<=284);};}
+// ---------- the room: the shop has its own lamp, and the wick keeps an ember, so you can always find them ----------
+const SHOPL={x:270,y:58};
+function shopLampFx(out,t){const cam=Math.round(S.camX),hum=SET.calm?1:(Math.sin(t*31)*Math.sin(t*2.3)>0.93?0.8:1);
+  for(let y=30;y<215;y++)for(let x=Math.max(0,196-cam);x<W;x++){const wx=x+cam;if(wx>=RW_)break;const i=y*RW_+wx,m=room.m[i];if(!m)continue;
+    const dx=wx-SHOPL.x,dy=y-SHOPL.y,sp=y<SHOPL.y?0:clamp(1.15-Math.abs(dx)/(16+dy*0.42),0,1);let L=hum*sp*1.25/(1+(dy/62)**2);L*=clamp((212-y)/40,0,1);if(L*4.2+bay(wx,y)<1.1)continue;
+    const lv=clamp(Math.floor(L*4.2+room.o[i]*0.9+bay(wx,y)),0,5),c=RW[m][lv],j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}
+  const P=(wx,y,c)=>{const x=wx-cam;if(x>=0&&x<W){const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}};
+  // a brass picture lamp over the board
+  for(let wx=258;wx<=282;wx++){P(wx,54,[168,128,58]);P(wx,55,[118,86,40]);P(wx,56,wx>259&&wx<281?[255,240,200]:[118,86,40]);}for(let y=48;y<54;y++)P(270,y,[96,70,36]);
+  const e=0.55+0.45*Math.sin(t*1.7);P(ROOM.flameX,ROOM.candleTop-3,[120+110*e,40+50*e,20]);P(ROOM.flameX,ROOM.candleTop-2,[90,34,20]);}
+{const _r=renderRoom;renderRoom=function(t,out){const F=S.focus;if(isDark())S.focus=null;try{_r(t,out);}finally{S.focus=F;}if(isDark()&&(!S.deadT||t-S.deadT>1.6))shopLampFx(out,t);};}
+
+// ---------- by touch: no light, so the line at the bottom says what the fingers feel ----------
+const FEEL={pc:'Plastica tiepida, un tasto in basso',clock:'Qualcosa ticchetta',hourglass:'Vetro freddo, legno sotto',apps:'Quadrati di plastica, uno vale l\'altro',candle:'Cera molle, lo stoppino scotta ancora',window:'Il vetro è gelato',board:'Il negozio, qui la luce non manca mai'};
+Object.assign(EN,{'Scorri e tocca, uno a caso':'Swipe and tap, any of them','Plastica tiepida, un tasto in basso':'Warm plastic, a button at the bottom','Qualcosa ticchetta':'Something is ticking','Vetro freddo, legno sotto':'Cold glass, wood underneath','Quadrati di plastica, uno vale l\'altro':'Plastic squares, one feels like another','Cera molle, lo stoppino scotta ancora':'Soft wax, the wick is still hot','Il vetro è gelato':'The glass is freezing','Il negozio, qui la luce non manca mai':'The shop, here the light never fails',
+'Senza luce si va a tentoni. Il negozio è sempre acceso':'No light, you go by touch. The shop is always lit'});
+{const _ht=hintText;hintText=function(t){if(!isDark()||S.view!=='room'||S.trans)return _ht(t);if(FL.ins||FL.ask)return null;if(FL.open)return 'Scorri e tocca, uno a caso';if(S.knock&&!S.knock.done)return 'Bussano alla porta, tocca qui per guardare';
+  if(!S.qGone)return null;if(!S.focus)return 'Senza luce si va a tentoni. Il negozio è sempre acceso';return S.pc!=='off'&&S.focus.id==='pc'?null:FEEL[S.focus.id]||null;};}
+{const _tr=tapRoom;tapRoom=function(wx,y){const was=S.focus;_tr(wx,y);if(isDark()&&S.focus&&S.focus!==was&&S.view==='room'&&!S.trans){const id=S.focus.id;buzz(8);
+  if(id==='hourglass'||id==='window')tone(2100,1800,0.05,0.02,'sine');else if(id==='clock')SFX.tick();else if(id==='apps')SFX.flopTick();else nz(0.03,900,500,0.05,2);}};}
+
+// =====================================================================
+// part 33. The shop sells only more friction. One flyer at a time on the board, a drawing and one plain line;
+// swipe for the next, tap to buy. What it promises, it does.
+// =====================================================================
+OFFERS.splice(0,OFFERS.length,
+ {k:'candle',col:0,l:['Candela','nuova'],p:'2,99',u:'al mese',d:'Altro attrito da consumare'},
+ {k:'human',col:0,l:['Human','Error™'],p:'1,99',d:'La sveglia suona tre minuti dopo, il CD ogni tanto salta'},
+ {k:'dustauth',col:0,l:['Polvere','autentica'],p:'0,99',d:'I CD tornano più sporchi ogni giorno'},
+ {k:'spring',col:0,l:['Molla','stanca'],p:'0,99',d:'La sveglia si scarica nella metà del tempo'},
+ {k:'mamma',col:0,l:['Mamma','Premium'],p:'4,99',u:'al mese',d:'Prima di ogni app ti chiede perché'},
+ {k:'all',col:0,l:['Attrito','totale'],p:'9,99',u:'al mese',d:'Tutto insieme. Costa di più, ti toglie di più'});
+Object.assign(EN,{'stanca':'spring','Molla':'Weak','Attrito':'Total','totale':'friction','Altro attrito da consumare':'More friction to burn','La sveglia suona tre minuti dopo, il CD ogni tanto salta':'The alarm rings three minutes late, the CD skips now and then','I CD tornano più sporchi ogni giorno':'Your CDs come back dirtier every day','La sveglia si scarica nella metà del tempo':'The alarm runs down in half the time','Prima di ogni app ti chiede perché':'Before every app she asks you why','Tutto insieme. Costa di più, ti toglie di più':'All of it. Costs the most, takes the most',
+ 'Scorri per il prossimo volantino':'Swipe for the next flyer','Tocca il volantino per comprarlo':'Tap the flyer to buy it','Perché?':'Why?','Mi serve':'I need it','Hai ragione':'You are right'});
+ENRX.unshift([/^Paghi (\d+),(\d\d) euro al mese$/,'You pay $1.$2 euro a month'],[/^Perché apri (.+)\?$/,'Why are you opening $1?'],[/^Di nuovo (.+)\?$/,'$1 again?'],[/^Oggi è la numero (\d+)$/,'That makes $1 today']);
+T7CACHE.clear();
+
+const BD={i:0,dx:0,t0:0,from:0},FLY={x0:22,y0:38,x1:158,y1:292},SOFT=[104,92,80];
+// ---------- the drawings: ink on paper, dithered like everything else ----------
+const fig={
+ candle(s,cx,cy,r){const w=Math.round(r*0.22),h=Math.round(r*0.95);for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d=Math.hypot(x,y+r*0.45);if(d<r*0.9&&bay(cx+x,cy+y)<0.42*(1-d/(r*0.9)))s.p(cx+x,cy+y,[226,150,60]);}
+   s.fill(cx-w,cy+r-h,cx+w,cy+r,INK);s.fill(cx-w+1,cy+r-h+1,cx+w-1,cy+r-1,[250,244,226]);for(let y=cy+r-h+1;y<cy+r;y++)for(let x=cx;x<cx+w;x++)if(bay(x,y)<0.35)s.p(x,y,[190,176,150]);
+   s.fill(cx-w-1,cy+r-h+2,cx-w,cy+r-h+Math.round(r*.35),[250,244,226]);s.fill(cx,cy+r-h-3,cx,cy+r-h,INK);
+   const f=Math.max(3,Math.round(r*0.3));for(let y=0;y<=f*2;y++){const q=y/(f*2),hw=Math.round(f*0.62*Math.sin(Math.PI*Math.pow(q,1.6)));for(let x=-hw;x<=hw;x++)s.p(cx+x,cy+r-h-3-f*2+y,Math.abs(x)<hw*0.5&&q>0.5?[255,240,190]:RED);}},
+ clock(s,cx,cy,r){for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d=Math.hypot(x,y);if(d<=r+.3)s.p(cx+x,cy+y,d>r-Math.max(1.4,r*.09)?INK:bay(cx+x,cy+y)<0.22+(x+y)/(r*5)?[206,196,172]:[232,225,206]);}
+   const k=r*0.8,th=r>20?3:1;for(let a=0;a<12;a++){const an=a/6*Math.PI;s.p(Math.round(cx+k*Math.sin(an)),Math.round(cy-k*Math.cos(an)),INK);}
+   thickLine(s,cx,cy,cx+r*.45*Math.sin(3.95),cy-r*.45*Math.cos(3.95),INK,th);const m0=Math.PI,m1=m0+0.31;for(let q=0;q<=r*.66;q+=2)s.p(Math.round(cx+q*Math.sin(m0)),Math.round(cy-q*Math.cos(m0)),SOFT);thickLine(s,cx,cy,cx+r*.68*Math.sin(m1),cy-r*.68*Math.cos(m1),RED,r>20?2:1);},
+ disc(s,cx,cy,r){for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d=Math.hypot(x,y);if(d>r+.3||d<r*.12)continue;let c=d>r-1.2||d<r*.12+1.2?INK:d<r*.38?RED:bay(cx+x,cy+y)<0.3+(x-y)/(r*4)?[190,184,176]:[232,228,220];
+     const b=Math.sin(x*.21+1)*Math.cos(y*.17-x*.08)+Math.sin((x+y)*.11);if(d<r-1.2&&d>=r*.38&&b>0.55&&bay(cx+x,cy+y)<(b-.4)*.9)c=[122,104,84];s.p(cx+x,cy+y,c);}},
+ spring(s,cx,cy,r){let px=null;for(let a=0;a<=6.6*Math.PI;a+=0.05){const q=a/(6.6*Math.PI),R=r*(.1+.82*q*q),x=cx+R*Math.cos(a),y=cy+R*.92*Math.sin(a);if(px)thickLine(s,px[0],px[1],x,y,INK,r>20?2:1);px=[x,y];}
+   thickLine(s,px[0],px[1],cx+r*1.12,cy+r*.8,RED,r>20?2:1);s.fill(cx-2,cy-2,cx+2,cy+2,RED);},
+ why(s,cx,cy,r){const big=r>20,w=big?Math.round(r*1.35):r,h=Math.round(r*(big?.62:.8));for(let y=-h;y<=h;y++)for(let x=-w;x<=w;x++){const d=(Math.abs(x)/w)**2.6+(Math.abs(y)/h)**2.6;if(d<=1)s.p(cx+x,cy+y-4,d>(big?.86:.7)?INK:[250,246,232]);}
+   for(let k=0;k<r*.42;k++){const x=cx-Math.round(r*.4)-Math.round(k*.5),y=cy-5+h+k,q=Math.max(0,Math.round((r*.42-k)*.6));s.fill(x,y,x+q,y,[250,246,232]);s.p(x-1,y,INK);s.p(x+q+1,y,INK);}
+   if(big){const l=T7('Perché?');txt7big(s,cx-tw7(l),cy-11,l,RED,2);}else s.txt7(cx-2,cy-7,'?',RED);},
+ all(s,cx,cy,r){const q=Math.round(r*.44),o=Math.round(r*.56);fig.candle(s,cx-o,cy-o,q);fig.clock(s,cx+o,cy-o,q);fig.disc(s,cx-o,cy+o,q);fig.why(s,cx+o,cy+o+2,q);}};
+const FIGOF={candle:'candle',human:'clock',dustauth:'disc',spring:'spring',mamma:'why',all:'all'};
+function flyer(s,o,ox,t){const {x0,y0,x1,y1}=FLY,a=x0+ox,b=x1+ox,c=90+ox,on=prem(o.k),tab=y1-21,last=o.k==='all',paper=last?YEL:[238,232,214];if(a>W+4||b<-4)return;
+  shadowBox(s,a,y0,b,y1-4);s.fill(a,y0,b,tab,paper);s.fill(a,y0,b,y0+4,last?INK:RED);
+  o.l.forEach((l,k)=>txt7big(s,c-tw7(l),y0+15+k*19,l,INK,2));fig[FIGOF[o.k]](s,c,y0+93,32);
+  const L=wrap7(o.d,122,3);L.forEach((l,k)=>s.txt7(c-Math.round(tw7(l)/2),y0+137+k*11,l,SOFT));
+  const pw=tw7(o.p)*3;txt7big(s,c-Math.round(pw/2),y0+(L.length>2?173:168),o.p,RED,3);if(o.u)s.txt7(c-Math.round(tw7(o.u)/2),y0+(L.length>2?199:195),o.u,INK);
+  // tabs to tear off
+  for(let x=a;x<=b;x+=2)s.p(x,tab,[170,164,150]);const n=7,w=(b-a+1)/n,torn=on?1+(TORN[o.k]||0):TORN[o.k]||0;
+  for(let i=0;i<n;i++){const p=Math.round(a+i*w),q=Math.round(a+(i+1)*w)-2;if([4,1,5,2,6,0,3].indexOf(i)<Math.min(6,torn))continue;s.fill(p,tab+1,q,y1,paper);for(let y=tab+5;y<y1-2;y+=3)s.fill(p+5,y,p+5+(y%2?6:4),y,last?INK:[150,60,52]);}
+  pin(s,c,y0+2,[200,60,50]);
+  if(on){const l=T7('PAGATO'),sw=tw7(l)*2+12,sx=c-(sw>>1),sy=y0+82,k=[190,34,34];for(let y=0;y<24;y++)for(let x=0;x<sw;x++){const e=x<2||y<2||x>=sw-2||y>=22;if(e?bay(sx+x,sy+y)<.9:true)s.p(sx+x,sy+y-Math.round(x*.06),e?k:[250,236,226]);}
+    glyphs7(l,(gx,gy)=>{for(let u=0;u<2;u++)for(let v=0;v<2;v++){const x=6+gx*2+u,y=5+gy*2+v;if(bay(x,y)<.9)s.p(sx+x,sy+y-Math.round(x*.06),k);}},0,0);}}
+const bdMod=i=>(i%OFFERS.length+OFFERS.length)%OFFERS.length;
+function bdGo(d,from,t){BD.i=bdMod(BD.i+d);BD.from=from;BD.t0=t;BD.dir=d;nz(0.09,2600,1400,0.05,1.2);buzz(6);UI.seen.bswipe=true;}
+renderBoard=function(t,out){if(!MBRD)prepBoard();out.set(MBRD.base);const s=new RGB(W,H,out),n=OFFERS.length;
+  const p=clamp((t-BD.t0)/0.28,0,1),e=1-(1-p)**3,drag=P&&P.x0>=12&&!S.trans&&S.view==='board'?P.x-P.x0:0;
+  for(const [d,c] of [[6,[176,168,148]],[3,[206,198,178]]]){shadowBox(s,FLY.x0+d,FLY.y0+d,FLY.x1+d,FLY.y1-18+d);s.fill(FLY.x0+d,FLY.y0+d,FLY.x1+d,FLY.y1-18+d,c);}
+  if(p<1&&BD.dir>0){flyer(s,OFFERS[BD.i],0,t);flyer(s,OFFERS[bdMod(BD.i-1)],Math.round(BD.from+(-190-BD.from)*e),t);}
+  else if(p<1&&BD.dir<0){flyer(s,OFFERS[bdMod(BD.i+1)],0,t);flyer(s,OFFERS[BD.i],Math.round((BD.from-190)*(1-e)),t);}
+  else if(drag<-4){flyer(s,OFFERS[bdMod(BD.i+1)],0,t);flyer(s,OFFERS[BD.i],Math.round(drag),t);}
+  else if(drag>4){flyer(s,OFFERS[BD.i],0,t);flyer(s,OFFERS[bdMod(BD.i-1)],Math.round(Math.min(0,drag*1.4-190)),t);}
+  else flyer(s,OFFERS[BD.i],0,t);
+  for(let i=0;i<n;i++){const x=90-n*5+i*10+3;s.fill(x,306,x+3,309,i===BD.i?[255,240,206]:[176,142,100]);}
+  // the sign, with what you are paying
+  let tot=0;OFFERS.forEach(o=>{if(PREM[o.k]&&(!PREM.all||o.k==='all'))tot+=parseFloat(o.p.replace(',','.'));});const rt='Paghi '+tot.toFixed(2).replace('.',',')+' euro al mese';
+  s.dim(30,5,152,32,0.5);s.fill(28,2,150,29,[150,36,30]);s.fill(28,2,150,3,[196,70,56]);s.fill(28,28,150,29,[96,20,18]);for(const x of [36,142])s.fill(x,0,x,2,[60,50,40]);
+  s.txt7(89-Math.round(tw7("Il negozio dell'attrito")/2),6,"Il negozio dell'attrito",[255,236,200]);s.txt7(89-Math.round(tw7(rt)/2),17,rt,tot>0?[255,220,120]:[230,190,170]);
+  // light: the candle from the lower left; when it is out, the shop's own lamp from above
+  const dark=isDark(),lit=dark?1:flameFlicker(t),LV=[0.22,0.46,0.62,0.80,0.98];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const L=dark?0.05+1.12*Math.max(0,1-Math.hypot((x-90)*1.5,Math.max(0,y-60)*0.9)/270):0.16+lit*Math.max(0,1-Math.hypot(x+30,(y-430)*0.85)/470)*1.05;
+    const k=LV[clamp(Math.floor(L*4.2+bay(x,y)-0.3),0,4)],j=(y*W+x)*3;out[j]*=k*1.04;out[j+1]*=k*0.95;out[j+2]*=k*0.8;}
+  if(!UI.seen.bswipe&&!S.trans){const q=(t%2.2)/2.2,z=ease(clamp(q*1.5,0,1));ghost(out,120-z*56,236,q<0.85?0.8:0);}else if(!UI.seen.board&&!S.trans)ghost(out,92,236+((t%1.4)<0.3?2:0),0.8);};
+boardUp=(_bu=>function(x,y,t,tap){const dx=P?P.x-P.x0:0;
+  if(!tap){if(P&&P.x0>=12&&Math.abs(dx)>28)bdGo(dx<0?1:-1,dx<0?dx:Math.min(190,dx*1.4),t);return;}
+  if(t-BD.t0<0.28)BD.t0=-9; // a tap during the turn still counts
+  if(y>=298&&y<=318){const i=Math.floor((x-(90-OFFERS.length*5))/10);if(i>=0&&i<OFFERS.length&&i!==BD.i){const d=i>BD.i?1:-1;BD.i=bdMod(i-d);bdGo(d,d>0?0:0,t);}return;}
+  OFFERS.forEach((o,i)=>o.r=i===BD.i?[FLY.x0,FLY.y0,FLY.x1,FLY.y1]:[-9,-9,-9,-9]);_bu(x,y,t,tap);})(boardUp);
+hintText=(_ht=>function(t){if(S.view!=='board'||S.trans)return _ht(t);if(!UI.seen.bswipe)return 'Scorri per il prossimo volantino';if(!UI.seen.board)return 'Tocca il volantino per comprarlo';return _ht(t);})(hintText);
+// coming in from the dead candle, the new candle is on top
+goView=(_g=>function(v){if(v==='board'&&isDark())BD.i=0;return _g.apply(this,arguments);})(goView);
+
+// ---------- Human Error and the weak spring ----------
+uiTick=(_u=>{let lt=performance.now()/1000;return function(t){const dt=clamp(t-lt,0,0.25),a=CK.alarm;lt=t;if(prem('human'))CK.alarm=(a+0.05)%12;_u(t);if(prem('human'))CK.alarm=a;
+  if(prem('spring'))CK.spring=Math.max(0,CK.spring-dt/180);
+  if(prem('human')&&S.playing&&MS.inDisc!==null&&Math.random()<dt/45){SFX.skip();buzz(12);MS.skipT=t;}};})(uiTick);
+
+// ---------- Mamma: before an app opens, she asks why ----------
+const MUM={n:{},day:''};
+const mumOn=()=>{const A=PCV.app;return !!A&&prem('mamma')&&!A.mok&&!A.launched&&A.n!=='TELEFONO';},mumName=A=>A.label||T7(A.n[0]+A.n.slice(1).toLowerCase());
+drawOSFull=(_d=>function(t){if(!mumOn())return _d(t);const A=PCV.app,pop=PCV.popup;
+  if(!A.mum){const d=new Date().toDateString();if(MUM.day!==d){MUM.day=d;MUM.n={};}A.mum=MUM.n[A.n]=(MUM.n[A.n]||0)+1;}
+  A.t0=t;PCV.app=null;PCV.popup=false;const s=_d(t);PCV.app=A;PCV.popup=pop;
+  const x0=14,y0=132,x1=166,y1=222,nm=fit7(pxText(mumName(A)),64);s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.bevel(x0,y0,x1,y1);tbar7(s,x0+2,y0+2,x1-2,'Mamma');
+  const L=A.mum===1?wrap7('Perché apri '+nm+'?',134,3):[...wrap7('Di nuovo '+nm+'?',134,2),'Oggi è la numero '+A.mum];L.forEach((l,k)=>s.txt7(x0+10,y0+24+k*12,l,PW.tx));
+  s.bevel(x0+8,y1-26,x0+72,y1-8);s.txt7(x0+40-Math.round(tw7('Hai ragione')/2),y1-21,'Hai ragione',PW.tx);s.bevel(x1-72,y1-26,x1-8,y1-8);s.txt7(x1-40-Math.round(tw7('Mi serve')/2),y1-21,'Mi serve',PW.tx);return s;})(drawOSFull);
+tapPCFull=(_t=>function(x,y,t){if(!mumOn()||PCV.start)return _t(x,y,t);if(y<188||y>222)return;if(x<90){PCV.app=null;SFX.click();}else{PCV.app.mok=true;PCV.app.t0=t;SFX.click();}})(tapPCFull);
 </script></body></html>

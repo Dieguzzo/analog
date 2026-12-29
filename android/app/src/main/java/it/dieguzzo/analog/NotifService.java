@@ -1,9 +1,13 @@
 package it.dieguzzo.analog;
 
+import android.app.ActivityOptions;
 import android.app.Notification;
 import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
@@ -72,19 +76,43 @@ public class NotifService extends NotificationListenerService {
         return a.toString();
     }
 
-    /** Opens what the notification points to, like tapping it in the shade, then clears it. */
-    static boolean open(String key) {
+    /**
+     * Opens what the notification points to, like tapping it in the shade, then clears it.
+     * If it points to nothing, or Android refuses, it opens the app that wrote it. False when nothing opened.
+     */
+    static boolean open(Context c, String key) {
         NotifService s = live;
         if (s == null) return false;
         try {
             for (StatusBarNotification sbn : s.getActiveNotifications()) {
                 if (!sbn.getKey().equals(key)) continue;
-                PendingIntent pi = sbn.getNotification().contentIntent;
-                if (pi != null) pi.send();
-                if (sbn.isClearable()) s.cancelNotification(key);
-                return pi != null;
+                boolean ok = send(c, sbn.getNotification().contentIntent) || launch(c, sbn.getPackageName());
+                if (ok && sbn.isClearable()) s.cancelNotification(key);
+                return ok;
             }
         } catch (Exception ignored) { }
         return false;
+    }
+
+    private static boolean send(Context c, PendingIntent pi) {
+        if (pi == null) return false;
+        try {
+            Bundle opt = null;
+            // from Android 14 who sends the intent has to say that it may open a screen, or nothing happens
+            if (Build.VERSION.SDK_INT >= 34)
+                opt = ActivityOptions.makeBasic()
+                        .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle();
+            pi.send(c, 0, null, null, null, null, opt);
+            return true;
+        } catch (PendingIntent.CanceledException e) {
+            return false;
+        }
+    }
+
+    private static boolean launch(Context c, String pkg) {
+        Intent i = c.getPackageManager().getLaunchIntentForPackage(pkg);
+        if (i == null) return false;
+        c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        return true;
     }
 }

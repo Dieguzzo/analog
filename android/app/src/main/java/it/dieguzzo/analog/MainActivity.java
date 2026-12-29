@@ -507,7 +507,7 @@ public class MainActivity extends Activity {
         public String notifs() { return NotifService.list(getPackageManager(), getPackageName()); }
 
         @JavascriptInterface
-        public boolean openNotif(String key) { return NotifService.open(key); }
+        public boolean openNotif(String key) { return NotifService.open(MainActivity.this, key); }
 
         /** Looks on GitHub for a newer build of the same channel and tells the page (window.analogUpdate). */
         @JavascriptInterface

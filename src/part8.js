@@ -307,7 +307,7 @@ function renderBoard(t,out){if(!MBRD)prepBoard();out.set(MBRD.base);const s=new 
 function boardUp(x,y,t,tap){if(!tap)return;OFFERS.forEach(o=>{const [x0,y0,x1,y1]=o.r;if(x>=x0&&x<=x1&&y>=y0&&y<=y1){PREM[o.k]=!PREM[o.k];UI.seen.board=true;
   if(PREM[o.k]){if(o.col===0){TORN[o.k]=Math.min(6,(TORN[o.k]||0)+1);SFX.tear();}else SFX.stamp();if(AC){beep(880,0.08,AC.currentTime+0.15,0.03,'triangle');beep(1320,0.12,AC.currentTime+0.24,0.03,'triangle');}}else SFX.click();applyPremium(o.k);}});}
 function applyPremium(k){const on=PREM[k]||PREM.all;if(k==='apps'||k==='mamma'||k==='all')prepRoom(true);if((k==='candle'||k==='all')&&on){S.life=1;S.deadT=0;prepRoom(true);}if(k==='dust'||k==='dustauth'||k==='all')for(let i=0;i<6;i++)MS.dust[i]=undefined;MB.disc={};}
-const prem=k=>!!(PREM[k]||PREM.all);
+const prem=k=>!!(PREM[k]||PREM.all)&&!/^(boot|dust|wind|apps)$/.test(k); // the shop no longer sells less friction
 // ---------- hourglass timer (in the room) ----------
 const HGL={t0:null,dur:300};
 function hourglassOverlay(t,P){if(HGL.t0===null)return;const p=clamp((t-HGL.t0)/HGL.dur,0,1);const sand=RW[48][3],glass=RW[47][2];

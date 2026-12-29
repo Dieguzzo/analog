@@ -7,7 +7,7 @@
 Analog™ è una stanza buia illuminata da una candela che si consuma a ogni gesto. Ogni scelta di design deve rafforzare questa idea, oppure non entra.
 
 1. **Una stanza sola.** Tutto quello che vedi esiste dentro la stanza o fuori dalla sua porta. Le viste di dettaglio sono la stessa stanza vista più da vicino, mai un’altra app.
-2. **La candela è la moneta.** La luce misura quanto hai usato il telefono. I rituali la consumano, l’abitudine la consuma di più. Al buio tutto continua a funzionare, ma lo vedi solo alla luce dello schermo e della finestra.
+2. **La candela è la moneta.** La luce misura quanto hai usato il telefono. I rituali la consumano, l’abitudine la consuma di più. Al buio si va a tentoni. Vedi solo quello che ha una luce sua (luna, schermo del PC, display, lancetta verde della sveglia, corridoio dietro la porta) e il negozio, che non si spegne mai. Il resto risponde ancora al tocco, ma non lo vedi e non leggi le etichette.
 3. **L’attrito sta nei rituali, non nell’interfaccia.** Inserire un CD, caricare un floppy, girare la clessidra sono lenti di proposito. Menu, finestre, impostazioni e ritorni seguono le leggi della UX.
 4. **Show don’t tell.** Prima un gesto, un suono, una luce. Le parole arrivano solo se servono, e una volta sola.
 5. **Oggetti veri.** Ogni oggetto si comporta come quello reale, con i suoi limiti. Un disco sporco salta, una sveglia va caricata, un floppy contiene un’app.
@@ -45,7 +45,7 @@ Una vista di dettaglio è l’oggetto della stanza visto da vicino, con la stess
 | Musica | Scrivania e cassetto, Discman | Tasti piccoli, valutare un dettaglio del Discman |
 | Sveglia | Stessa cassa nera e luce | Cartellino in basso un po’ piatto |
 | Clessidra | Dovrebbe essere la clessidra della stanza | Rifatta come quella della stanza, senza display, minuti su cartellini |
-| Bacheca | Ora presa dalla luce della candela | Troppe offerte, nomi poco chiari |
+| Bacheca | Luce della candela, al buio la sua lampada | Un volantino per volta, solo offerte che aggiungono attrito |
 
 ## Interfaccia
 
@@ -79,7 +79,8 @@ Poche parole, concrete, con un tono umano. L’app parla come un oggetto di casa
 - **Lingua.** Inglese di base, segue la lingua del telefono, si cambia dalle impostazioni. Ogni testo esiste in inglese e in italiano.
 - **Suggerimenti.** Verbo all’imperativo e oggetto, al massimo due righe. “Tira la maniglia”, non “Puoi aprire il cassetto tirando la maniglia”.
 - **Stati.** Frasi brevi che dicono cosa succede, per esempio “Il disco salta, è sporco”. Niente codici o gergo tecnico, tranne quello che l’oggetto mostrerebbe davvero (ERR sul Discman, NO CD).
-- **Prezzi.** Scritti “2,99 euro” o “2,99 al mese”. Il simbolo dell’euro non c’è nel carattere.
+- **Prezzi.** Scritti “2,99 euro” o “2,99 al mese”. Il simbolo dell’euro si usa solo nei testi degli altri, come le notifiche.
+- **Testi degli altri.** Nomi e messaggi si scrivono come sono, mai tradotti. Le faccine diventano kaomoji, le altre emoji icone piccole a un solo inchiostro. Mai un punto interrogativo al posto di un segno.
 - **Niente punti esclamativi.** Il tono resta calmo, l’ironia sta nei contenuti.
 - **Lo spacciatore.** È la guida che racconta il mondo di Analog in modo indiretto, come Leshy in Inscryption. Ogni battuta è una provocazione sul contesto (la scrivania piccola, una cosa alla volta, la luce che costa), mai un commento sull’utente. Battute diverse a ogni visita.
 - **La domanda.** “How much does it cost to feel something?” resta in inglese in tutte le lingue, è il titolo del progetto.
@@ -122,7 +123,7 @@ Ogni modifica passa questi controlli prima di arrivare sul telefono.
 - [ ] Ogni tocco ha un riscontro entro 100 ms e un’area di almeno 24 pixel
 - [ ] Suggerimento breve, una volta sola, con la mano sul gesto vero
 - [ ] Testo in italiano e in inglese
-- [ ] Al buio funziona ancora
+- [ ] Al buio si vede solo ciò che ha luce sua, e lettere, chiamate, sveglia e app dal PC restano usabili
 - [ ] Provato su S22, telefono corto e tablet
 - [ ] test5.py passa, nessun errore in console
 - [ ] CHANGELOG, nota Obsidian e prototipo aggiornati
