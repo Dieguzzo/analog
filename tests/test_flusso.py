@@ -40,5 +40,10 @@ async def main():
         await drag(140,200,140,224); await pg.wait_for_timeout(1800)
         cam=await ev('__S.camX'); await tap(219-cam,235); await pg.wait_for_timeout(600); cam=await ev('__S.camX'); await tap(219-cam,235); await pg.wait_for_timeout(1100)
         a0=await ev('CK.alarm'); await tap(60,230); a1=await ev('CK.alarm'); ok(a0==a1,'toccare il quadrante non sposta la sveglia')
+        await ev("goRoom()"); await pg.wait_for_timeout(900); await ev("goView('hourglass')"); await pg.wait_for_timeout(1100)
+        import math
+        await pg.mouse.move(X(150),Y(173)); await pg.mouse.down()
+        for i in range(1,43): await pg.mouse.move(X(90+60*math.cos(i*0.16)),Y(173+60*math.sin(i*0.16))); await pg.wait_for_timeout(16)
+        await pg.mouse.up(); await pg.wait_for_timeout(1100); ok(await ev('HGL.t0!==null&&HGR.prev===0&&HGR.rest===null'),'clessidra girata, parte e torna dritta')
         print('errors',errs[:5]); await b.close()
 asyncio.run(main())

@@ -13,11 +13,15 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 - Hints are seen once and remembered; Settings > Hints shows them again. Purchases are kept for a month.
 - The hourglass turns with one clear gesture: a full turn of the phone, or a full circle of the finger around it. Its timer is Analog's own, one at a time, and rings with the screen off.
 ### Changed
+- The alarm is written on a paper tag lit by the candle, no longer cut by the bottom of the screen; on and off are ringed in red pencil.
 - The hourglass up close is the hourglass of the room (round wooden caps, dark rods, conical glass, candle light), without the display; minutes are paper tags on the desk.
 - The board of offers is lit by the candle like the rest of the room.
 - The CD drawer is seen from straight above like the rest of the view: shut, only the top of its front and the handle stick out from under the desk; pulled, you see the tops of its walls and the floor around it.
 - Back is again at the bottom left under the centred hint (variants B to F can be tried with ?indietro=).
 ### Fixed
+- The disc stays in the well of the Discman, and starts to spin, while the lid closes; before, it vanished as soon as you let it go.
+- A CD case taken out of the drawer lies in front of the drawer instead of under its edge.
+- The hourglass comes to rest upright after its turn instead of staying crooked.
 - Putting the phone face down anywhere no longer starts a timer.
 - Taps during the flip of the CD pile are no longer lost; rubbing a disc no longer pulls it out of the case.
 - Old hints that spoke of a tab at the top, of cartridges and of a yellow knob.
