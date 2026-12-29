@@ -4,6 +4,17 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+- The room fills the whole screen, also under the camera hole.
+- Start menu with a search field: type and your apps appear by name. Settings, notifications, all apps, renew and switch off.
+- The calendar on the wall opens your calendar app.
+- The Braun clock sets the phone's real alarm when you leave it.
+- In-app updates: the Start button blinks when a new build is out, "Aggiorna Analog" downloads and installs it.
+
+### Changed
+- The CD drawer is closed, with a brass pull and a label.
+- The flame in the app icon is centred.
+
 ## [0.1.0] - 2026-12-29
 
 First Android build.
