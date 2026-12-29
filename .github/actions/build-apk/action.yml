@@ -4,7 +4,10 @@ inputs:
   channel: { description: stable or nightly, required: true }
   version-name: { description: version shown in the app, required: true }
   version-code: { description: increasing integer, required: true }
-  keystore-b64: { description: base64 keystore from secrets, required: false, default: '' }
+  keystore-b64: { description: signing keystore in base64, from the secrets, required: false, default: '' }
+  keystore-password: { description: keystore password, from the secrets, required: false, default: '' }
+  key-alias: { description: key alias, from the secrets, required: false, default: '' }
+  key-password: { description: key password, from the secrets, required: false, default: '' }
 runs:
   using: composite
   steps:
@@ -19,8 +22,23 @@ runs:
       shell: bash
       env:
         KS: ${{ inputs.keystore-b64 }}
+        KSP: ${{ inputs.keystore-password }}
+        KA: ${{ inputs.key-alias }}
+        KP: ${{ inputs.key-password }}
       run: |
-        if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/analog.jks"; echo "ANALOG_KEYSTORE_FILE=$RUNNER_TEMP/analog.jks" >> "$GITHUB_ENV"; else echo "No signing secrets, using the debug key"; fi
+        if [ -z "$KS" ]; then echo "No signing secrets, using the debug key"; exit 0; fi
+        # tolerate spaces and line breaks picked up while copying the secret
+        printf '%s' "$KS" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/analog.jks" || { echo "::error::ANALOG_KEYSTORE_B64 is not valid base64, copy it again whole"; exit 1; }
+        KSP="$(printf '%s' "$KSP" | tr -d '\r\n')"; KA="$(printf '%s' "$KA" | tr -d ' \r\n')"; KP="$(printf '%s' "$KP" | tr -d '\r\n')"
+        [ -z "$KA" ] && KA=analog; [ -z "$KP" ] && KP="$KSP"
+        keytool -list -keystore "$RUNNER_TEMP/analog.jks" -storepass "$KSP" -alias "$KA" >/dev/null 2>&1 || { echo "::error::The keystore does not open with ANALOG_KEYSTORE_PASSWORD and ANALOG_KEY_ALIAS, check those two secrets (no spaces before or after)"; exit 1; }
+        {
+          echo "ANALOG_KEYSTORE_FILE=$RUNNER_TEMP/analog.jks"
+          echo "ANALOG_KEYSTORE_PASSWORD=$KSP"
+          echo "ANALOG_KEY_ALIAS=$KA"
+          echo "ANALOG_KEY_PASSWORD=$KP"
+        } >> "$GITHUB_ENV"
+        echo "Signing with the Analog key"
     - name: Build
       shell: bash
       working-directory: android

@@ -20,12 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/build-apk
-        env:
-          ANALOG_KEYSTORE_PASSWORD: ${{ secrets.ANALOG_KEYSTORE_PASSWORD }}
-          ANALOG_KEY_ALIAS: ${{ secrets.ANALOG_KEY_ALIAS }}
-          ANALOG_KEY_PASSWORD: ${{ secrets.ANALOG_KEY_PASSWORD }}
         with:
           keystore-b64: ${{ secrets.ANALOG_KEYSTORE_B64 }}
+          keystore-password: ${{ secrets.ANALOG_KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.ANALOG_KEY_ALIAS }}
+          key-password: ${{ secrets.ANALOG_KEY_PASSWORD }}
           channel: nightly
           version-name: nightly-${{ github.run_number }}-${{ github.sha }}
           version-code: ${{ github.run_number }}
