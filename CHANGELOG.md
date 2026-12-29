@@ -5,6 +5,21 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 ## [Unreleased]
 
 ### Added
+- Dust you can see on the CDs (haze, specks, a fingerprint, a hair) and wipe off with the finger, with a cloth sound; a dirty disc makes the Discman read ERR and skip, and you get it back.
+- The candle is one a day: a new one every morning from 5:00, it lasts about three hours of screen plus the rituals, and it is remembered when the app restarts. Under 20% the flame gets short and gutters.
+- Hints are seen once and remembered; Settings > Hints shows them again. Purchases are kept for a month.
+- The hourglass turns with one clear gesture: a full turn of the phone, or a full circle of the finger around it. Its timer is Analog's own, one at a time, and rings with the screen off.
+### Changed
+- The hourglass up close is the hourglass of the room (round wooden caps, dark rods, conical glass, candle light), without the display; minutes are paper tags on the desk.
+- The board of offers is lit by the candle like the rest of the room.
+- The CD drawer is a box with sides; with the drawer shut you see the floor and the legs of the desk.
+- Back is again at the bottom left under the centred hint (variants B to F can be tried with ?indietro=).
+### Fixed
+- Putting the phone face down anywhere no longer starts a timer.
+- Taps during the flip of the CD pile are no longer lost; rubbing a disc no longer pulls it out of the case.
+- Old hints that spoke of a tab at the top, of cartridges and of a yellow knob.
+
+### Earlier
 - The hourglass up close: choose 1, 3, 5, 10 or 25 minutes, tap it or turn the phone to turn it, the time is written on the glass, it vibrates at the end and also sets the phone's timer.
 - Settings on the computer: sounds, reduced motion, weather, door, plant, phone settings, Home screen, check for updates.
 - Update window with what is new, "Più tardi" and "Aggiorna", and a progress bar while it downloads.

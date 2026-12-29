@@ -417,13 +417,17 @@ public class MainActivity extends Activity {
             start(i);
         }
 
-        /** The hourglass sets the phone's own timer too, so it rings even with the screen off. */
+        /** The hourglass has its own timer: one at a time, replaced when you turn it again, rings with the screen off. */
         @JavascriptInterface
         public void setTimer(int seconds) {
             if (seconds < 1) return;
-            start(new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, seconds)
-                    .putExtra(AlarmClock.EXTRA_MESSAGE, "Clessidra").putExtra(AlarmClock.EXTRA_SKIP_UI, true));
+            Hourglass.schedule(MainActivity.this, seconds);
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+                runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77));
         }
+
+        @JavascriptInterface
+        public void cancelTimer() { Hourglass.cancel(MainActivity.this); }
 
         @JavascriptInterface
         public void dismissAlarm() {
