@@ -16,10 +16,12 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 
 - Letters follow the finger: swipe left for the next, right for the previous, tap the dots to jump. Swipe in from the left edge to go back.
 
-- The floppy box: tap the shelf twice and you hold your floppies, swipe through them, tap one to open its app. One floppy, one app: an empty one is burned with the app you choose (it goes into drive A:, takes time and wax, then you write the label); hold a floppy to format it.
+- Floppies, in the room: tap the shelf twice and you pull them out in front of you, swipe through them, tap one and it goes into the computer, which opens its app. One floppy, one app: an empty one asks if you want to load an app on it, goes into the computer and the computer copies the program you choose, with time and wax. Hold a floppy to erase it.
+- The CD drawer is a drawer: pull the handle (or tap it) and it slides out, with a wooden bottom, a front and four more CDs. The Discman lid opens with a tap.
 - Phones with other proportions: the room stays whole and the bands around it take the colour of its edges.
 
 ### Changed
+- The back tab is the same tab as before, in the middle of the left edge; hints are centred again.
 - Softer, plastic sound when you flip the CD cases.
 - Higher contrast for secondary text, "Apri" is the main button of a letter.
 - The back tab is at the bottom left, where the thumb is (on the computer above the clock).

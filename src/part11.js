@@ -13,10 +13,11 @@ function applySound(){try{if(!AC)return;if(SET.sound){if(AC.state==='suspended')
 if(!SET.calm&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&LS('calm',null)===null)SET.calm=true;
 
 // ---------- back tab where the thumb is: bottom left (on the computer, above the clock of the taskbar) ----------
-function backRect(){return S.view==='pc'&&S.pc==='on'?[140,352,177,372]:[2,356,38,388];}
-backTab=function(out){const s=new RGB(W,H,out),[x0,y0,x1,y1]=backRect();s.dim(x0+2,y0+2,x1+2,y1+2,0.45);s.bevel(x0,y0,x1,y1);
-  const cx=(x0+x1)>>1,cy=(y0+y1)>>1,c=PW.tx;for(let i=0;i<5;i++){s.p(cx-2+i,cy-i,c);s.p(cx-1+i,cy-i,c);s.p(cx-2+i,cy+i,c);s.p(cx-1+i,cy+i,c);}};
-hitBack=(x,y)=>{if(!backVisible())return false;const [x0,y0,x1,y1]=backRect();return x>=x0-6&&x<=x1+6&&y>=y0-8&&y<=H;};
+function backRect(){return [0,176,14,214];}
+// the same tab as before (the one that was at the top), turned on its side, in the middle of the left edge: thumb and the back swipe are both there
+backTab=function(out){const s=new RGB(W,H,out),[x0,y0,x1,y1]=backRect(),cx=(x0+x1)>>1,cy=(y0+y1)>>1,c=PW.tx;s.bevel(x0-3,y0,x1,y1);
+  for(let i=0;i<4;i++){s.p(cx-2+i,cy-i,c);s.p(cx-2+i,cy+i,c);s.p(cx-1+i,cy-i,c);s.p(cx-1+i,cy+i,c);}};
+hitBack=(x,y)=>{if(!backVisible())return false;const [x0,y0,x1,y1]=backRect();return x<=x1+14&&y>=y0-16&&y<=y1+16;};
 
 // ---------- who touched last, for hints that come back after a while ----------
 S.lastIn=0;addEventListener('pointerdown',()=>{S.lastIn=performance.now()/1000;},true);

@@ -5,7 +5,7 @@ function prepSpot(){SPOT=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x
 function blitRect(buf,spr,x0,y0,w,h){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const sx=Math.floor(x/w*spr.w),sy=Math.floor(y/h*spr.h),k=(sy*spr.w+sx)*4;if(!spr.d[k+3])continue;const X=x0+x,Y=y0+y;if(X<0||Y<0||X>=W||Y>=H)continue;const j=(Y*W+X)*3;buf[j]=spr.d[k];buf[j+1]=spr.d[k+1];buf[j+2]=spr.d[k+2];}}
 function discCached(r,ang,label,dust){const key=r+'_'+Math.round(ang*8)%50+'_'+label+'_'+dust;if(!MB.disc[key])MB.disc[key]=discSprite(r,Math.round(ang*8)/8,label,dust);return MB.disc[key];}
 function renderMusic(t,out){
-  const lidOpen=MS.mode==='drag'||(MS.mode==='open'&&MS.lid)||(MS.ejectT&&t<MS.ejectT);const base=lidOpen?MB.open:MB.closed;out.set(base);
+  const lidOpen=MS.mode==='drag'||(MS.mode==='open'&&MS.lid)||(MS.mode==='pile'&&MS.lid)||(MS.ejectT&&t<MS.ejectT);const base=lidOpen?MB.open:MB.closed;out.set(base);
   if(MS.lidWas!==lidOpen){if(MS.lidWas!==undefined){MS.lidT=t;SFX.lid();}MS.lidWas=lidOpen;}
   {const p=(t-(MS.lidT||-9))/0.22;if(p<1){const prev=lidOpen?MB.closed:MB.open;for(let y=0;y<EDGE;y++)for(let x=0;x<W;x++)if(bay(x,y)>=p){const j=(y*W+x)*3;out[j]=prev[j];out[j+1]=prev[j+1];out[j+2]=prev[j+2];}}}
   const slide=MS.slide;

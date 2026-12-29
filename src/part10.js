@@ -26,6 +26,7 @@ function drawOSFull(t){const s=new RGB(W,H);s.fill(0,0,W-1,H-1,PW.desk);
     s.fill(px0+10,py0+20,px0+21,py0+31,PW.ic3);s.fill(px0+15,py0+22,px0+16,py0+27,PW.hi);s.fill(px0+15,py0+29,px0+16,py0+30,PW.hi);
     s.txt7(px0+30,py0+20,'Il tuo attrito',PW.tx);s.txt7(px0+30,py0+31,'scade tra '+(S.life<0.3?'1 giorno':'3 giorni'),PW.tx);
     s.bevel(px0+10,py1-26,px0+70,py1-8);s.txt7(px0+40-tw7('Rinnova')/2,py1-21,'Rinnova',PW.tx);s.bevel(px1-70,py1-26,px1-10,py1-8);s.txt7(px1-40-tw7('Più tardi')/2,py1-21,'Più tardi',PW.tx);}
+  if(PCV.burn)drawBurn(s,t);
   if(PCV.settings)drawSettings(s,t);
   if(PCV.upd)drawUpd(s,t);
   if(PCV.start)drawStart(s,t);
@@ -37,6 +38,7 @@ function renderPCFull(t,out){if(PCV.zT===null)PCV.zT=t;const F=drawOSFull(t).d,p
 function tapPCFull(x,y,t){if((t-(PCV.zT||t))<0.45)return;
   if(PCV.start){tapStart(x,y,t);return;}
   if(y>=PCF.task&&x<=48){PCV.start=true;UI.seen.start=true;SFX.click();if(ANDROID&&(!UPD.lastCheck||t-UPD.lastCheck>60)){UPD.lastCheck=t;try{AnalogAndroid.checkUpdate();}catch(e){}}return;}
+  if(PCV.burn){tapBurn(x,y,t);return;}
   if(PCV.upd){tapUpd(x,y,t);return;}
   if(PCV.settings){tapSettings(x,y,t);return;}
   if(PCV.app){if(t-PCV.app.t0>=2.4&&x>=140&&y>=16&&y<=46){PCV.app=null;SFX.click();}return;}
@@ -72,10 +74,10 @@ function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
 function wrap7(txt,w){const out=[];let line='';for(const word of txt.split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)>w&&line){out.push(line);line=word;}else line=tr;}if(line)out.push(line);return out;}
 function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t;}if(!TH.txt)return;
   const a=clamp((t-TH.t0-0.5)/0.5,0,1);if(a<=0)return;const breath=0.6+0.4*(0.5+0.5*Math.cos((t-TH.t0-0.5)*2.2));
-  const mb=S.view==='pc'&&S.pc==='on'?17:0,knockShake=S.view==='room'&&S.knock&&!S.knock.done&&((t-S.knock.t0)%2.6)<0.6?1:0,lines=wrap7(TH.txt,S.view==='pc'?160:96),y0=H-mb-lines.length*11-7;
+  const mb=S.view==='pc'&&S.pc==='on'?17:0,knockShake=S.view==='room'&&S.knock&&!S.knock.done&&((t-S.knock.t0)%2.6)<0.6?1:0,lines=wrap7(TH.txt,150),y0=H-mb-lines.length*11-7;
   for(let y=y0-12;y<H-mb;y++){const k=clamp((y-(y0-12))/14,0,1)*0.85*a;for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.22;out[j+1]*=0.22;out[j+2]*=0.22;}}
   const al=a*breath,c=[246,236,210];
-  lines.forEach((l,i)=>{const lx=Math.round((S.view==='pc'?90:100)-tw7(l)/2),ly=y0+i*11;glyphs7(l,(px,py)=>{if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+c[0]*al;out[j+1]=out[j+1]*(1-al)+c[1]*al;out[j+2]=out[j+2]*(1-al)+c[2]*al;},lx,ly);});}
+  lines.forEach((l,i)=>{const lx=Math.round(90-tw7(l)/2),ly=y0+i*11;glyphs7(l,(px,py)=>{if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+c[0]*al;out[j+1]=out[j+1]*(1-al)+c[1]*al;out[j+2]=out[j+2]*(1-al)+c[2]*al;},lx,ly);});}
 function uiTick(t){if(S.view!=='pc'){PCV.zT=null;PCV.start=false;}if(!PCV.start||S.view!=='pc')placeQ(false);
   // someone knocks at the door: the first time after half a minute in the room, then again every few minutes
   if(S.view==='room'&&!S.trans&&S.life>0){if(S.roomSince===undefined)S.roomSince=t;

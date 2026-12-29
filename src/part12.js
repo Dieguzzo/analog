@@ -103,4 +103,4 @@ function tapUpd(x,y,t){const x0=12,y0=112,x1=168,y1=262;if(hitClose(x,y,x1-2,y0+
   if(y<y0||y>y1){PCV.upd=false;}}
 {const _ht=hintText;hintText=function(t){if(S.view==='pc'&&(PCV.settings||PCV.upd))return null;return _ht(t);};}
 
-{const _bv=backVisible;backVisible=function(){if(S.view==='pc'&&PCV.start)return false;return _bv();};}
+{const _bv=backVisible;backVisible=function(){if(S.view==='pc'&&(PCV.start||PCV.settings||PCV.upd))return false;return _bv();};}

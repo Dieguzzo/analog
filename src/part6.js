@@ -63,7 +63,7 @@ cv.addEventListener('pointermove',e=>{if(!P)return;const [x,y]=toInt(e);const t=
   if(S.view==='music'&&!S.trans){
     if(MS.mode==='drag'){MS.disc.x=x;MS.disc.y=y;}
     if(MS.press&&Math.hypot(dx,dy)>8)MS.press=null;
-    if(MS.mode==='pile'&&MS.front===null&&!MS.win&&P.y0>EDGE&&dy<-18&&!P.flipped){MS.mode='flip';MS.flipT=t;P.flipped=true;UI.seen.pile=true;HABIT.flip=(HABIT.flip||0)+1;SFX.drawer();}
+    if(MS.mode==='pile'&&MS.front===null&&!MS.win&&P.y0>EDGE&&dy<-18&&!P.flipped&&(typeof drawerOpen!=='function'||drawerOpen())){MS.mode='flip';MS.flipT=t;P.flipped=true;UI.seen.pile=true;HABIT.flip=(HABIT.flip||0)+1;SFX.drawer();}
     if(P.y0<40&&dy>50&&!P.back){P.back=true;goBack();}}
   P.x=x;P.y=y;P.lastX=x;P.lastT=t;});
 cv.addEventListener('pointerup',e=>{if(!P)return;const [x,y]=toInt(e);const t=performance.now()/1000;const tap=!P.moved&&t-P.t0<0.5;
