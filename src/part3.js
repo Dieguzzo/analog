@@ -44,7 +44,7 @@ function renderRoom(t,out){
   P(ROOM.flameX,ROOM.candleTop-2,[40,30,30]);P(ROOM.flameX,ROOM.candleTop-1,[40,30,30]);
   {const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);for(let y=224;y<228;y++)for(let x=150;x<154;x++)P(x,y,c);}
   if(S.playing){P(38,247,[120,255,120]);P(39,247,[120,255,120]);}
-  if(isNight()){for(const [x,y] of [[86,20],[100,44],[150,12],[172,34],[92,100],[178,112],[112,88],[162,56],[142,122],[120,30]])P(x,y,[200,200,230]);for(let y=14;y<20;y++)for(let x=104;x<110;x++)P(x,y,[230,226,200]);}
+  if(isNight()){for(const [x,y] of [[86,20],[100,44],[150,12],[172,34],[92,100],[178,112],[112,88],[162,56],[142,122],[120,30]])P(x,y,[200,200,230]);for(let y=14;y<20;y++)for(let x=104;x<110;x++)P(x,y,[230,226,200]);}cloudsFx(P,t);
   hourglassOverlay(t,P);
   // PC screen: off (standby), booting, on
   const os=pcScreen(t,F&&F.id==='pc'&&ft>0.6);const dimS=(F&&F.id!=='pc'&&ft>0)?(1-0.55*ft):1;
@@ -95,8 +95,16 @@ function phonesFx(out,t,cam,fl){const lit=S.life>0?fl:0,phi=0.45*Math.sin(t*0.55
   const px=76-cam,py=284,L=24;const P=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||x>=W||y<0||y>=H)return;const j=(y*W+x)*3;out[j]=col[0];out[j+1]=col[1];out[j+2]=col[2];};
   const cord=[26,22,22],band=[120+40*lit,118+40*lit,112+30*lit],cup=[30,26,26];for(let k=0;k<=L;k++)P(px,py+k,cord);
   const cups=[-1,1].map(side=>({side,x:px+side*9*c,depth:side*sn})).sort((a,b)=>a.depth-b.depth);
+  {const ox=Math.round(4+3*sn),oy=3;for(let y=py+L+2;y<=py+L+34;y++)for(let x=px-16;x<=px+18;x++){const dx=(x-px-ox)/(10*Math.abs(c)+5),dy=(y-(py+L+14+oy))/14;if(dx*dx+dy*dy>1||bay(x,y)>0.6)continue;if(x<0||x>=W||y<0||y>=H)continue;const j=(y*W+x)*3;out[j]*=0.55;out[j+1]*=0.55;out[j+2]*=0.6;}}
   for(let a=0;a<=180;a+=2){const an=a*Math.PI/180;P(px+Math.cos(an)*12*c,py+L+20+Math.sin(an)*12,band);}
   for(const q of cups){for(let k=0;k<=8;k++)P(px+(q.x-px)*k/8,py+L+k*0.6,cord);
     const w=Math.max(2,Math.round(6*(0.55+0.45*Math.abs(c)))),lf=0.75+0.35*(q.depth+1)/2*(0.6+0.4*lit);
     for(let dy=-9;dy<=9;dy++)for(let dx=-w;dx<=w;dx++){const d=(dx/w)**2+(dy/9)**2;if(d>1)continue;const side=(dx*q.side*c<0)?0.8:1;const base=(dx+dy)&1?[150,64,34]:[118,48,26];P(q.x+dx,py+L+12+dy,base.map(v=>Math.min(255,v*lf*side+20*lit)));}
     const ex=q.x-q.side*Math.round(w*0.55);for(let dy=-4;dy<=4;dy++){P(ex,py+L+12+dy,cup);}}}
+
+// slow clouds behind the window, pixel-art style: flat bottoms, three tones (lit top, body, shadowed underside), dithered between tones
+const CLOUDS=[{y:30,sp:0.35,off:0,puffs:[[0,0,9],[10,-4,11],[22,0,8],[-9,3,6],[30,3,5]]},{y:92,sp:0.22,off:70,puffs:[[0,0,7],[8,-3,8],[17,0,6],[-6,2,4]]},{y:58,sp:0.5,off:140,puffs:[[0,0,6],[7,-2,7],[14,1,5]]}];
+function cloudsFx(P,t){const night=isNight(),T=night?[[110,118,150],[70,76,108],[44,48,78]]:[[255,255,255],[226,232,244],[178,190,214]];
+  for(const c of CLOUDS){const span=110+80,cx=76-40+((t*c.sp+c.off)%span);
+    for(const [dx,dy,r] of c.puffs)for(let y=c.y+dy-r;y<=c.y+4;y++)for(let x=cx+dx-r;x<=cx+dx+r;x++){const X=Math.round(x),Y=Math.round(y);if(X<76||X>186||Y<0||Y>140)continue;const m=room.m[Y*RW_+X];if(m!==24&&m!==21)continue;
+      const d=Math.hypot(x-(cx+dx),y-(c.y+dy));if(d>r)continue;const v=(y-(c.y+dy-r))/(r+4+r*0.2),b=bay(X,Y)*0.25;const tone=v+b<0.38?0:v+b<0.72?1:2;P(X,Y,T[tone]);}}}

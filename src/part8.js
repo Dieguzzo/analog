@@ -23,7 +23,7 @@ function logoBlit(s,cx,cy,col,t,lit,k,lcol){const L=new RGB(48,16),KEY=[1,2,3];L
   const x0=Math.round(cx-24*k),y0=Math.round(cy-10*k);for(let y=0;y<16;y++)for(let x=0;x<48;x++){const j=(y*48+x)*3;if(L.d[j]===1&&L.d[j+1]===2&&L.d[j+2]===3)continue;s.fill(x0+x*k,y0+y*k,x0+x*k+k-1,y0+y*k+k-1,[L.d[j],L.d[j+1],L.d[j+2]]);}}
 const PORTA=(()=>{try{const m=location.search.match(/porta=(dentro|fuori)/);return m?m[1]:'fuori';}catch(e){return 'fuori';}})();
 const TARGA=(()=>{try{const m=location.search.match(/targa=(scura|ottone|incisa|cartellino)/);return m?m[1]:'incisa';}catch(e){return 'incisa';}})();
-const LOGO_C=[90,87],INTRO=5.0,ENTRY=(()=>{try{const m=location.search.match(/ingresso=(prospettiva|porta|spiraglio|spioncino|1bit)/);return m?m[1]:'prospettiva';}catch(e){return 'prospettiva';}})(); // centre of the logo on the plate
+const LOGO_C=[90,87],INTRO=5.0,ENTRY=(()=>{try{const m=location.search.match(/ingresso=(prospettiva|prosp_dither|prosp_buio|porta|spiraglio|spioncino|1bit)/);return m?m[1]:'prospettiva';}catch(e){return 'prospettiva';}})(); // centre of the logo on the plate
 // the person behind the door is drawn like a photo (soft light, real proportions) and then given the same pixel treatment as the album covers
 const PEEPC={};
 function peepColor(v,x,y){const lamp=Math.max(0,1-Math.hypot(x-90,y-14)/150);let c;
@@ -93,17 +93,20 @@ function renderPeep(t,out,s){s.dim(0,0,W-1,H-1,0.15);const v=DOOR.override||VISI
   s.txt7(44,cy0+5,v.who,PW.tx);s.txt7(44,cy0+17,v.app+' · '+v.time,[130,120,104]);s.txt7(28,cy0+27,v.msg,PW.tx);
   if(!DOOR.override)for(let i=0;i<VISIT.length;i++)s.fill(84+i*8,cy0+46,87+i*8,cy0+49,i===DOOR.pi%VISIT.length?[240,230,206]:[110,100,86]);}
 function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
-  if(DOOR.openT!==null){const mode=doorKind()==='dentro'?'girati':ENTRY,dur=mode==='porta'?0.9:mode==='girati'?1.1:mode==='prospettiva'?1.7:1.5,p=clamp((t-DOOR.openT)/dur,0,1);renderRoom(t,out);const keep=new Float32Array(out);out.set(MDOOR.base);doorLogo(s,t);
+  if(DOOR.openT!==null){const mode=doorKind()==='dentro'?'girati':ENTRY,dur=mode==='porta'?0.9:mode==='girati'?1.1:mode.startsWith('prosp')?1.7:1.5,p=clamp((t-DOOR.openT)/dur,0,1);renderRoom(t,out);const keep=new Float32Array(out);out.set(MDOOR.base);doorLogo(s,t);
     const put=(x,y,src)=>{const j=(y*W+x)*3;out[j]=src[j];out[j+1]=src[j+1];out[j+2]=src[j+2];};
     if(mode==='porta'){for(let y=38;y<=377;y++)for(let x=18;x<=162;x++)put(x,y,keep);
       const w=Math.max(1,Math.round(144*Math.cos(p*Math.PI/2)));for(let y=38;y<=377;y++)for(let x=0;x<w;x++){const sx=18+Math.floor(x/w*144),j=(y*W+sx)*3,k=(y*W+18+x)*3,sh=0.75+0.25*(1-p);out[k]=MDOOR.base[j]*sh;out[k+1]=MDOOR.base[j+1]*sh;out[k+2]=MDOOR.base[j+2]*sh;}}
-    else if(mode==='prospettiva'){ // the door swings away in perspective, candle light spills out, then you walk through the doorway
-      const ph=clamp(p/0.5,0,1),th=ease(ph)*1.35,C=new Float32Array(out),yc=200;
-      for(let y=38;y<=377;y++)for(let x=18;x<=162;x++){const sx=clamp(Math.floor((x-18)/144*180),0,W-1),sy=clamp(Math.floor((y-38)/339*390),0,H-1),j=(sy*W+sx)*3,k=(y*W+x)*3;C[k]=keep[j];C[k+1]=keep[j+1];C[k+2]=keep[j+2];}
+    else if(mode.startsWith('prosp')){ // the door swings away in perspective, candle light spills out, then you walk through the doorway
+      const ph=clamp(p/0.5,0,1),th=ease(ph)*1.35,C=new Float32Array(out),yc=200,I=new Uint8Array(W*H);
+      for(let y=38;y<=377;y++)for(let x=18;x<=162;x++){const sx=clamp(Math.floor((x-18)/144*180),0,W-1),sy=clamp(Math.floor((y-38)/339*390),0,H-1),j=(sy*W+sx)*3,k=(y*W+x)*3;C[k]=keep[j];C[k+1]=keep[j+1];C[k+2]=keep[j+2];I[y*W+x]=1;}
       const xe=18+144*Math.cos(th),f=1-0.22*Math.sin(th),sh=1-0.45*Math.sin(th);
       for(let x=18;x<=Math.max(18,Math.round(xe));x++){const u=(x-18)/Math.max(1,xe-18),sx=Math.round(18+u*144),yt=38+((yc-(yc-38)*f)-38)*u,yb=377+((yc+(377-yc)*f)-377)*u;
-        for(let y=Math.round(yt);y<=Math.round(yb);y++){const sy=Math.round(38+(y-yt)/(yb-yt)*339),j=(sy*W+clamp(sx,0,W-1))*3,k=(y*W+x)*3;const edge=x>=Math.round(xe)-1;C[k]=MDOOR.base[j]*sh*(edge?0.5:1);C[k+1]=MDOOR.base[j+1]*sh*(edge?0.5:1);C[k+2]=MDOOR.base[j+2]*sh*(edge?0.5:1);}}
+        for(let y=Math.round(yt);y<=Math.round(yb);y++){const sy=Math.round(38+(y-yt)/(yb-yt)*339),j=(sy*W+clamp(sx,0,W-1))*3,k=(y*W+x)*3;const edge=x>=Math.round(xe)-1;I[y*W+x]=0;C[k]=MDOOR.base[j]*sh*(edge?0.5:1);C[k+1]=MDOOR.base[j+1]*sh*(edge?0.5:1);C[k+2]=MDOOR.base[j+2]*sh*(edge?0.5:1);}}
       for(let y=378;y<H;y++)for(let x=0;x<W;x++){const k=clamp(1-Math.abs(x-(18+xe)/2)/90-(y-378)/16,0,1)*Math.sin(th)*0.7;if(bay(x,y)<k){const j=(y*W+x)*3;C[j]=Math.min(255,C[j]*1.7+40);C[j+1]=Math.min(255,C[j+1]*1.5+26);C[j+2]=C[j+2]*1.1+6;}}
+      const q2=p<0.5?0:ease((p-0.5)/0.5);
+      if(mode==='prosp_dither'){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,k=i*3;if(I[i]){if(bay(x,y)>=q2*1.2){const l=(C[k]*.3+C[k+1]*.55+C[k+2]*.15)/255,on=l>bay(x,y)*0.55;C[k]=on?232:18;C[k+1]=on?222:15;C[k+2]=on?196:18;}}else if(bay(x,y)<ph*0.85){C[k]*=0.12;C[k+1]*=0.12;C[k+2]*=0.14;}}}
+      else if(mode==='prosp_buio'){for(let i=0;i<W*H;i++){const k=i*3,f=I[i]?0.45+0.55*Math.max(ph*0.4,q2):1-0.75*ph;C[k]*=f;C[k+1]*=f;C[k+2]*=f;}}
       if(p<0.5){out.set(C);}
       else{const q=ease((p-0.5)/0.5),zx=1+q*0.25,zy=1+q*0.15,dc=207.5+(195-207.5)*q;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const sx=clamp(Math.round(90+(x-90)/zx),0,W-1),sy=clamp(Math.round(207.5+(y-dc)/zy),0,H-1),j=(sy*W+sx)*3,k=(y*W+x)*3;
           const fin=bay(x,y)<(q-0.75)*4;const src=fin?keep:C,jj=fin?k:j;out[k]=src[jj];out[k+1]=src[jj+1];out[k+2]=src[jj+2];}}}

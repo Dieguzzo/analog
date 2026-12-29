@@ -54,10 +54,13 @@ function buildRoom(life){
   r.box(246,60,294,150,46);r.box(251,66,272,92,17);r.rect(254,70,268,72,16);r.rect(254,76,264,77,18);r.box(276,70,290,98,36);r.rect(279,88,287,92,16);r.box(255,100,287,122,23);r.rect(258,104,276,106,16);r.box(262,128,290,144,17);r.rect(265,132,280,133,18);
   for(const [x,y] of [[261,67],[283,71],[271,101],[276,129]])r.set(x,y,16,0);
   // PC (style chosen with ?pc=, see the comparison sheet)
-  const PCST=(()=>{try{const m=location.search.match(/pc=(attuale|a|b|c)/);return m?m[1]:'attuale';}catch(e){return 'attuale';}})();ROOM.pcst=PCST;
+  const PCST=(()=>{try{const m=location.search.match(/pc=(attuale|a|b|c|mac)/);return m?m[1]:'attuale';}catch(e){return 'attuale';}})();ROOM.pcst=PCST;
   if(PCST==='a'){ // compact all-in-one: screen on top, floppy slot and vents below, small feet, no neck
     r.box(68,128,168,250,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);r.orow(70,166,218,-1);r.orow(70,166,219,1);
     for(let x=78;x<104;x+=3)r.rect(x,226,x+1,244,11);r.rect(118,232,152,234,45);r.orow(118,152,235,1);r.box(147,221,156,230,10,true);r.rect(72,251,78,253,11);r.rect(158,251,164,253,11);}
+  else if(PCST==='mac'){ // first-Mac-like all-in-one: tall beige box, small screen set high, floppy slot low on the right, no feet
+    r.box(70,116,166,252,10);r.orow(72,164,118,1);r.rect(76,128,160,212,11);r.rect(79,139,158,211,12);r.rect(76,128,160,136,10);r.orow(76,160,136,-1);
+    r.rect(122,232,152,234,45);r.orow(122,152,235,1);r.rect(146,236,150,237,11);r.box(84,238,92,244,10,true);r.orow(70,166,250,-1);}
   else if(PCST==='b'){ // CRT on a tilt-and-swivel base: a separate round foot under the body, a shadow gap between them
     r.box(66,126,170,236,31);r.box(68,128,168,234,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);
     for(let x=86;x<142;x+=4)r.rect(x,221,x+1,229,11);r.box(147,220,156,229,10,true);
@@ -71,7 +74,6 @@ function buildRoom(life){
     r.box(100,237,136,250,10);r.orow(100,136,237,-2);r.box(90,250,146,255,10);}
   if(typeof prem==='function'&&prem('mamma')){r.box(72,132,94,152,36);for(const [a,b,y] of [[75,90,137],[75,86,141],[75,91,145]])r.line(a,y,b,y+1,18);}
   r.box(64,124,82,142,36);for(const y of [129,132,135,138])r.orow(67,78-(y%3),y,-1);r.box(156,182,172,198,48);for(const y of [187,190,193])r.orow(159,168,y,-1);
-  r.rect(72,262,162,272,13);r.orow(72,162,272,-2);for(let row=0;row<3;row++)for(let x=74+row;x<160;x+=4){r.set(x,264+row*3,null,1);r.set(x+1,264+row*3,null,1);}
 
   // Discman + headphones
   r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.line(42,250,52,256,18);r.line(52,256,64,258,18);r.ell(62,255,70,261,31);
@@ -104,9 +106,13 @@ function buildRoom(life){
   
   // re-draw desk-standing objects over the desk top edge
   r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);if(ROOM.pcst==='attuale')r.box(90,250,146,255,10);else if(ROOM.pcst==='b')r.ell(86,244,150,254,10);r.box(45,250,57,253,19);
-  // mouse pad lying on the desk (trapezoid = the desk plane), mouse with some height, cable back to the PC
-  for(let y=260;y<=274;y++){const k=(y-260)/14;r.rect(Math.round(204-k*4),y,Math.round(240+k*4),y,24);}r.orow(204,240,260,1);
-  r.ell(214,259,228,270,10);r.ell(215,259,227,264,10,false);r.line(221,259,221,263,11);r.set(218,261,null,1);r.line(221,259,219,255,18);r.line(219,255,166,254,18);
+  // keyboard (beige, early-Mac style): lies on the desk plane, so it is a trapezoid with a thin front face; grey keys in rows
+  for(let y=258;y<=272;y++){const k=(y-258)/14;r.rect(Math.round(74-k*5),y,Math.round(158+k*5),y,10);}r.orow(74,158,258,1);r.rect(69,273,163,275,10);r.orow(69,163,275,-2);r.orow(69,163,273,-1);
+  for(let row=0;row<4;row++){const y=260+row*3,k=(y-258)/14,x0=Math.round(77-k*5),x1=Math.round(155+k*5);for(let x=x0;x<=x1-3;x+=4){if(row===3&&x>x0+20&&x<x1-24)continue;r.rect(x,y,x+2,y+1,13);r.set(x,y,null,1);}}
+  {const y=269,k=(y-258)/14;r.rect(Math.round(97-k*5),y,Math.round(133+k*5),y+1,13);}
+  // mouse (beige box with one wide button), cable to the keyboard
+  r.rect(214,261,226,272,10);r.orow(214,226,261,1);r.rect(214,264,226,264,11);r.ocol(226,261,272,-1);r.rect(214,273,226,274,10);r.orow(214,226,274,-2);
+  r.line(220,261,218,256,18);r.line(218,256,190,256,18);r.line(190,256,163,262,18);
   // headphones cord on the desk top, the hanging part is drawn live in renderRoom (it swings)
   r.line(42,250,58,264,18);r.line(58,264,76,281,18);r.line(76,281,76,283,18);
   // CD drawer hanging under the desk top, pulled out a little: you see the CD cases inside
