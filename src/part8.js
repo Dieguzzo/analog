@@ -176,7 +176,7 @@ function renderMail(t,out,s){s.dim(0,0,W-1,H-1,0.3);if(ANDROID){drawLetter(s,t);
 function doorDown(x,y,t){DOOR.eat=false;if(S.introT!==undefined&&t-S.introT<INTRO){S.introT=t-INTRO;}
   if(DOOR.peep){if(DOOR.override){DOOR.peep=false;DOOR.override=null;DOOR.inside=false;S.knock.done=true;DOOR.eat=true;startTrans('room');return true;}
     if(Math.hypot(x-90,y-176)<84||y>200&&y<260){DOOR.pi++;UI.seen.peepnext=true;SFX.click();}else DOOR.peep=false;DOOR.eat=true;return true;}
-  if(DOOR.mail&&ANDROID){if(!tapLetter(x,y))DOOR.mail=false;DOOR.eat=true;return true;}
+  if(DOOR.mail&&ANDROID){NOTI.drag=true;DOOR.eat=true;return true;}
   if(DOOR.mail){if(x>=16&&x<=164&&y>=120&&y<=250){DOOR.pi++;UI.seen.peepnext=true;SFX.tear();}else DOOR.mail=false;DOOR.eat=true;return true;}
   if(doorKind()==='dentro'&&x>=110&&x<=166&&y>=180&&y<=220){DOOR.drag={x0:x,b0:DOOR.bolt};return true;}
   if(doorKind()==='fuori'&&x>=118&&x<=166&&y>=182&&y<=224){DOOR.drag={y0:y};return true;}return false;}

@@ -14,7 +14,10 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 
 - Real music on Android: the albums on your phone become the CDs in the drawer, with their covers. Settings › "Scegli i CD" to choose up to twelve. Android's player plays them, also while you use other apps; dust really skips the track.
 
+- Letters follow the finger: swipe left for the next, right for the previous, tap the dots to jump. Swipe in from the left edge to go back.
+
 ### Changed
+- Higher contrast for secondary text, "Apri" is the main button of a letter.
 - The back tab is at the bottom left, where the thumb is (on the computer above the clock).
 - The search in Start sits at the bottom and moves up above the keyboard while you type. Logo centred in Start and in the Start button.
 - Bigger close boxes on windows.

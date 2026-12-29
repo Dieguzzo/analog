@@ -114,17 +114,17 @@ function drawStart(s,t){const {x0,y0,x1,y1}=SM;placeQ(true);s.dim(x0+3,y0+3,x1+3
   s.txt7(x0+20,y0+8,'Analog',PW.tt);s.txt7(x1-6-tw7(Math.round(S.life*100)+'%'),y0+8,Math.round(S.life*100)+'%',PW.tt);
   // search field
   const fy=SM.fy;s.bevel(x0+6,fy-2,x1-6,fy+14,true);s.fill(x0+7,fy-1,x1-7,fy+13,[250,246,236]);
-  const q=PCV.q||'';if(q)s.txt7(x0+11,fy+3,q.length>24?q.slice(-24):q,PW.tx);else s.txt7(x0+11,fy+3,'Cerca un\'app',[150,140,124]);
+  const q=PCV.q||'';if(q)s.txt7(x0+11,fy+3,q.length>24?q.slice(-24):q,PW.tx);else s.txt7(x0+11,fy+3,'Cerca un\'app',[112,102,88]);
   if(document.activeElement===QIN&&Math.floor(t*2)%2)s.fill(x0+11+(q?tw7(q.length>24?q.slice(-24):q)+1:0),fy+2,x0+11+(q?tw7(q.length>24?q.slice(-24):q)+1:0),fy+10,PW.tx);
   // results
   const R=startResults();s.fill(x0+3,SM.ry-4,x1-3,SM.by-4,PW.hi);
-  if(!R.length)s.txt7(x0+12,SM.ry+4,'Nessuna app con questo nome',[150,140,124]);
+  if(!R.length)s.txt7(x0+12,SM.ry+4,'Nessuna app con questo nome',[112,102,88]);
   R.forEach((o,i)=>{const y=SM.ry+i*SM.rh;if(PCV.hot===i)s.fill(x0+4,y-2,x1-4,y+SM.rh-4,PW.t2);const c=PCV.hot===i?PW.tt:PW.tx;
     s.fill(x0+10,y+1,x0+16,y+7,[PW.ic1,PW.ic2,PW.ic3,PW.ic4][(o.l.charCodeAt(0)||0)%4]);s.txt7(x0+22,y+1,o.l.length>26?o.l.slice(0,25)+'…':o.l,c);});
   if(!q&&ANDROID){const y=SM.ry+SM.rows*SM.rh-2;}
   // fixed items
   const by=SM.by;for(let x=x0+6;x<x1-6;x++)s.p(x,by-2,PW.sh);
-  {const v=APPVER();s.txt7(x1-6-tw7(v),y1-12,v,[130,120,104]);}
+  {const v=APPVER();s.txt7(x1-6-tw7(v),y1-12,v,[110,100,86]);}
   const items=startItems();items.forEach((it,i)=>{const y=by+4+i*20;s.fill(x0+10,y,x0+17,y+7,it.c);s.txt7(x0+24,y+1,it.l,PW.tx);if(it.badge&&Math.floor(t*2)%2)s.fill(x1-14,y+1,x1-10,y+5,PW.ic3);});}
 function startItems(){const L=[];if(UPD.avail)L.push({k:'upd',l:UPD.busy?'Scarico l\'aggiornamento…':'Aggiorna Analog ('+UPD.avail.version+')',c:PW.ic2,badge:true});
   if(ANDROID){L.push({k:'all',l:'Tutte le app',c:PW.ic4});L.push({k:'set',l:'Impostazioni',c:PW.sh});L.push({k:'not',l:'Notifiche',c:PW.ic1});}
@@ -156,16 +156,16 @@ if(ANDROID){setTimeout(notiRefresh,800);setInterval(notiRefresh,5000);document.a
 function wrap7(str,w,max){max=max||99;const out=[];let line='';for(const word of String(str||'').replace(/\s+/g,' ').split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)<=w)line=tr;else{if(line)out.push(line);line=word;while(tw7(line)>w){let k=line.length-1;while(k>1&&tw7(line.slice(0,k))>w)k--;out.push(line.slice(0,k));line=line.slice(k);}}if(out.length>=max)break;}if(line&&out.length<max)out.push(line);
   if(out.length===max&&tw7(out[max-1])>w-8)out[max-1]=out[max-1].slice(0,-2)+'…';return out;}
 // one letter: white paper, the app as the letterhead, who writes, the text, when; "Apri" at the bottom opens it, a tap elsewhere shows the next
-function drawLetter(s,t){const x0=16,y0=110,x1=164,y1=262;s.dim(x0+3,y0+3,x1+3,y1+3,0.5);
+function drawLetter(s,t){if(!NOTI.drag)NOTI.dx=(NOTI.dx||0)*0.72;const ox=Math.round(NOTI.dx||0),x0=16+ox,y0=110,x1=164+ox,y1=262;s.dim(x0+3,y0+3,x1+3,y1+3,0.5);
   if(!NOTI.access){s.fill(x0,y0,x1,y1,[238,230,210]);s.txt7(x0+8,y0+10,'Per ricevere la posta',[40,40,90]);
     wrap7('Analog deve poter leggere le tue notifiche. Tocca qui, cerca Analog nella lista e attivalo.',x1-x0-16,6).forEach((l,k)=>s.txt7(x0+8,y0+28+k*11,l,[70,62,54]));
-    s.bevel(x0+30,y1-26,x1-30,y1-8);s.txt7(90-tw7('Dai il permesso')/2,y1-21,'Dai il permesso',PW.tx);return;}
-  if(!NOTI.list.length){s.fill(x0,y0+40,x1,y1-40,[238,230,210]);s.txt7(90-tw7('Nessuna lettera')/2,y0+68,'Nessuna lettera',[70,62,54]);return;}
+    s.bevel(x0+30,y1-26,x1-30,y1-8);s.txt7((90+ox)-tw7('Dai il permesso')/2,y1-21,'Dai il permesso',PW.tx);return;}
+  if(!NOTI.list.length){s.fill(x0,y0+40,x1,y1-40,[238,230,210]);s.txt7((90+ox)-tw7('Nessuna lettera')/2,y0+68,'Nessuna lettera',[70,62,54]);return;}
   const n=NOTI.list[NOTI.i%NOTI.list.length];s.fill(x0,y0,x1,y1,[244,238,222]);for(let y=y0+44;y<y1-30;y+=11)for(let x=x0+6;x<x1-6;x+=2)s.p(x,y+9,[214,204,184]);
   s.fill(x0,y0,x1,y0+16,[214,204,184]);s.txt7(x0+6,y0+4,(n.app||'').slice(0,22),[70,62,54]);s.txt7(x1-6-tw7(n.time||''),y0+4,n.time||'',[70,62,54]);
   s.txt7(x0+8,y0+24,(n.title||'').slice(0,24),[40,40,90]);
   wrap7(n.text,x1-x0-16,6).forEach((l,k)=>s.txt7(x0+8,y0+44+k*11,l,[40,30,34]));
-  s.bevel(x0+40,y1-24,x1-40,y1-6);s.txt7(90-tw7('Apri')/2,y1-19,'Apri',PW.tx);
+  s.bevel(x0+40,y1-24,x1-40,y1-6);s.fill(x0+42,y1-22,x1-42,y1-8,[44,44,96]);s.txt7((90+ox)-tw7('Apri')/2,y1-19,'Apri',[250,244,226]);
   const N=Math.min(NOTI.list.length,12);for(let i=0;i<N;i++)s.fill(90-N*4+i*8,y1+8,93-N*4+i*8,y1+11,i===NOTI.i%NOTI.list.length?[240,230,206]:[110,100,86]);}
 function tapLetter(x,y){const x0=16,y0=110,x1=164,y1=262;if(x<x0||x>x1||y<y0||y>y1)return false;
   if(!NOTI.access){try{AnalogAndroid.openNotifAccess();}catch(e){}return true;}

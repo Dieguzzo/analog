@@ -20,17 +20,17 @@ drawStart=function(s,t){const {x0,y0,x1,y1}=SM,L=SL();placeQ(true);s.dim(x0+3,y0
   // search field
   const fy=L.fy,q=PCV.q||'',typing=startTyping();s.bevel(x0+6,fy-2,x1-6,fy+15,true);s.fill(x0+7,fy-1,x1-7,fy+14,[250,246,236]);
   for(let a=0;a<360;a+=40){const r=a*Math.PI/180;s.p(Math.round(x0+14+Math.cos(r)*3),Math.round(fy+5+Math.sin(r)*3),[120,110,96]);}s.p(x0+17,fy+8,[120,110,96]);s.p(x0+18,fy+9,[120,110,96]);s.p(x0+19,fy+10,[120,110,96]);
-  const shown=q.length>22?q.slice(-22):q;if(q)s.txt7(x0+24,fy+3,shown,PW.tx);else s.txt7(x0+24,fy+3,"Cerca un'app",[150,140,124]);
+  const shown=q.length>22?q.slice(-22):q;if(q)s.txt7(x0+24,fy+3,shown,PW.tx);else s.txt7(x0+24,fy+3,"Cerca un'app",[112,102,88]);
   if(typing&&Math.floor(t*2)%2){const cx=x0+24+(q?tw7(shown)+1:0);s.fill(cx,fy+2,cx,fy+11,PW.tx);}
   // results
   const R=startResults(),re=L.ry+L.rows*SM.rh;s.fill(x0+3,L.ry-4,x1-3,re-2,PW.hi);
-  if(!R.length)s.txt7(x0+12,L.ry+4,q?'Nessuna app con questo nome':'Nessuna app',[150,140,124]);
+  if(!R.length)s.txt7(x0+12,L.ry+4,q?'Nessuna app con questo nome':'Nessuna app',[112,102,88]);
   R.forEach((o,i)=>{const y=L.ry+i*SM.rh;s.fill(x0+10,y+1,x0+16,y+7,[PW.ic1,PW.ic2,PW.ic3,PW.ic4][(o.l.charCodeAt(0)||0)%4]);s.txt7(x0+22,y+1,o.l.length>25?o.l.slice(0,24)+'…':o.l,PW.tx);});
   if(L.by===null)return;
   // fixed items, then the version
   for(let x=x0+6;x<x1-6;x++)s.p(x,L.by-3,PW.sh);
   startItems().forEach((it,i)=>{const y=L.by+2+i*20;s.fill(x0+10,y,x0+17,y+7,it.c);s.txt7(x0+24,y+1,it.l,PW.tx);if(it.badge&&Math.floor(t*2)%2)s.fill(x1-14,y+1,x1-10,y+5,PW.ic3);});
-  const v=APPVER();s.txt7(x1-6-tw7(v),fy-16,v,[150,140,124]);};
+  const v=APPVER();s.txt7(x1-6-tw7(v),fy-16,v,[112,102,88]);};
 startItems=function(){const L=[];if(UPD.avail)L.push({k:'upd',l:'Aggiornamento pronto',c:PW.ic2,badge:true});
   if(ANDROID)L.push({k:'all',l:'Tutte le app',c:PW.ic4});L.push({k:'set',l:'Impostazioni',c:PW.sh});if(ANDROID)L.push({k:'not',l:'Notifiche',c:PW.ic1});
   L.push({k:'ren',l:'Rinnova attrito',c:[236,226,196]});L.push({k:'off',l:'Spegni',c:PW.ic3});return L;};
@@ -63,7 +63,7 @@ var SETROWS=()=>[
   {k:'upd',l:'Cerca aggiornamenti',v:''}];
 function drawSettings(s,t){const x0=6,y0=22,x1=173,y1=368;win(s,x0,y0,x1,y1,'Impostazioni');s.bevel(x0+3,y0+16,x1-3,y1-3,true);s.fill(x0+4,y0+17,x1-4,y1-4,PW.hi);
   SETROWS().forEach((r,i)=>{const y=y0+24+i*30;s.txt7(x0+10,y+6,r.l,PW.tx);if(r.sw!==undefined)toggle(s,x1-36,y+4,r.sw);else if(r.v)s.txt7(x1-12-tw7(r.v),y+6,r.v,[44,44,96]);else for(let k=0;k<4;k++){s.p(x1-16+k,y+6+k,[44,44,96]);s.p(x1-16+k,y+12-k,[44,44,96]);s.p(x1-15+k,y+6+k,[44,44,96]);s.p(x1-15+k,y+12-k,[44,44,96]);}for(let x=x0+8;x<x1-8;x+=2)s.p(x,y+24,PW.face);});
-  const v=APPVER();s.txt7(90-tw7(v)/2,y1-16,v,[130,120,104]);
+  const v=APPVER();s.txt7(90-tw7(v)/2,y1-16,v,[110,100,86]);
   const note=PCV.setNote&&t-PCV.setNote.t<3?PCV.setNote.txt:null;if(note){s.dim(20,y1-46,160,y1-28,0.4);s.txt7(90-tw7(note)/2,y1-41,note,[250,244,226]);}}
 const METEOS=['vero','sereno','pioggia','temporale','neve','nebbia'];
 function tapSettings(x,y,t){const x0=6,y0=22,x1=173,y1=368;if(hitClose(x,y,x1-2,y0+2)||y<y0||y>y1){PCV.settings=false;SFX.click();return;}
