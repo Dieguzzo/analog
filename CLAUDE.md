@@ -60,3 +60,8 @@ I test usano Playwright (`pip install playwright` e `playwright install chromium
 3. Desktop del PC: per ora resta la finestra Risorse aperta. Le aperture delle finestre avranno l'animazione a rettangoli.
 4. Lo spacciatore lo illustra Diego, poi si anima.
 5. Tradurre i due testi rimasti in italiano nel codice Android (notifica della clessidra, finestra "Masterizza").
+6. Il negozio vende solo più attrito, mai meno (decisione del 29 dicembre, è l'intento originale). Le offerte che tolgono attrito vanno tolte o ripensate, per esempio "Avvio rapido", "Niente polvere", "Ricarica senza cavo" e "Tutto incluso, zero attrito". Proporre a Diego le nuove offerte in PNG prima di cambiarle.
+7. Sveglia, si spegne coprendo il sensore di prossimità, come una sveglia vera.
+8. Polvere dei CD, oltre al dito torna il soffio nel microfono. Deve essere affidabile sul telefono, con il permesso chiesto bene e la polvere che vola via mentre soffi.
+9. Suono dello strofinio, un dito sul vetro o sulla plastica liscia, uno squittio breve che cambia con la velocità. Non il fruscio di un panno.
+10. Diario d'uso. Le reazioni di chi prova Analog vanno nella nota Obsidian `Carriera/Analog - diario d'uso.md`. È materiale per il PDF.
