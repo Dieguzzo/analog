@@ -4,7 +4,7 @@ let room,RL={};
 function prepRoom(force){
   room=buildRoom(S.life);if(!force&&RL.fy!==undefined&&Math.abs((ROOM.candleTop-8)-RL.fy)<3)return;const n=RW_*H;RL.Lc=new Float32Array(n);RL.Ls=new Float32Array(n);RL.Lw=new Float32Array(n);
   const fx=ROOM.flameX,fy=ROOM.candleTop-8;RL.fx=fx;RL.fy=fy;
-  const occ=[[68,128,168,(ROOM.pcst==="a"?256:236)],[204,219,234,254],[45,221,57,253],[262,192,298,253],[238,222,250,253],[30,174,112,252]];
+  const vd=ROOM.vdy||0,occ=[[68,128,168,(ROOM.pcst==="a"?256:236)],[204,219+vd,234,254+vd],[45,221+vd,57,253+vd],[262,192+vd,298,253+vd],[238,222+vd,250,253+vd],[30,174,112,252]];
   const inOcc=(x,y)=>occ.some(o=>x>=o[0]&&x<=o[2]&&y>=o[1]&&y<=o[3]);
   const night=isNight();RL.day=!night;const rad=26+16*S.life;
   // soft shadows: the flame is a small area light (5 samples), visibility computed on a coarse grid and interpolated
@@ -60,13 +60,13 @@ function toD(out,amt){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(bay(x,y)>=amt)
 const RFOCUS={pc:{x:118,y:178,r:64},clock:{x:219,y:237,r:30},candle:{x:188,y:228,r:30},window:{x:131,y:70,r:60},board:{x:270,y:105,r:42},hourglass:{x:51,y:237,r:24},apps:{x:42,y:110,r:32}};
 function hitRoom(wx,y){
   const R=(a,b,c,d)=>wx>=a&&wx<=c&&y>=b&&y<=d;
-  if(R(6,236,46,256)||R(2,295,64,325))return 'music';
+  const vd=ROOM.vdy||0;if(R(6,236,46,258+vd)||R(2,295,64,325))return 'music';
   if(R(68,128,168,256))return 'pc';
-  if(R(200,215,238,256))return 'clock';
+  if(R(200,215,238,258+vd))return 'clock';
   if(R(176,190,200,260))return 'candle';
   if(R(84,20,156,98))return 'window';
   if(R(246,60,294,150))return 'board';
-  if(R(44,220,58,254))return 'hourglass';
+  if(R(42,216,60,258+vd))return 'hourglass';
   if(R(18,96,prem('apps')?78:64,124))return 'apps';
   return null;}
 
@@ -218,7 +218,7 @@ function motesFx(out,t,cam,fl){if(S.life<=0)return;const fx=ROOM.flameX,fy=ROOM.
   for(let i=0;i<16;i++){const a=hsh(i,3)*6.28,r0=10+hsh(i,7)*34,x=fx+Math.cos(a+t*0.05*(i%3+1))*r0+Math.sin(t*0.3+i)*4,y=fy-10+Math.sin(a+t*0.04)*r0*0.6+Math.cos(t*0.2+i*1.7)*5;
     const d=Math.hypot(x-fx,y-fy),b=Math.max(0,1-d/46)*fl*(0.5+0.5*Math.sin(t*1.3+i*2.1));if(b<0.08)continue;const X=Math.round(x)-cam,Y=Math.round(y);if(X<0||X>=W||Y<0||Y>=H)continue;const j=(Y*W+X)*3;out[j]=Math.min(255,out[j]+150*b);out[j+1]=Math.min(255,out[j+1]+120*b);out[j+2]=Math.min(255,out[j+2]+70*b);}}
 // the little clock on the desk has a moving yellow seconds hand
-function roomClockFx(out,cam){const d=new Date(),a=(d.getSeconds()+d.getMilliseconds()/1000)/60*2*Math.PI;for(let k=1;k<=9;k++){const X=Math.round(219+Math.sin(a)*k)-cam,Y=Math.round(237-Math.cos(a)*k);if(X<0||X>=W||Y<0||Y>=H)continue;const j=(Y*W+X)*3;out[j]=230;out[j+1]=190;out[j+2]=50;}}
+function roomClockFx(out,cam){const d=new Date(),a=(d.getSeconds()+d.getMilliseconds()/1000)/60*2*Math.PI;for(let k=1;k<=9;k++){const X=Math.round(219+Math.sin(a)*k)-cam,Y=Math.round((VOL==='piatti'?237:238+(ROOM.vdy||0))-Math.cos(a)*k);if(X<0||X>=W||Y<0||Y>=H)continue;const j=(Y*W+X)*3;out[j]=230;out[j+1]=190;out[j+2]=50;}}
 
 // real album covers on the two LP sleeves (test build only): the cover pixels take the room light and the palette, like everything else
 function coverFx(out,t,cam,fl){if(typeof COVERS==='undefined'||COVERS.length<2)return;const lit=S.life>0?fl:0;
