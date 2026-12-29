@@ -145,7 +145,7 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
     if(!S.introSnd&&ip>0.6){S.introSnd=true;if(AC){nz(0.12,3000,800,0.15,1);tone(200,90,0.5,0.02,'sine');}}
     return;}
   doorLogo(s,t);
-  const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');txt7big(s,90-tw7(hm),6,hm,[240,230,206],2);
+  const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');txt7big(s,90-tw7(hm),6+(typeof SAFE!=='undefined'?SAFE:0),hm,[240,230,206],2);
   if(doorKind()==='fuori'){ // you are outside, coming home: a letterbox instead of the peephole, letters are the notifications
     doorHW(s,t);
     if(DOOR.mail)renderMail(t,out,s);

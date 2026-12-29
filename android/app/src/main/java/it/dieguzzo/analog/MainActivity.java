@@ -379,6 +379,18 @@ public class MainActivity extends Activity {
             start(i);
         }
 
+        /** Height in physical pixels of the camera hole area at the top, so the page can keep its controls below it. */
+        @JavascriptInterface
+        public int safeTop() {
+            try {
+                if (Build.VERSION.SDK_INT >= 28) {
+                    WindowInsets wi = getWindow().getDecorView().getRootWindowInsets();
+                    if (wi != null && wi.getDisplayCutout() != null) return wi.getDisplayCutout().getSafeInsetTop();
+                }
+            } catch (Exception ignored) { }
+            return 0;
+        }
+
         @JavascriptInterface
         public String version() {
             return BuildConfig.CHANNEL + " " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")";
