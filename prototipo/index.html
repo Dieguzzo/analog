@@ -272,11 +272,11 @@ function renderRoom(t,out){
   const fl=flameFlicker(t),cam=Math.round(S.camX),F=S.focus,ft=ease(S.focusT),dead=S.life<=0.001;const PG=pcGlow(t);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const wx=x+cam,i=y*RW_+wx,m=room.m[i],j=(y*W+x)*3;
     if(!m){out[j]=DARK[0];out[j+1]=DARK[1];out[j+2]=DARK[2];continue;}
-    let Lc=dead?0:RL.Lc[i]*fl,Ls=RL.Ls[i]*PG,L=Lc+Ls+RL.Lw[i]+0.085;
+    let Lc=dead?0:RL.Lc[i]*fl,Ls=RL.Ls[i]*PG,L=Lc+Ls+RL.Lw[i]+AMBL();
     if(F&&ft>0){const sp=clamp(1.25-Math.hypot(wx-F.x,(y-F.y)*0.85)/F.r,0,1);L=L*(1-0.82*ft)+sp*0.75*ft;Ls*=(1-0.6*ft);}
     let lv;
     if(m===14){lv=clamp(Math.floor(4.6-(y-ROOM.candleTop)/9+bay(wx,y)+room.o[i]*0.9),1,4);if(dead)lv=1;}
-    else{lv=Math.floor(L*4.2+room.o[i]*0.9+bay(wx,y));lv=clamp(lv,0,5);if(L*4.2<0.25)lv=0;}
+    else{const oK=dead?clamp((L-0.03)*6,0,1):1;lv=Math.floor(L*4.2+room.o[i]*0.9*oK+bay(wx,y)*(dead?0.35+0.65*oK:1));lv=clamp(lv,0,5);if(L*4.2<0.25)lv=0;}
     const c=(Ls>Lc*0.9&&Ls>0.05?RC:RW)[m][lv];if(RL.day){const w=RL.Lw[i]/(RL.Lw[i]+Lc+0.05);out[j]=c[0]*(1-0.1*w);out[j+1]=c[1]*(1-0.02*w);out[j+2]=Math.min(255,c[2]*(1+0.12*w));}else{out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
   // emissives
   const P=(wx,y,c)=>{const x=wx-cam;if(x>=0&&x<W&&y>=0&&y<H){const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}};
@@ -332,7 +332,7 @@ function pcScreen(t,focused){
 // foreground chair, seen from behind: darker, bigger, moves faster than the room when you scroll (parallax = depth)
 function chairFx(out,t,cam,fl){const k=1.35,cx=Math.round((122-cam)*k-12),top=330;const s=new RGB(W,H,out);const lit=S.life>0?fl:0;
   for(let y=top;y<H;y++)for(let x=cx-46;x<=cx+46;x++){if(x<0||x>=W)continue;const dx=Math.abs(x-cx),r=y<top+12?Math.sqrt(Math.max(0,144-(top+12-y)**2)):99;if(dx>46-12+r&&y<top+12)continue;
-    const edge=(y===top||(y<top+12&&dx>=46-12+r-1));let c=[22,18,20];if((x+y)%4===0)c=[30,24,26];if(edge)c=[70+60*lit,46+34*lit,30+16*lit];else if(y<top+3)c=[40,30,28];
+    const edge=(y===top||(y<top+12&&dx>=46-12+r-1));let c=[22,18,20];if((x+y)%4===0)c=S.life>0?[30,24,26]:[25,20,22];if(edge)c=[70+60*lit,46+34*lit,30+16*lit];else if(y<top+3)c=[40,30,28];
     const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}
   for(let y=top+18;y<H;y+=10)for(let x=cx-38;x<=cx+38;x+=2){if(x<0||x>=W)continue;const j=(y*W+x)*3;out[j]=16;out[j+1]=13;out[j+2]=15;}}
 
@@ -340,8 +340,8 @@ function chairFx(out,t,cam,fl){const k=1.35,cx=Math.round((122-cam)*k-12),top=33
 const PH={};
 function phonesFx(out,t,cam,fl){const lit=S.life>0?fl:0,phi=0.45*Math.sin(t*0.55)+(S.tilt||0)*0.5,c=Math.cos(phi),sn=Math.sin(phi);
   const wx0=76,py=298,L=22;
-  const lightAt=(wx,y)=>{wx=clamp(Math.round(wx),0,RW_-1);y=clamp(Math.round(y),0,H-1);const i=y*RW_+wx;return RL.Lc[i]*lit+RL.Lw[i]+0.085;};
-  const put=(wx,y,mat,o,Lb)=>{wx=Math.round(wx);y=Math.round(y);const x=wx-cam;if(x<0||x>=W||y<0||y>=H)return;const Lv=Math.max(0.3,Lb===undefined?lightAt(wx,y):Lb);let lv=clamp(Math.floor(Lv*4.2+o*0.9+bay(wx,y)),0,5);if(Lv*4.2<0.25)lv=0;const col=RW[mat][lv],j=(y*W+x)*3;out[j]=col[0];out[j+1]=col[1];out[j+2]=col[2];};
+  const lightAt=(wx,y)=>{wx=clamp(Math.round(wx),0,RW_-1);y=clamp(Math.round(y),0,H-1);const i=y*RW_+wx;return RL.Lc[i]*lit+RL.Lw[i]+AMBL()+(S.life<=0.001&&S.pc==='on'?RL.Ls[i]:0);};
+  const put=(wx,y,mat,o,Lb)=>{wx=Math.round(wx);y=Math.round(y);const x=wx-cam;if(x<0||x>=W||y<0||y>=H)return;const DD=S.life<=0.001,Lv=Math.max(DD?0:0.3,Lb===undefined?lightAt(wx,y):(DD?Lb*0.15:Lb)),oK=DD?clamp((Lv-0.03)*6,0,1):1;let lv=clamp(Math.floor(Lv*4.2+o*0.9*oK+bay(wx,y)*(DD?0.35+0.65*oK:1)),0,5);if(Lv*4.2<0.25)lv=0;const col=RW[mat][lv],j=(y*W+x)*3;out[j]=col[0];out[j+1]=col[1];out[j+2]=col[2];};
   const dark=(wx,y,f)=>{const x=Math.round(wx)-cam;y=Math.round(y);if(x<0||x>=W||y<0||y>=H)return;const j=(y*W+x)*3;out[j]*=f;out[j+1]*=f;out[j+2]*=f;};
   // the candle is to the right and above: the soft shadow falls on the wall to the left and lower, stronger when the candle is bright
   const sdx=wx0<ROOM.flameX?-1:1,ox=Math.round(sdx*(3+2*lit)),oy=2,sh=0.55+0.25*(1-lit);
@@ -449,7 +449,7 @@ const PLANT=(()=>{const L=[],V=[];if(PIANTA==='vecchia')return {V,L};
     for(const [lx,ly,b] of [[10,101,1],[5,103,0],[15,102,0],[11,96,0]]){V.push([[10,106,0],[lx,ly,0]]);L.push({x:lx,y:ly,big:!!b,flip:lx<10?-1:1,u:0,up:true,var:hsh(lx,ly)});}}
   L.forEach(l=>{l.shape=old?(l.big?LEAF_O3:LEAF_O2):(PIANTA==='media'?(l.big?LEAF_S:LEAF_O2):(l.big?LEAF_B:LEAF_S));});return {V,L};})();
 function plantFx(out,t,cam,fl){if(PIANTA==='vecchia')return;const lit=S.life>0?fl:0;
-  const put=(wx,y,mat,o)=>{wx=Math.round(wx);y=Math.round(y);const x=wx-cam;if(x<0||x>=W||y<0||y>=H||wx<0||wx>=RW_)return;const i=y*RW_+wx;const L=RL.Lc[i]*lit+RL.Lw[i]+0.085;let lv=clamp(Math.floor(L*4.2+o*0.9+bay(wx,y)),0,5);if(L*4.2<0.25)lv=0;const c=RW[mat][lv],j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];};
+  const put=(wx,y,mat,o)=>{wx=Math.round(wx);y=Math.round(y);const x=wx-cam;if(x<0||x>=W||y<0||y>=H||wx<0||wx>=RW_)return;const i=y*RW_+wx;const DD=S.life<=0.001,L=RL.Lc[i]*lit+RL.Lw[i]+AMBL()+(DD&&S.pc==='on'?RL.Ls[i]:0),oK=DD?clamp((L-0.03)*6,0,1):1;let lv=clamp(Math.floor(L*4.2+o*0.9*oK+bay(wx,y)*(DD?0.35+0.65*oK:1)),0,5);if(L*4.2<0.25)lv=0;const c=RW[mat][lv],j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];};
   const sway=(y,u)=>Math.sin(t*0.6+y*0.05)*u*1.4;
   for(const V of PLANT.V)for(let k=1;k<V.length;k++){const [x0,y0,u0]=V[k-1],[x1,y1,u1]=V[k];const a=x0+sway(y0,u0),b=x1+sway(y1,u1),n=Math.max(1,Math.abs(y1-y0),Math.abs(b-a));for(let q=0;q<=n;q++)put(a+(b-a)*q/n,y0+(y1-y0)*q/n,7,0);}
   for(const lf of PLANT.L){const M=lf.shape,h=M.length,w=M[0].length,sw=sway(lf.y,lf.u),old=PIANTA==='viva';
@@ -469,7 +469,7 @@ function roomClockFx(out,cam){const d=new Date(),a=(d.getSeconds()+d.getMillisec
 function coverFx(out,t,cam,fl){if(typeof COVERS==='undefined'||COVERS.length<2)return;const lit=S.life>0?fl:0;
   const R=[[50,-6,182,74,252,COVERS[0]],[51,24,172,104,252,COVERS[1]]];
   for(let y=172;y<=252;y++)for(let x=0;x<W;x++){const wx=x+cam;if(wx<-6||wx>104)continue;const i=y*RW_+wx,m=room.m[i];if(m!==50&&m!==51)continue;const [mm,x0,y0,x1,y1,C]=m===50?R[0]:R[1];
-    const u=(wx-x0)/(x1-x0+1),v=(y-y0)/(y1-y0+1),k=((Math.floor(v*C.n))*C.n+Math.floor(u*C.n))*3,L=RL.Lc[i]*lit+RL.Lw[i]+0.085+room.o[i]*0.05;
+    const u=(wx-x0)/(x1-x0+1),v=(y-y0)/(y1-y0+1),k=((Math.floor(v*C.n))*C.n+Math.floor(u*C.n))*3,L=RL.Lc[i]*lit+RL.Lw[i]+AMBL()+room.o[i]*0.05;
     const f=clamp(Math.floor(L*4.2+bay(wx,y))/4.2,0.08,1.1),b=(bay(wx,y)-0.5)*14;const c=nearest(C.px[k]*f+b,C.px[k+1]*f+b,C.px[k+2]*f+b),j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
 // ---------- albums (invented) ----------
 const ALB=[
@@ -1904,4 +1904,38 @@ SFX.drawerWood=function(){if(!AC)return;nz(0.45,260,700,0.08,0.8);nz(0.05,180,11
   _tm(x,y,t);};}
 {const _ht=hintText;hintText=function(t){if(S.view==='music'&&!S.trans&&!MS.win&&!drawerOpen())return 'Tira la maniglia per aprire il cassetto';return _ht(t);};}
 {const _hf=handFx;handFx=function(out,t){if(S.view==='music'&&!drawerOpen()&&TH.txt&&TH.txt.indexOf('maniglia')>=0){const p=(t%1.8)/1.8,q=ease(Math.min(1,p*1.3));ghost(out,88,EDGE+10+q*60,0.75*(p<0.85?1:0.3));return;}_hf(out,t);};}
+
+// ---------- back, at the bottom left, written like the hints: the same dark band, the same cream letters ----------
+function backRect(){const mb=S.view==='pc'&&S.pc==='on'?17:0;return [3,H-mb-18,52,H-mb-6];}
+backTab=function(){};
+hitBack=(x,y)=>{if(!backVisible())return false;const [x0,y0,x1,y1]=backRect();return x<=x1+8&&y>=y0-10&&y<=y1+6;};
+const BK={a:0};
+function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t;}
+  BK.a+=((backVisible()?1:0)-BK.a)*0.25;
+  const a=TH.txt?clamp((t-TH.t0-0.5)/0.5,0,1):0;if(a<=0&&BK.a<0.02)return;
+  const mb=S.view==='pc'&&S.pc==='on'?17:0,lines=a>0?wrap7(TH.txt,150):[],row=BK.a>0.02?14:0,y0=H-mb-row-lines.length*11-(row?3:7);
+  const top=lines.length?y0-12:H-mb-30,st=Math.max(a,BK.a)*0.85;
+  for(let y=top;y<H-mb;y++){const k=clamp((y-top)/14,0,1)*st;for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.22;out[j+1]*=0.22;out[j+2]*=0.22;}}
+  const c=[246,236,210],put=(px,py,al)=>{if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+c[0]*al;out[j+1]=out[j+1]*(1-al)+c[1]*al;out[j+2]=out[j+2]*(1-al)+c[2]*al;};
+  const al=a*(0.6+0.4*(0.5+0.5*Math.cos((t-TH.t0-0.5)*2.2)));
+  lines.forEach((l,i)=>glyphs7(l,(px,py)=>put(px,py,al),Math.round(90-tw7(l)/2),y0+i*11));
+  if(row){const by=H-mb-15,b=BK.a;for(let i=0;i<4;i++){put(8+i,by+3-i,b);put(8+i,by+3+i,b);put(9+i,by+3-i,b);put(9+i,by+3+i,b);}glyphs7('Indietro',(px,py)=>put(px,py,b),16,by);}}
+
+// ---------- the candle goes out: a breath, a thread of smoke, and only the window and the screen are left ----------
+function AMBL(){if(S.life>0.001)return 0.085;const k=S.deadT?clamp((performance.now()/1000-S.deadT)/0.5,0,1):1;return 0.085*(1-k)+0.006*k;}
+function blowOut(){if(!AC)return;const w=AC.currentTime;nz(0.55,1400,380,0.55,0.7,w);nz(0.35,700,260,0.35,1.2,w+0.05);tone(190,120,0.18,0.03,'sine',w+0.32);}
+{let was=S.life;const _u=uiTick;uiTick=function(t){_u(t);if(was>0&&S.life<=0){try{blowOut();}catch(e){}buzz([18]);}was=S.life;};}
+function smokeFx(out,t){if(S.view!=='room'||S.trans||S.life>0||!S.deadT)return;const p=t-S.deadT;if(p>7)return;
+  const cam=Math.round(S.camX),x0=ROOM.flameX-cam,y0=ROOM.candleTop-3;
+  const ember=clamp(1-p/1.6,0,1);if(ember>0){const j=(y0*W+x0)*3;if(x0>=0&&x0<W){out[j]=out[j]*(1-ember)+240*ember;out[j+1]=out[j+1]*(1-ember)+110*ember;out[j+2]=out[j+2]*(1-ember)+40*ember;}}
+  for(let n=0;n<70;n++){const age=p-n*0.05;if(age<0||age>3.4)continue;const h=age*15,x=Math.round(x0+Math.sin(age*2.3+n*0.13)*(1+h*0.12)+h*0.08),y=Math.round(y0-1-h);
+    const a=0.85*(1-age/3.4)*clamp(age*4,0,1);if(x<0||x>=W||y<0||bay(x,y)>a*1.6)continue;const j=(y*W+x)*3;out[j]=out[j]*(1-a)+176*a;out[j+1]=out[j+1]*(1-a)+170*a;out[j+2]=out[j+2]*(1-a)+164*a;}}
+// the question no longer blacks the screen out: it comes in the dark, after the smoke
+function questionFx(out,t){if(S.view!=='room'||S.life>0||!S.deadT)return;smokeFx(out,t);const p0=t-S.deadT-2.6;if(p0<0)return;
+  const bk=clamp(p0/0.8,0,1)*0.8;for(let y=272;y<360;y++){const e=Math.min(y-272,360-y),k=clamp(e/16,0,1)*bk;for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.2;out[j+1]*=0.2;out[j+2]*=0.2;}}
+  const s=new RGB(W,H,out),c=[238,226,198];let n=Math.floor(p0*16),done=true;
+  QUESTION.forEach((l,i)=>{const show=l.slice(0,Math.max(0,n));if(n<l.length)done=false;const y=286+i*14,x=Math.round(90-tw7(l)/2);s.txt7(x,y,show,c);
+    if(n>=0&&n<l.length&&Math.floor(t*3)%2)s.fill(x+tw7(show)+1,y,x+tw7(show)+4,y+6,c);n-=l.length;});
+  if(done){const q=p0-QUESTION.join('').length/16;if(q>1.5){const a=clamp((q-1.5)/0.8,0,1)*(0.55+0.45*Math.cos((q-1.5)*2.2)),c2=[214,180,96],l='Candela nuova, 2,99 al mese';
+    glyphs7(l,(px,py)=>{const j=(py*W+px)*3;out[j]=out[j]*(1-a)+c2[0]*a;out[j+1]=out[j+1]*(1-a)+c2[1]*a;out[j+2]=out[j+2]*(1-a)+c2[2]*a;},Math.round(90-tw7(l)/2),340);S.deadReady=true;}}}
 </script></body></html>

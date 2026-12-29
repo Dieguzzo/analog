@@ -21,7 +21,8 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 - Phones with other proportions: the room stays whole and the bands around it take the colour of its edges.
 
 ### Changed
-- The back tab is the same tab as before, in the middle of the left edge; hints are centred again.
+- Back is at the bottom left again, written like the hints ("‹ Indietro" on the same dark band); hints sit centred just above it.
+- When the candle goes out you hear a breath, a thread of smoke rises from the wick and the room goes dark: only the window and the computer screen, if it is on, still light things. The question comes after, in the dark.
 - Softer, plastic sound when you flip the CD cases.
 - Higher contrast for secondary text, "Apri" is the main button of a letter.
 - The back tab is at the bottom left, where the thumb is (on the computer above the clock).

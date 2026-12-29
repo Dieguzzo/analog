@@ -27,11 +27,11 @@ function renderRoom(t,out){
   const fl=flameFlicker(t),cam=Math.round(S.camX),F=S.focus,ft=ease(S.focusT),dead=S.life<=0.001;const PG=pcGlow(t);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const wx=x+cam,i=y*RW_+wx,m=room.m[i],j=(y*W+x)*3;
     if(!m){out[j]=DARK[0];out[j+1]=DARK[1];out[j+2]=DARK[2];continue;}
-    let Lc=dead?0:RL.Lc[i]*fl,Ls=RL.Ls[i]*PG,L=Lc+Ls+RL.Lw[i]+0.085;
+    let Lc=dead?0:RL.Lc[i]*fl,Ls=RL.Ls[i]*PG,L=Lc+Ls+RL.Lw[i]+AMBL();
     if(F&&ft>0){const sp=clamp(1.25-Math.hypot(wx-F.x,(y-F.y)*0.85)/F.r,0,1);L=L*(1-0.82*ft)+sp*0.75*ft;Ls*=(1-0.6*ft);}
     let lv;
     if(m===14){lv=clamp(Math.floor(4.6-(y-ROOM.candleTop)/9+bay(wx,y)+room.o[i]*0.9),1,4);if(dead)lv=1;}
-    else{lv=Math.floor(L*4.2+room.o[i]*0.9+bay(wx,y));lv=clamp(lv,0,5);if(L*4.2<0.25)lv=0;}
+    else{const oK=dead?clamp((L-0.03)*6,0,1):1;lv=Math.floor(L*4.2+room.o[i]*0.9*oK+bay(wx,y)*(dead?0.35+0.65*oK:1));lv=clamp(lv,0,5);if(L*4.2<0.25)lv=0;}
     const c=(Ls>Lc*0.9&&Ls>0.05?RC:RW)[m][lv];if(RL.day){const w=RL.Lw[i]/(RL.Lw[i]+Lc+0.05);out[j]=c[0]*(1-0.1*w);out[j+1]=c[1]*(1-0.02*w);out[j+2]=Math.min(255,c[2]*(1+0.12*w));}else{out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
   // emissives
   const P=(wx,y,c)=>{const x=wx-cam;if(x>=0&&x<W&&y>=0&&y<H){const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}};
@@ -87,7 +87,7 @@ function pcScreen(t,focused){
 // foreground chair, seen from behind: darker, bigger, moves faster than the room when you scroll (parallax = depth)
 function chairFx(out,t,cam,fl){const k=1.35,cx=Math.round((122-cam)*k-12),top=330;const s=new RGB(W,H,out);const lit=S.life>0?fl:0;
   for(let y=top;y<H;y++)for(let x=cx-46;x<=cx+46;x++){if(x<0||x>=W)continue;const dx=Math.abs(x-cx),r=y<top+12?Math.sqrt(Math.max(0,144-(top+12-y)**2)):99;if(dx>46-12+r&&y<top+12)continue;
-    const edge=(y===top||(y<top+12&&dx>=46-12+r-1));let c=[22,18,20];if((x+y)%4===0)c=[30,24,26];if(edge)c=[70+60*lit,46+34*lit,30+16*lit];else if(y<top+3)c=[40,30,28];
+    const edge=(y===top||(y<top+12&&dx>=46-12+r-1));let c=[22,18,20];if((x+y)%4===0)c=S.life>0?[30,24,26]:[25,20,22];if(edge)c=[70+60*lit,46+34*lit,30+16*lit];else if(y<top+3)c=[40,30,28];
     const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}
   for(let y=top+18;y<H;y+=10)for(let x=cx-38;x<=cx+38;x+=2){if(x<0||x>=W)continue;const j=(y*W+x)*3;out[j]=16;out[j+1]=13;out[j+2]=15;}}
 
@@ -95,8 +95,8 @@ function chairFx(out,t,cam,fl){const k=1.35,cx=Math.round((122-cam)*k-12),top=33
 const PH={};
 function phonesFx(out,t,cam,fl){const lit=S.life>0?fl:0,phi=0.45*Math.sin(t*0.55)+(S.tilt||0)*0.5,c=Math.cos(phi),sn=Math.sin(phi);
   const wx0=76,py=298,L=22;
-  const lightAt=(wx,y)=>{wx=clamp(Math.round(wx),0,RW_-1);y=clamp(Math.round(y),0,H-1);const i=y*RW_+wx;return RL.Lc[i]*lit+RL.Lw[i]+0.085;};
-  const put=(wx,y,mat,o,Lb)=>{wx=Math.round(wx);y=Math.round(y);const x=wx-cam;if(x<0||x>=W||y<0||y>=H)return;const Lv=Math.max(0.3,Lb===undefined?lightAt(wx,y):Lb);let lv=clamp(Math.floor(Lv*4.2+o*0.9+bay(wx,y)),0,5);if(Lv*4.2<0.25)lv=0;const col=RW[mat][lv],j=(y*W+x)*3;out[j]=col[0];out[j+1]=col[1];out[j+2]=col[2];};
+  const lightAt=(wx,y)=>{wx=clamp(Math.round(wx),0,RW_-1);y=clamp(Math.round(y),0,H-1);const i=y*RW_+wx;return RL.Lc[i]*lit+RL.Lw[i]+AMBL()+(S.life<=0.001&&S.pc==='on'?RL.Ls[i]:0);};
+  const put=(wx,y,mat,o,Lb)=>{wx=Math.round(wx);y=Math.round(y);const x=wx-cam;if(x<0||x>=W||y<0||y>=H)return;const DD=S.life<=0.001,Lv=Math.max(DD?0:0.3,Lb===undefined?lightAt(wx,y):(DD?Lb*0.15:Lb)),oK=DD?clamp((Lv-0.03)*6,0,1):1;let lv=clamp(Math.floor(Lv*4.2+o*0.9*oK+bay(wx,y)*(DD?0.35+0.65*oK:1)),0,5);if(Lv*4.2<0.25)lv=0;const col=RW[mat][lv],j=(y*W+x)*3;out[j]=col[0];out[j+1]=col[1];out[j+2]=col[2];};
   const dark=(wx,y,f)=>{const x=Math.round(wx)-cam;y=Math.round(y);if(x<0||x>=W||y<0||y>=H)return;const j=(y*W+x)*3;out[j]*=f;out[j+1]*=f;out[j+2]*=f;};
   // the candle is to the right and above: the soft shadow falls on the wall to the left and lower, stronger when the candle is bright
   const sdx=wx0<ROOM.flameX?-1:1,ox=Math.round(sdx*(3+2*lit)),oy=2,sh=0.55+0.25*(1-lit);
@@ -204,7 +204,7 @@ const PLANT=(()=>{const L=[],V=[];if(PIANTA==='vecchia')return {V,L};
     for(const [lx,ly,b] of [[10,101,1],[5,103,0],[15,102,0],[11,96,0]]){V.push([[10,106,0],[lx,ly,0]]);L.push({x:lx,y:ly,big:!!b,flip:lx<10?-1:1,u:0,up:true,var:hsh(lx,ly)});}}
   L.forEach(l=>{l.shape=old?(l.big?LEAF_O3:LEAF_O2):(PIANTA==='media'?(l.big?LEAF_S:LEAF_O2):(l.big?LEAF_B:LEAF_S));});return {V,L};})();
 function plantFx(out,t,cam,fl){if(PIANTA==='vecchia')return;const lit=S.life>0?fl:0;
-  const put=(wx,y,mat,o)=>{wx=Math.round(wx);y=Math.round(y);const x=wx-cam;if(x<0||x>=W||y<0||y>=H||wx<0||wx>=RW_)return;const i=y*RW_+wx;const L=RL.Lc[i]*lit+RL.Lw[i]+0.085;let lv=clamp(Math.floor(L*4.2+o*0.9+bay(wx,y)),0,5);if(L*4.2<0.25)lv=0;const c=RW[mat][lv],j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];};
+  const put=(wx,y,mat,o)=>{wx=Math.round(wx);y=Math.round(y);const x=wx-cam;if(x<0||x>=W||y<0||y>=H||wx<0||wx>=RW_)return;const i=y*RW_+wx;const DD=S.life<=0.001,L=RL.Lc[i]*lit+RL.Lw[i]+AMBL()+(DD&&S.pc==='on'?RL.Ls[i]:0),oK=DD?clamp((L-0.03)*6,0,1):1;let lv=clamp(Math.floor(L*4.2+o*0.9*oK+bay(wx,y)*(DD?0.35+0.65*oK:1)),0,5);if(L*4.2<0.25)lv=0;const c=RW[mat][lv],j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];};
   const sway=(y,u)=>Math.sin(t*0.6+y*0.05)*u*1.4;
   for(const V of PLANT.V)for(let k=1;k<V.length;k++){const [x0,y0,u0]=V[k-1],[x1,y1,u1]=V[k];const a=x0+sway(y0,u0),b=x1+sway(y1,u1),n=Math.max(1,Math.abs(y1-y0),Math.abs(b-a));for(let q=0;q<=n;q++)put(a+(b-a)*q/n,y0+(y1-y0)*q/n,7,0);}
   for(const lf of PLANT.L){const M=lf.shape,h=M.length,w=M[0].length,sw=sway(lf.y,lf.u),old=PIANTA==='viva';
@@ -224,5 +224,5 @@ function roomClockFx(out,cam){const d=new Date(),a=(d.getSeconds()+d.getMillisec
 function coverFx(out,t,cam,fl){if(typeof COVERS==='undefined'||COVERS.length<2)return;const lit=S.life>0?fl:0;
   const R=[[50,-6,182,74,252,COVERS[0]],[51,24,172,104,252,COVERS[1]]];
   for(let y=172;y<=252;y++)for(let x=0;x<W;x++){const wx=x+cam;if(wx<-6||wx>104)continue;const i=y*RW_+wx,m=room.m[i];if(m!==50&&m!==51)continue;const [mm,x0,y0,x1,y1,C]=m===50?R[0]:R[1];
-    const u=(wx-x0)/(x1-x0+1),v=(y-y0)/(y1-y0+1),k=((Math.floor(v*C.n))*C.n+Math.floor(u*C.n))*3,L=RL.Lc[i]*lit+RL.Lw[i]+0.085+room.o[i]*0.05;
+    const u=(wx-x0)/(x1-x0+1),v=(y-y0)/(y1-y0+1),k=((Math.floor(v*C.n))*C.n+Math.floor(u*C.n))*3,L=RL.Lc[i]*lit+RL.Lw[i]+AMBL()+room.o[i]*0.05;
     const f=clamp(Math.floor(L*4.2+bay(wx,y))/4.2,0.08,1.1),b=(bay(wx,y)-0.5)*14;const c=nearest(C.px[k]*f+b,C.px[k+1]*f+b,C.px[k+2]*f+b),j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
