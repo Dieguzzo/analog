@@ -3,3 +3,5 @@ android/build/
 android/app/build/
 android/app/src/main/assets/index.html
 android/local.properties
+src/analog.html
+tests/shots/
