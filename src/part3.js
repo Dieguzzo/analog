@@ -4,7 +4,7 @@ let room,RL={};
 function prepRoom(force){
   room=buildRoom(S.life);if(!force&&RL.fy!==undefined&&Math.abs((ROOM.candleTop-8)-RL.fy)<3)return;const n=RW_*H;RL.Lc=new Float32Array(n);RL.Ls=new Float32Array(n);RL.Lw=new Float32Array(n);
   const fx=ROOM.flameX,fy=ROOM.candleTop-8;RL.fx=fx;RL.fy=fy;
-  const occ=[[68,128,168,236],[204,219,234,254],[45,221,57,253],[248,208,276,253],[100,237,136,255]];
+  const occ=[[68,128,168,236],[204,219,234,254],[45,221,57,253],[248,210,278,253],[220,134,246,153],[100,237,136,255]];
   const inOcc=(x,y)=>occ.some(o=>x>=o[0]&&x<=o[2]&&y>=o[1]&&y<=o[3]);
   const night=isNight();const rad=26+16*S.life;
   // soft shadows: the flame is a small area light (5 samples), visibility computed on a coarse grid and interpolated

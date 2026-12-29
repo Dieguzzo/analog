@@ -63,16 +63,29 @@ function buildRoom(life){
   for(let a=0;a<12;a++){const t=a/12*2*Math.PI;r.set(219+Math.round(10*Math.sin(t)),237-Math.round(10*Math.cos(t)),41,a%3?0:1);}
   const d=new Date(),hh=(d.getHours()%12+d.getMinutes()/60)/12*2*Math.PI,mm=d.getMinutes()/60*2*Math.PI;
   r.line(219,237,219+5*Math.sin(hh),237-5*Math.cos(hh),41);r.line(219,237,219+8*Math.sin(mm),237-8*Math.cos(mm),41);r.set(219,237,6,0);
-  // potted plant (pothos in a terracotta pot), leaves trailing over the rim
-  for(let y=236;y<=253;y++){const w=Math.round(9-(y-236)*0.18);r.rect(262-w,y,262+w,y,37);}r.box(251,233,273,237,37);r.orow(251,273,233,1);
-  const LV=[[262,222,7],[254,226,6],[270,225,6],[258,214,5],[267,215,5],[250,218,4],[274,218,4],[262,206,4],[246,230,4],[278,232,4],[281,241,3],[244,240,3],[283,249,3]];
-  for(const [lx,ly,lr] of LV){r.ell(lx-lr,ly-lr*0.7,lx+lr,ly+lr*0.7,lr>4?22:7);r.line(lx,ly,262,234,22);}
-  r.line(278,232,281,241,22);r.line(281,241,283,249,22);r.line(246,230,244,240,22);
+  // pothos (Epipremnum) like Diego's reference: white pot, variegated leaves that trail down
+  for(let y=238;y<=253;y++)r.rect(254,y,270,y,41);r.ocol(254,238,253,1);r.ocol(270,238,253,-1);r.orow(254,270,238,1);
+  const leaf=(x,y,big)=>{const w=big?4:3,h=big?3:2;r.ell(x-w,y-h,x+w,y+h,(x*7+y*3)%5===0?7:22);r.set(x+1,y-1,36,0);if(big)r.set(x-1,y,36,0);};
+  const PL0=[[262,230,1],[256,226,1],[268,227,1],[259,219,0],[266,218,0],[252,233,0],[273,233,1],[262,212,0],[249,224,0],[276,222,0]];
+  for(const [lx,ly,b] of PL0){r.line(lx,ly,262,238,22);leaf(lx,ly,b);}
+  // shelf with a trailing pothos above the clock
+  r.box(220,150,246,153,3);for(let y=139;y<=150;y++)r.rect(226,y,240,y,41);r.ocol(226,139,150,1);r.ocol(240,139,150,-1);
+  for(const [lx,ly,b] of [[233,134,1],[227,136,0],[239,135,0]]){r.line(lx,ly,233,139,22);leaf(lx,ly,b);}
+  const vine=(x0,y0,pts)=>{let px=x0,py=y0;for(const [x,y,b] of pts){r.line(px,py,x,y,22);leaf(x+(b?2:-2),y,b);px=x;py=y;}};
+  vine(224,151,[[222,160,0],[223,170,1],[221,181,0],[222,192,1],[220,202,0]]);
+  vine(242,151,[[244,162,1],[243,174,0],[245,186,1]]);
   // desk
   r.rect(0,253,RW_-1,276,8);for(let y=257;y<276;y+=5)r.orow(0,RW_-1,y,(y%2)?1:0);r.orow(0,RW_-1,253,-1);
   r.rect(0,277,RW_-1,H-1,9);r.orow(0,RW_-1,277,2);
   // re-draw desk-standing objects over the desk top edge
   r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);r.box(90,250,146,255,10);r.box(45,250,57,253,19);
+  // trailing vines of the desk pothos falling over the desk edge, and the headphones hanging by their cable (depth)
+  const leaf2=(x,y,big)=>{const w=big?4:3,h=big?3:2;r.ell(x-w,y-h,x+w,y+h,(x*7+y*3)%5===0?7:22);r.set(x+1,y-1,36,0);};
+  {let px=270,py=246;for(const [x,y,b] of [[276,252,1],[280,262,0],[282,273,1],[281,284,0],[283,295,1],[282,306,0]]){r.line(px,py,x,y,22);leaf2(x+(b?3:-3),y,b);px=x;py=y;}}
+  {let px=256,py=248;for(const [x,y,b] of [[252,258,0],[251,270,1],[253,281,0]]){r.line(px,py,x,y,22);leaf2(x+(b?-3:3),y,b);px=x;py=y;}}
+  r.line(42,250,54,262,18);r.line(54,262,62,276,18);r.line(62,276,64,290,18);r.line(64,290,62,304,18);
+  for(let a=0;a<=180;a+=6){const an=a*Math.PI/180;r.set(62+Math.cos(an)*9,316-Math.sin(an)*10,31,a<90?1:-1);r.set(62+Math.cos(an)*8,316-Math.sin(an)*9,31,0);}
+  r.ell(50,312,57,324,31);r.ell(67,312,74,324,31);r.ell(52,314,55,322,42,false);r.ell(69,314,72,322,42,false);
   // CD drawer
-  r.box(6,284,58,318,9);r.box(24,302,40,305,15);r.rect(22,288,42,295,17);r.ell(29,288,35,294,32);r.set(32,291,18,0);
+  r.box(6,284,48,318,9);r.box(24,302,40,305,15);r.rect(22,288,42,295,17);r.ell(29,288,35,294,32);r.set(32,291,18,0);
   return r;}

@@ -3,12 +3,12 @@ function thickLine(s,x0,y0,x1,y1,c,w){const n=Math.ceil(Math.hypot(x1-x0,y1-y0))
 function txt7big(s,x,y,str,c,k){glyphs7(str,(a,b)=>s.fill(x+(a-x)*k,y+(b-y)*k,x+(a-x)*k+k-1,y+(b-y)*k+k-1,c),x,y);}
 function beep(freq,dur,when,vol=0.04,type='square'){if(!AC)return;const t0=when||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+dur);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur+0.02);}
 // ---------- 1. the door (lock screen) ----------
-const DOOR={ang:0,drag:null,openT:null,peep:false,pi:0,note:null};
+const DOOR={ang:0,drag:null,openT:null,peep:false,mail:false,bolt:0,pi:0,note:null};
 // notifications are people waiting outside the door, seen through the peephole (idea of Diego's friend)
 const VISIT=[{who:'Papà',photo:typeof PROPIC_PAPA!=='undefined'?PROPIC_PAPA:null,app:'Messaggi',msg:'Ciao',time:'21:14',hair:[170,166,160],skin:[226,180,140],shirt:[70,100,150],kind:'p'},
              {who:'Numero sconosciuto',app:'Telefono',msg:'Chiamata persa',time:'20:02',hair:[30,26,26],skin:[40,36,38],shirt:[40,36,38],kind:'?'}];
 let MDOOR=null;
-function prepDoor(){const r=new M(W,H);for(let x=0;x<W;x+=8){r.rect(x,0,x+3,H-1,1);r.rect(x+4,0,x+7,H-1,2);}
+function prepDoor(){VISIT.forEach(loadPhoto);const r=new M(W,H);for(let x=0;x<W;x+=8){r.rect(x,0,x+3,H-1,1);r.rect(x+4,0,x+7,H-1,2);}
   r.box(12,32,168,378,19);r.rect(18,38,162,377,3);for(const [a,b,c,d] of [[28,50,152,170],[28,190,152,360]]){r.box(a,b,c,d,3,true);}
   if(TARGA==='scura'){r.box(46,72,134,102,15);r.rect(49,75,131,99,45);}else if(TARGA==='cartellino'){r.box(62,78,118,98,15);r.rect(65,81,115,95,17);}r.ell(84,112,96,124,43);r.ell(87,115,93,121,18,false);
   r.ell(128,193,140,205,15);r.rect(0,378,W-1,H-1,44);r.orow(0,W-1,378,-1);
@@ -21,7 +21,8 @@ function doorLogo(s,t){
   else {logoBlit(s,LOGO_C[0],LOGO_C[1]+1,[40,34,34],t,false,1,[40,34,34]);}}
 function logoBlit(s,cx,cy,col,t,lit,k,lcol){const L=new RGB(48,16),KEY=[1,2,3];L.fill(0,0,47,15,KEY);drawLogo(L,Math.floor(24-logoW()/2),7,col,t,lit,lcol);
   const x0=Math.round(cx-24*k),y0=Math.round(cy-10*k);for(let y=0;y<16;y++)for(let x=0;x<48;x++){const j=(y*48+x)*3;if(L.d[j]===1&&L.d[j+1]===2&&L.d[j+2]===3)continue;s.fill(x0+x*k,y0+y*k,x0+x*k+k-1,y0+y*k+k-1,[L.d[j],L.d[j+1],L.d[j+2]]);}}
-const TARGA=(()=>{try{const m=location.search.match(/targa=(scura|ottone|incisa|cartellino)/);return m?m[1]:'ottone';}catch(e){return 'ottone';}})();
+const PORTA=(()=>{try{const m=location.search.match(/porta=(dentro|fuori)/);return m?m[1]:'fuori';}catch(e){return 'fuori';}})();
+const TARGA=(()=>{try{const m=location.search.match(/targa=(scura|ottone|incisa|cartellino)/);return m?m[1]:'incisa';}catch(e){return 'incisa';}})();
 const LOGO_C=[90,87],INTRO=5.0,ENTRY=(()=>{try{const m=location.search.match(/ingresso=(porta|spiraglio|spioncino|1bit)/);return m?m[1]:'spiraglio';}catch(e){return 'spiraglio';}})(); // centre of the logo on the plate
 // the person behind the door is drawn like a photo (soft light, real proportions) and then given the same pixel treatment as the album covers
 const PEEPC={};
@@ -59,7 +60,19 @@ function peepColor(v,x,y){const lamp=Math.max(0,1-Math.hypot(x-90,y-14)/150);let
 const PEEPMODE=(()=>{try{const m=location.search.match(/volto=(foto|morbido|papers)/);return m?m[1]:'foto';}catch(e){return 'foto';}})();
 const PIMG={};
 function loadPhoto(v){if(!v.photo||PIMG[v.who]!==undefined)return;PIMG[v.who]=null;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');g.drawImage(im,0,0,180,180);PIMG[v.who]=g.getImageData(0,0,180,180).data;for(const k in PEEPC)delete PEEPC[k];};im.src=v.photo;}
-function peepScene(v){loadPhoto(v);const useP=PEEPMODE==='foto'&&v.photo&&PIMG[v.who];const key=v.who+(useP?'foto':PEEPMODE==='papers'?'papers':'morbido');if(PEEPC[key])return PEEPC[key];const S2=new RGB(180,180);
+function peepPixel(v){const S2=new RGB(180,180); // the first, flat pixel version (used when the contact has no photo)
+  S2.fill(0,0,179,179,[34,36,44]);S2.fill(60,40,120,120,[70,72,80]);
+  for(let y=0;y<180;y++)for(let x=0;x<180;x++){if(y>120&&Math.abs(x-90)<=30+(y-120))S2.p(x,y,(Math.floor((y-120)/6)%2)?[88,74,60]:[96,82,66]);else if(y<40&&Math.abs(x-90)<=30+(40-y))S2.p(x,y,[54,56,64]);else if(y>=40&&y<=120&&(x<60||x>120))S2.p(x,y,[52,54,62]);}
+  S2.fill(76,52,104,118,[96,70,50]);S2.fill(100,86,101,88,[200,170,90]);S2.fill(84,18,96,22,[250,240,210]);
+  const cx=90,hy=92;for(let y=-30;y<=40;y++)for(let x=-34;x<=34;x++){if(y>14&&(x/34)**2+((y-46)/34)**2<=1)S2.p(cx+x,hy+y,v.shirt);}
+  S2.fill(cx-6,hy+8,cx+6,hy+18,v.skin);
+  for(let y=-22;y<=14;y++)for(let x=-17;x<=17;x++){const d=(x/16)**2+((y+3)/18)**2;if(d<=1)S2.p(cx+x,hy+y,(y<-10&&d>0.35)||d>0.85&&y<0?v.hair:v.skin);}
+  if(v.kind==='p'){S2.fill(cx-8,hy-4,cx-5,hy-2,[40,30,28]);S2.fill(cx+5,hy-4,cx+8,hy-2,[40,30,28]);S2.fill(cx-7,hy+4,cx+7,hy+6,v.hair);S2.fill(cx-4,hy+9,cx+4,hy+9,[150,90,80]);}
+  else S2.txt7(cx-2,hy-6,'?',[200,196,186]);
+  return S2;}
+function peepScene(v){loadPhoto(v);const useP=PEEPMODE==='foto'&&v.photo&&PIMG[v.who];
+  if(PEEPMODE==='foto'&&!v.photo){const k=v.who+'pixel';return PEEPC[k]||(PEEPC[k]=peepPixel(v));}
+  const key=v.who+(useP?'foto':PEEPMODE==='papers'?'papers':'morbido');if(PEEPC[key])return PEEPC[key];const S2=new RGB(180,180);
   if(useP){const d=PIMG[v.who];for(let y=0;y<180;y++)for(let x=0;x<180;x++){const k=(y*180+x)*4,l=0.6+0.55*Math.max(0,1-Math.hypot(x-90,y-20)/170),b=(bay(x,y)-0.5)*34;
       S2.p(x,y,nearest(d[k]*l*0.95+b,d[k+1]*l*0.97+b,d[k+2]*l*1.05+b));}}
   else if(PEEPMODE==='papers'){const L=new Float32Array(180*180),C=[];
@@ -80,10 +93,13 @@ function renderPeep(t,out,s){s.dim(0,0,W-1,H-1,0.15);const v=VISIT[DOOR.pi%VISIT
   s.txt7(44,cy0+5,v.who,PW.tx);s.txt7(44,cy0+17,v.app+' · '+v.time,[130,120,104]);s.txt7(28,cy0+27,v.msg,PW.tx);
   for(let i=0;i<VISIT.length;i++)s.fill(84+i*8,cy0+46,87+i*8,cy0+49,i===DOOR.pi%VISIT.length?[240,230,206]:[110,100,86]);}
 function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
-  if(DOOR.openT!==null){const mode=ENTRY,dur=mode==='porta'?0.9:1.5,p=clamp((t-DOOR.openT)/dur,0,1);renderRoom(t,out);const keep=new Float32Array(out);out.set(MDOOR.base);logoBlit(s,LOGO_C[0],LOGO_C[1],[238,226,198],t,false,2);
+  if(DOOR.openT!==null){const mode=PORTA==='dentro'?'girati':ENTRY,dur=mode==='porta'?0.9:mode==='girati'?1.1:1.5,p=clamp((t-DOOR.openT)/dur,0,1);renderRoom(t,out);const keep=new Float32Array(out);out.set(MDOOR.base);doorLogo(s,t);
     const put=(x,y,src)=>{const j=(y*W+x)*3;out[j]=src[j];out[j+1]=src[j+1];out[j+2]=src[j+2];};
     if(mode==='porta'){for(let y=38;y<=377;y++)for(let x=18;x<=162;x++)put(x,y,keep);
       const w=Math.max(1,Math.round(144*Math.cos(p*Math.PI/2)));for(let y=38;y<=377;y++)for(let x=0;x<w;x++){const sx=18+Math.floor(x/w*144),j=(y*W+sx)*3,k=(y*W+18+x)*3,sh=0.75+0.25*(1-p);out[k]=MDOOR.base[j]*sh;out[k+1]=MDOOR.base[j+1]*sh;out[k+2]=MDOOR.base[j+2]*sh;}}
+    else if(mode==='girati'){ // you turn your back to the door: the view pans to the desk, a dithered shadow marks the turn
+      const door=new Float32Array(out),off=ease(p)*W;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=x+off,src=dx<W?door:keep,sx=clamp(Math.floor(dx<W?dx:dx-W),0,W-1),j=(y*W+sx)*3,k=(y*W+x)*3;
+        const sh=Math.abs(dx-W)<18&&bay(x,y)<0.7*(1-Math.abs(dx-W)/18)?0.25:1;out[k]=src[j]*sh;out[k+1]=src[j+1]*sh;out[k+2]=src[j+2]*sh;}}
     else if(mode==='spiraglio'){ // the door opens a crack, candle light spills out in dither, then the light eats the door
       const g=Math.round(ease(clamp(p/0.35,0,1))*10);const door=new Float32Array(out);
       for(let y=38;y<=377;y++)for(let x=162-g;x<=162;x++)put(x,y,keep);
@@ -115,17 +131,44 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
     return;}
   doorLogo(s,t);
   const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');txt7big(s,90-tw7(hm),6,hm,[240,230,206],2);
-  // someone is outside: warm light pulsing through the peephole
+  if(PORTA==='fuori'){ // you are outside, coming home: a letterbox instead of the peephole, letters are the notifications
+    s.fill(62,244,118,264,RW[15][2]);s.fill(63,245,117,263,RW[15][4]);s.fill(63,245,117,245,RW[15][5]);s.fill(70,252,110,256,[20,14,12]);
+    if(!DOOR.mail){[[74,88,[236,230,214]],[92,106,[240,214,196]]].forEach(([a,b,c],k)=>{const up=k===0?Math.round(1+Math.sin(t*2)):1;s.fill(a,252-3-up,b,253,c);s.fill(a,252-3-up,b,252-3-up,[255,250,240]);});}
+    const a=DOOR.ang*Math.PI/180;thickLine(s,134,199,134+22*Math.cos(a),199+22*Math.sin(a),RW[15][4],3);s.fill(132,197,136,201,RW[15][5]);
+    if(DOOR.mail)renderMail(t,out,s);
+    if(!UI.seen.door&&!DOOR.mail&&UI.seen.mail){const p=(t%1.8)/1.8;ghost(out,144,200+ease(Math.min(1,p*1.3))*18,0.75);}
+    if(!UI.seen.mail&&!DOOR.mail){ghost(out,92,258+((t%1.4)<0.3?2:0),0.75);}
+    return;}
+  // you are inside: someone is outside, warm light pulsing through the peephole
   if(!DOOR.peep){const pu=0.5+0.5*Math.sin(t*3);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(x*x+y*y<=4)s.p(90+x,118+y,[120+120*pu,110+100*pu,80+60*pu]);}
-  const a=DOOR.ang*Math.PI/180;thickLine(s,134,199,134+22*Math.cos(a),199+22*Math.sin(a),RW[15][4],3);s.fill(132,197,136,201,RW[15][5]);
-  if(DOOR.peep)renderPeep(t,out,s);
-  if(!UI.seen.door&&!DOOR.peep){const p=(t%1.8)/1.8;ghost(out,144,200+ease(Math.min(1,p*1.3))*18,0.75);}}
+  // deadbolt instead of the handle: lock the door to shut the others out, then turn to your desk
+  {const bx=Math.round(132-DOOR.bolt*14);s.fill(126,190,154,210,RW[15][2]);s.fill(127,191,153,209,RW[15][4]);s.fill(bx-6,197,bx+12,203,RW[15][5]);s.fill(bx-6,197,bx+12,197,[255,240,190]);s.fill(bx+8,194,bx+12,206,RW[15][3]);
+   if(!UI.seen.door&&!DOOR.peep&&UI.seen.peep){const p=(t%1.8)/1.8;ghost(out,146-ease(Math.min(1,p*1.3))*20,198,0.75);}}
+  if(DOOR.peep)renderPeep(t,out,s);}
+function renderMail(t,out,s){s.dim(0,0,W-1,H-1,0.3);const v=VISIT[DOOR.pi%VISIT.length],x0=16,y0=120,x1=164,y1=250;
+  if(v.photo&&PIMG[v.who]){ // postcard: the profile photo is the stamp
+    s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.fill(x0,y0,x1,y1,[238,230,210]);for(let x=x0+4;x<x1-4;x+=2)s.p(x,y0+70,[200,190,170]);s.fill(96,y0+8,97,y1-8,[200,190,170]);
+    const sx0=124,sy0=y0+8,sz=32;for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){const d=PIMG[v.who],k=(Math.floor(y/sz*180)*180+Math.floor(x/sz*180))*4,b=(bay(x,y)-0.5)*30;s.p(sx0+x,sy0+y,nearest(d[k]+b,d[k+1]+b,d[k+2]+b));}
+    for(let x=sx0-2;x<=sx0+sz+1;x+=2){s.p(x,sy0-2,[238,230,210]);s.p(x,sy0+sz+1,[238,230,210]);}for(let y=sy0-2;y<=sy0+sz+1;y+=2){s.p(sx0-2,y,[238,230,210]);s.p(sx0+sz+1,y,[238,230,210]);}
+    for(let a=0;a<360;a+=6){const an=a*Math.PI/180;s.p(Math.round(116+Math.cos(an)*12),Math.round(sy0+30+Math.sin(an)*12),[120,110,150]);}s.txt7(108,sy0+27,v.time,[120,110,150]);
+    s.txt7(x0+8,y0+12,v.msg,[40,40,90]);s.txt7(x0+8,y0+50,'- '+v.who,[40,40,90]);s.txt7(104,y0+84,'A te',[40,40,90]);for(let k=0;k<3;k++)s.fill(104,y0+100+k*10,156,y0+100+k*10,[200,190,170]);}
+  else { // "while you were out" phone message slip
+    s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.fill(x0,y0,x1,y1,[244,200,206]);s.fill(x0,y0,x1,y0+18,[214,90,110]);s.txt7(x0+8,y0+5,'Mentre eri fuori',[255,244,246]);
+    s.txt7(x0+8,y0+30,'Ha chiamato',[120,50,64]);s.txt7(x0+8,y0+42,v.who,[40,30,34]);s.txt7(x0+8,y0+62,'Ore',[120,50,64]);s.txt7(x0+34,y0+62,v.time,[40,30,34]);
+    [['Ha telefonato',true],['Richiamerà',false],['Richiamalo',false]].forEach(([l,on],k)=>{const yy=y0+82+k*14;s.fill(x0+8,yy,x0+15,yy+7,[120,50,64]);s.fill(x0+9,yy+1,x0+14,yy+6,on?[40,30,34]:[244,200,206]);s.txt7(x0+22,yy,l,[40,30,34]);});}
+  for(let i=0;i<VISIT.length;i++)s.fill(84+i*8,y1+10,87+i*8,y1+13,i===DOOR.pi%VISIT.length?[240,230,206]:[110,100,86]);}
 function doorDown(x,y,t){DOOR.eat=false;if(S.introT!==undefined&&t-S.introT<INTRO){S.introT=t-INTRO;}
   if(DOOR.peep){if(Math.hypot(x-90,y-176)<84||y>200&&y<260){DOOR.pi++;UI.seen.peepnext=true;SFX.click();}else DOOR.peep=false;DOOR.eat=true;return true;}
-  if(x>=118&&x<=166&&y>=182&&y<=224){DOOR.drag={y0:y};return true;}return false;}
-function doorMove(x,y){if(DOOR.drag)DOOR.ang=clamp((y-DOOR.drag.y0)*2.2,0,55);}
-function doorUp(x,y,t,tap){if(DOOR.drag){DOOR.drag=null;if(DOOR.ang>35){DOOR.openT=t;UI.seen.door=true;SFX.door();}else DOOR.ang=0;return;}
-  if(!tap||DOOR.eat)return;if(Math.hypot(x-90,y-118)<14){DOOR.peep=true;UI.seen.peep=true;SFX.click();return;}}
+  if(DOOR.mail){if(x>=16&&x<=164&&y>=120&&y<=250){DOOR.pi++;UI.seen.peepnext=true;SFX.tear();}else DOOR.mail=false;DOOR.eat=true;return true;}
+  if(PORTA==='dentro'&&x>=110&&x<=166&&y>=180&&y<=220){DOOR.drag={x0:x,b0:DOOR.bolt};return true;}
+  if(PORTA==='fuori'&&x>=118&&x<=166&&y>=182&&y<=224){DOOR.drag={y0:y};return true;}return false;}
+function doorMove(x,y){if(!DOOR.drag)return;if(PORTA==='dentro'){DOOR.bolt=clamp(DOOR.drag.b0+(DOOR.drag.x0-x)/20,0,1);}else DOOR.ang=clamp((y-DOOR.drag.y0)*2.2,0,55);}
+function doorUp(x,y,t,tap){if(DOOR.drag){DOOR.drag=null;
+    if(PORTA==='dentro'){if(DOOR.bolt>0.75){DOOR.bolt=1;DOOR.openT=t;UI.seen.door=true;SFX.snap();}else DOOR.bolt=0;return;}
+    if(DOOR.ang>35){DOOR.openT=t;UI.seen.door=true;SFX.door();}else DOOR.ang=0;return;}
+  if(!tap||DOOR.eat)return;
+  if(PORTA==='dentro'&&Math.hypot(x-90,y-118)<14){DOOR.peep=true;UI.seen.peep=true;SFX.click();return;}
+  if(PORTA==='fuori'&&x>=60&&x<=120&&y>=236&&y<=270){DOOR.mail=true;UI.seen.mail=true;SFX.tear();return;}}
 // ---------- 4. the alarm clock up close ----------
 var CK={alarm:7.5,active:true,spring:0.6,ringT:null,drag:null,keyA:0,rangToday:null,style:(()=>{try{const m=location.search.match(/sveglia=([abc])/i);return m?m[1].toUpperCase():'C';}catch(e){return 'A';}})()};
 let MCLK=null;
