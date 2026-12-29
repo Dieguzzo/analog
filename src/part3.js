@@ -6,7 +6,7 @@ function prepRoom(force){
   const fx=ROOM.flameX,fy=ROOM.candleTop-8;RL.fx=fx;RL.fy=fy;
   const occ=[[68,128,168,236],[204,219,234,254],[45,221,57,253],[262,192,298,253],[238,222,250,253],[30,176,108,252],[100,237,136,255]];
   const inOcc=(x,y)=>occ.some(o=>x>=o[0]&&x<=o[2]&&y>=o[1]&&y<=o[3]);
-  const night=isNight();const rad=26+16*S.life;
+  const night=isNight();RL.day=!night;const rad=26+16*S.life;
   // soft shadows: the flame is a small area light (5 samples), visibility computed on a coarse grid and interpolated
   const G=3,gw=Math.ceil(RW_/G)+1,gh=Math.ceil(253/G)+1,VG=new Float32Array(gw*gh),SL=[[0,0],[-4,1],[4,1],[0,-4],[0,4]];
   for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const x=gx*G,y=gy*G;let v=0;if(inOcc(x,y)){VG[gy*gw+gx]=1;continue;}
@@ -20,7 +20,7 @@ function prepRoom(force){
     if(y<253&&!inOcc(x,y))Lc*=0.45+0.55*vis(x,y);
     if(y>283)Lc*=0.22;RL.Lc[i]=Lc;
     const dx=Math.max(79-x,x-158,0),dy=Math.max(139-y,y-211,0);let Ls=0.5/(1+(Math.hypot(dx,dy)/22)**2);if(y<129)Ls*=0.6;const m=room.m[i];if(m===10||m===11)Ls*=0.15;RL.Ls[i]=Ls;
-    const dw=Math.hypot(x-131,(y-70)*0.8);RL.Lw[i]=(night?0.17:0.55)/(1+(dw/(night?80:90))**2)*(y>283?0.35:1);
+    const dw=Math.hypot(x-131,(y-70)*0.8);RL.Lw[i]=(night?0.17:0.95)/(1+(dw/(night?80:125))**2)*(y>283?0.35:1);
   }}
 function flameFlicker(t){return 0.93+0.04*Math.sin(t*7.1)+0.03*Math.sin(t*13.3+1.7);}
 function renderRoom(t,out){
@@ -32,7 +32,7 @@ function renderRoom(t,out){
     let lv;
     if(m===14){lv=clamp(Math.floor(4.6-(y-ROOM.candleTop)/9+bay(wx,y)+room.o[i]*0.9),1,4);if(dead)lv=1;}
     else{lv=Math.floor(L*4.2+room.o[i]*0.9+bay(wx,y));lv=clamp(lv,0,5);if(L*4.2<0.25)lv=0;}
-    const c=(Ls>Lc*0.9&&Ls>0.05?RC:RW)[m][lv];out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}
+    const c=(Ls>Lc*0.9&&Ls>0.05?RC:RW)[m][lv];if(RL.day){const w=RL.Lw[i]/(RL.Lw[i]+Lc+0.05);out[j]=c[0]*(1-0.1*w);out[j+1]=c[1]*(1-0.02*w);out[j+2]=Math.min(255,c[2]*(1+0.12*w));}else{out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
   // emissives
   const P=(wx,y,c)=>{const x=wx-cam;if(x>=0&&x<W&&y>=0&&y<H){const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}};
   if(!dead){const ft2=ROOM.candleTop,fx=ROOM.flameX,sway=Math.round(Math.sin(t*3.3)*0.6);
@@ -102,9 +102,24 @@ function phonesFx(out,t,cam,fl){const lit=S.life>0?fl:0,phi=0.45*Math.sin(t*0.55
     for(let dy=-9;dy<=9;dy++)for(let dx=-w;dx<=w;dx++){const d=(dx/w)**2+(dy/9)**2;if(d>1)continue;const side=(dx*q.side*c<0)?0.8:1;const base=(dx+dy)&1?[150,64,34]:[118,48,26];P(q.x+dx,py+L+12+dy,base.map(v=>Math.min(255,v*lf*side+20*lit)));}
     const ex=q.x-q.side*Math.round(w*0.55);for(let dy=-4;dy<=4;dy++){P(ex,py+L+12+dy,cup);}}}
 
-// slow clouds behind the window, pixel-art style: flat bottoms, three tones (lit top, body, shadowed underside), dithered between tones
+// clouds behind the window. Three styles to compare (?nuvole=): pittorico (painterly, chunky clusters with lit edges, like Diego's reference),
+// velato (soft layered bands, Mark Ferrari-like, with a halo around the moon), cartoon (puffy, flat bottom, three tones)
+const CLOUDMODE=(()=>{try{const m=location.search.match(/nuvole=(pittorico|velato|cartoon)/);return m?m[1]:'pittorico';}catch(e){return 'pittorico';}})();
+const hsh=(x,y)=>{let h=x*374761393+y*668265263;h=(h^(h>>>13))*1274126177;return ((h^(h>>>16))>>>0)/4294967296;};
+function vnoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const a=hsh(xi,yi),b=hsh(xi+1,yi),c=hsh(xi,yi+1),d=hsh(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+const fbm=(x,y)=>vnoise(x,y)*0.5+vnoise(x*2.1,y*2.1)*0.27+vnoise(x*4.3,y*4.3)*0.15+vnoise(x*8.7,y*8.7)*0.08;
 const CLOUDS=[{y:30,sp:0.35,off:0,puffs:[[0,0,9],[10,-4,11],[22,0,8],[-9,3,6],[30,3,5]]},{y:92,sp:0.22,off:70,puffs:[[0,0,7],[8,-3,8],[17,0,6],[-6,2,4]]},{y:58,sp:0.5,off:140,puffs:[[0,0,6],[7,-2,7],[14,1,5]]}];
-function cloudsFx(P,t){const night=isNight(),T=night?[[110,118,150],[70,76,108],[44,48,78]]:[[255,255,255],[226,232,244],[178,190,214]];
-  for(const c of CLOUDS){const span=110+80,cx=76-40+((t*c.sp+c.off)%span);
-    for(const [dx,dy,r] of c.puffs)for(let y=c.y+dy-r;y<=c.y+4;y++)for(let x=cx+dx-r;x<=cx+dx+r;x++){const X=Math.round(x),Y=Math.round(y);if(X<76||X>186||Y<0||Y>140)continue;const m=room.m[Y*RW_+X];if(m!==24&&m!==21)continue;
-      const d=Math.hypot(x-(cx+dx),y-(c.y+dy));if(d>r)continue;const v=(y-(c.y+dy-r))/(r+4+r*0.2),b=bay(X,Y)*0.25;const tone=v+b<0.38?0:v+b<0.72?1:2;P(X,Y,T[tone]);}}}
+function cloudsFx(P,t){const night=isNight();const glass=(X,Y)=>{const m=room.m[Y*RW_+X];return m===24||m===21;};
+  if(CLOUDMODE==='cartoon'){const T=night?[[110,118,150],[70,76,108],[44,48,78]]:[[255,255,255],[226,232,244],[178,190,214]];
+    for(const c of CLOUDS){const span=190,cx=36+((t*c.sp+c.off)%span);for(const [dx,dy,r] of c.puffs)for(let y=c.y+dy-r;y<=c.y+4;y++)for(let x=cx+dx-r;x<=cx+dx+r;x++){const X=Math.round(x),Y=Math.round(y);if(X<76||X>186||Y<0||Y>140||!glass(X,Y))continue;
+      const d=Math.hypot(x-(cx+dx),y-(c.y+dy));if(d>r)continue;const v=(y-(c.y+dy-r))/(r+4+r*0.2),b=bay(X,Y)*0.25;P(X,Y,T[v+b<0.38?0:v+b<0.72?1:2]);}}return;}
+  // tones from thin to thick (thick = darker underside), plus a lit rim toward the moon/sun; adjacent tones mixed with ordered dither
+  const TN=night?[[34,40,70],[46,52,84],[58,64,98],[72,78,112],[86,92,126]]:[[204,216,232],[188,202,224],[172,188,214],[156,172,202],[140,156,190]];
+  const HI=night?[[118,124,152],[150,154,178]]:[[232,234,222],[248,246,226]];
+  const lx=night?107:150,ly=night?17:10,vel=CLOUDMODE==='velato',drift=t*(vel?0.5:0.9),k=vel?[0.016,0.05]:[0.02,0.03],thr=vel?0.44:0.46,rng=vel?0.22:0.26;
+  for(let Y=0;Y<=140;Y+=2)for(let X=76;X<=186;X+=2){if(!glass(X,Y))continue;const wx=X+drift;
+    const d=fbm(wx*k[0],Y*k[1]+3);if(d<=thr-0.03)continue;const b=bay(X>>1,Y>>1);
+    if(d<=thr){if(b>(d-(thr-0.03))/0.03*0.5)continue;}
+    const v=clamp((d-thr)/rng,0,0.999),dl=fbm((wx+(lx-X)*0.08)*k[0],(Y+(ly-Y)*0.08)*k[1]+3),rim=d-dl;
+    let c;if(rim>0.028)c=HI[rim>0.05?1:0];else{const f=v*(TN.length-1)+b*0.9-0.45;c=TN[clamp(Math.round(f),0,TN.length-1)];}
+    for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const xx=X+dx,yy=Y+dy;if(xx<=186&&yy<=140&&glass(xx,yy))P(xx,yy,c);}}}

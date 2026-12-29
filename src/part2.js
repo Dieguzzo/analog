@@ -24,7 +24,7 @@ function drawOS(state){ // returns RGB 79x73, no letters: bars stand for text at
   return s;}
 // ---------- the room (world 300 x 390), layout 2.2 ----------
 const ROOM={flameX:188};
-const isNight=()=>{const h=new Date().getHours();return h<7||h>=19;};
+const isNight=()=>{try{const m=location.search.match(/ora=(giorno|notte)/);if(m)return m[1]==='notte';}catch(e){}const h=new Date().getHours();return h<7||h>=19;};
 function buildRoom(life){
   const r=new M(RW_,H);
   for(let x=0;x<RW_;x+=8){r.rect(x,0,x+3,252,1);r.rect(x+4,0,x+7,252,2);}
@@ -41,7 +41,7 @@ function buildRoom(life){
   r.box(30,176,108,252,31);r.rect(32,178,106,250,42);r.ell(44,186,96,240,45);r.ell(66,209,74,217,36,false);
   r.box(-14,182,66,252,4);r.orow(0,66,182,1);r.ell(44,186,72,214,31);r.rect(0,182,44,252,4);r.ell(-2,196,32,232,46,false);r.ell(12,210,18,216,4,false);
   // shelf with 3 apps
-  const more=typeof prem==='function'&&prem('apps');r.box(2,118,76,123,3);r.orow(2,76,118,1);r.box(20,104,32,117,37);r.box(35,107,47,117,38);r.box(50,101,62,117,6);
+  const more=typeof prem==='function'&&prem('apps');r.box(2,118,76,123,3);r.orow(2,76,118,1);for(const [x0,m] of [[20,37],[35,38],[50,6]]){r.box(x0,104,x0+12,117,m);r.rect(x0+3,104,x0+9,108,43);r.rect(x0+6,105,x0+7,107,31);r.rect(x0+2,111,x0+10,116,17);r.orow(x0+3,x0+9,113,-1);}
   if(more){r.box(64,113,76,117,5);r.box(64,108,76,112,7);r.box(65,103,75,107,4);}
   // trailing pothos on the shelf (heart leaves, cream marbling), the vines fall along the wall
   for(let y=106;y<=117;y++)r.rect(5,y,16,y,41);r.ocol(5,106,117,1);r.ocol(16,106,117,-1);r.orow(4,17,106,1);
@@ -54,7 +54,7 @@ function buildRoom(life){
   r.box(246,60,294,150,46);r.box(251,66,272,92,17);r.rect(254,70,268,72,16);r.rect(254,76,264,77,18);r.box(276,70,290,98,36);r.rect(279,88,287,92,16);r.box(255,100,287,122,23);r.rect(258,104,276,106,16);r.box(262,128,290,144,17);r.rect(265,132,280,133,18);
   for(const [x,y] of [[261,67],[283,71],[271,101],[276,129]])r.set(x,y,16,0);
   // PC (style chosen with ?pc=, see the comparison sheet)
-  const PCST=(()=>{try{const m=location.search.match(/pc=(attuale|a|b|c|mac)/);return m?m[1]:'attuale';}catch(e){return 'attuale';}})();ROOM.pcst=PCST;
+  const PCST=(()=>{try{const m=location.search.match(/pc=(attuale|a|b|c|mac)/);return m?m[1]:'a';}catch(e){return 'a';}})();ROOM.pcst=PCST;
   if(PCST==='a'){ // compact all-in-one: screen on top, floppy slot and vents below, small feet, no neck
     r.box(68,128,168,250,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);r.orow(70,166,218,-1);r.orow(70,166,219,1);
     for(let x=78;x<104;x+=3)r.rect(x,226,x+1,244,11);r.rect(118,232,152,234,45);r.orow(118,152,235,1);r.box(147,221,156,230,10,true);r.rect(72,251,78,253,11);r.rect(158,251,164,253,11);}
