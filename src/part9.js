@@ -29,14 +29,15 @@ function ambStart(){if(!AC||AMB.on)return;AMB.on=true;const mk=(type,f,q)=>{cons
   AMB.room=mk('lowpass',160,0.4);AMB.rain=mk('bandpass',1800,0.35);AMB.rainLow=mk('lowpass',380,0.6);AMB.wind=mk('bandpass',420,3);
   const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=50;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=140;const g=AC.createGain();g.gain.value=0;o.connect(f).connect(g).connect(AC.destination);o.start();AMB.hum={g};}
 function ambTick(t){if(!AC||AC.state!=='running')return;ambStart();const now=AC.currentTime,set=(n,v,tc=0.5)=>n.g.gain.setTargetAtTime(v,now,tc);
-  const v=S.view,door=v==='door',dead=S.life<=0,rain=WX.kind==='pioggia',snow=WX.kind==='neve',fog=WX.kind==='nebbia';
+  const v=S.view,door=v==='door',dead=S.life<=0,rain=WX.kind==='pioggia',RI=WX.rain||0.5,snow=WX.kind==='neve',fog=WX.kind==='nebbia';
   set(AMB.room,door?0.012:0.025);
-  set(AMB.rain,rain?(door?0.006:v==='room'?0.05:0.025):0);set(AMB.rainLow,rain?(door?0.05:0.035):0);
+  set(AMB.rain,rain?(door?0.006:v==='room'?0.06:0.03)*RI*1.4:0);set(AMB.rainLow,rain?(door?0.06:0.04)*RI*1.4:0);
   AMB.rain.fl.frequency.setTargetAtTime(door?700:1800,now,0.5);
   set(AMB.wind,(snow||fog||WX.cover>85)?(door?0.02:0.03)*(0.6+0.4*Math.sin(t*0.3)):0,1.2);AMB.wind.fl.frequency.setTargetAtTime(380+120*Math.sin(t*0.17),now,1);
   set(AMB.hum,S.pc==='on'||S.pc==='boot'?(v==='pc'?0.035:0.012):0,0.2);
   const dt=Math.min(0.1,t-(AMB.t||t));AMB.t=t;
-  if(rain&&!door&&Math.random()<dt*(v==='room'?3:1))nz(0.02,3000+Math.random()*1500,2000,0.03+Math.random()*0.04,6);         // a drop hits the glass
+  if(rain&&!door&&Math.random()<dt*(v==='room'?3:1)*RI*1.4)nz(0.02,3000+Math.random()*1500,2000,0.03+Math.random()*0.04,6);         // a drop hits the glass
+  if(WX.storm){const per=13,k=Math.floor(t/per),p=t-k*per-hsh(k,41)*4,dl=1.2+hsh(k,43)*1.6;if(p>dl&&AMB.th!==k){AMB.th=k;const w=AC.currentTime,vv=door?0.18:0.3;nz(2.6,120,40,vv,0.6,w);nz(0.4,300,90,vv*0.8,0.8,w);nz(1.8,90,40,vv*0.7,0.5,w+0.5);buzz([40,60,80]);}}
   const sec=Math.floor(Date.now()/1000);if(sec!==AMB.lastSec){AMB.lastSec=sec;if(v==='clock')nz(0.015,5200,4200,0.09,6);else if(v==='room')nz(0.012,5200,4200,0.025,6);}}
 // ---------- rituals: every ritual burns a little candle, habit makes it faster and hungrier ----------
 const HABIT={};

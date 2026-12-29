@@ -39,6 +39,9 @@ function buildRoom(life){
   r.box(210,98,242,142,17);r.rect(211,99,241,106,16);{const d=new Date().getDate()-1,cx=213+(d%7)*4,cy=112+Math.floor(d/7)*6;r.ell(cx-2,cy-2,cx+3,cy+3,16,false);r.ell(cx-1,cy-1,cx+2,cy+2,17,false);}
   for(let gx=213;gx<240;gx+=4)for(let gy=112;gy<140;gy+=6)r.set(gx,gy,18,0);
   // two LP sleeves leaning on the wall, real size (31 cm), going behind the monitor, in shadow
+  if(typeof COVERS!=='undefined'&&COVERS.length>=2){ // test with real covers: two square sleeves, the pixels are painted live by coverFx
+    r.rect(24,172,104,252,51);r.orow(24,104,172,1);r.rect(-6,182,74,252,50);r.orow(-6,74,182,1);r.ocol(74,182,252,-1);}
+  else{
   // back sleeve (navy, Swiss-style cover): only its top shows above the red one, so the title line and the orange square sit at the top
   r.box(24,172,104,252,5);r.orow(24,104,172,1);r.rect(30,175,40,180,37);r.ocol(40,175,180,-1);for(let x=44;x<=64;x+=2)r.set(x,177,13,0);r.rect(44,179,58,179,13);
   // front sleeve (red, original cover: a sun setting into a striped sea, small title), leaning in front of the other and going behind the PC
@@ -47,6 +50,7 @@ function buildRoom(life){
   for(let y=224;y<=246;y++){r.rect(-12,y,80,y,5);if((y-224)%4===0)for(let x=-12;x<=80;x++)if(((x+(y>>2)*3)>>2)%2===0)r.set(x,y,39,0);}
   for(let y=226;y<=240;y+=3){const w=Math.max(2,14-(y-226));r.rect(21-w,y,21+w,y,36);}
   r.rect(-10,186,30,187,17);r.rect(-10,190,14,190,17);
+  }
   // shelf with 3 apps
   const more=typeof prem==='function'&&prem('apps');r.box(2,118,76,123,3);r.orow(2,76,118,1);
   const floppy=(x0,y0,w,h,m,tilt)=>{for(let y=y0;y<=y0+h;y++){const xo=Math.round(tilt*(y0+h-y)/h),a=x0+xo,b=x0+xo+w;r.rect(a,y,b,y,m);r.set(a,y,null,1);r.set(b,y,null,-1);
@@ -126,7 +130,7 @@ function buildRoom(life){
   for(let row=0;row<4;row++){const y=266+row*3,k=(y-264)/16,x0=Math.round(77-k*3),x1=Math.round(155+k*3);for(let x=x0;x<=x1-3;x+=4){if(row===3&&x>x0+20&&x<x1-24)continue;r.rect(x,y,x+2,y+1,13);r.set(x,y,null,1);}}
   {const y=275,k=(y-264)/16;r.rect(Math.round(97-k*3),y,Math.round(133+k*3),y+1,13);}
   // mouse (beige box with one wide button), plugged into the keyboard like on early Macs
-  cable([[168,272],[176,271],[190,270],[208,272],[214,272]]);
+  cable([[218,266],[214,263],[204,262],[188,262],[176,261],[171,258],[169,255],[168,252]]);
   r.rect(212,267,224,278,10);r.orow(212,224,267,1);r.rect(212,270,224,270,11);r.ocol(224,267,278,-1);r.rect(212,279,224,280,10);r.orow(212,224,280,-2);r.orow(210,226,281,-1);
   // CD drawer hanging under the desk top, pulled out a little: you see the CD cases inside
   r.rect(4,298,62,304,45);for(let x=6;x<61;x+=3)r.rect(x,299+((x*7)%3===0?0:1),x+1,304,[16,21,38,37,5,6,24,4,36][(x/3|0)%9]);r.box(30,295,46,299,32);r.orow(30,46,295,1);r.box(2,305,64,323,9);r.orow(2,64,305,1);r.box(22,312,44,315,15);r.rect(2,324,64,325,45);

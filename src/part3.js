@@ -50,7 +50,9 @@ function renderRoom(t,out){
   const os=pcScreen(t,F&&F.id==='pc'&&ft>0.6);const dimS=(F&&F.id!=='pc'&&ft>0)?(1-0.55*ft):1;
   for(let y=0;y<73;y++)for(let x=0;x<79;x++){const j=(y*79+x)*3;const v=(S.pc==='off'?1:(y&1?0.9:1)*(1-0.35*(((x-39.5)/39.5)**2+((y-36.5)/36.5)**2)/2))*dimS;
     P(79+x,139+y,[os.d[j]*v,os.d[j+1]*v,os.d[j+2]*v]);}
-  plantFx(out,t,cam,fl);motesFx(out,t,cam,fl);roomClockFx(out,cam);phonesFx(out,t,cam,fl);chairFx(out,t,cam,fl);
+  {const f=flashAt(t);if(f>0){for(let y=0;y<=140;y++)for(let wx=76;wx<=186;wx++){const m=room.m[y*RW_+wx];if(m!==24&&m!==21)continue;const x=wx-cam;if(x<0||x>=W)continue;const j=(y*W+x)*3;out[j]+=(220-out[j])*f*0.8;out[j+1]+=(225-out[j+1])*f*0.8;out[j+2]+=(255-out[j+2])*f*0.8;}
+    for(let j=0;j<W*H*3;j+=3){out[j]=Math.min(255,out[j]+28*f);out[j+1]=Math.min(255,out[j+1]+30*f);out[j+2]=Math.min(255,out[j+2]+40*f);}}}
+  coverFx(out,t,cam,fl);  plantFx(out,t,cam,fl);motesFx(out,t,cam,fl);roomClockFx(out,cam);phonesFx(out,t,cam,fl);chairFx(out,t,cam,fl);
   if(dead)toD(out,1);
 }
 function toD(out,amt){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(bay(x,y)>=amt)continue;const j=(y*W+x)*3,l=(out[j]*.3+out[j+1]*.55+out[j+2]*.15)/255;
@@ -153,27 +155,35 @@ function moonFx(P,t,PB){const {x:cx,y:cy,r}=MOON,glass=(X,Y)=>room.m[Y*RW_+X]===
     P(x,y,c);}}
 // real weather (open-meteo, no key): cloud cover moves the cloud amount, rain and snow fall behind the glass, fog veils it. ?meteo=sereno|nuvoloso|pioggia|neve|nebbia to force it
 const WX={code:2,cover:40,thrAdd:0.0,kind:'nuvole',grey:0};
-(function(){const set=(code,cover)=>{WX.code=code;WX.cover=cover;WX.thrAdd=0.2-cover/100*0.32;WX.kind=[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code)?'pioggia':[71,73,75,77,85,86].includes(code)?'neve':[45,48].includes(code)?'nebbia':'nuvole';WX.grey=WX.kind!=='nuvole'?1:Math.max(0,(cover-60)/40)*0.6;try{if(typeof room!=='undefined'&&room)prepRoom(true);}catch(e){}};
-  let force=null;try{const m=location.search.match(/meteo=(sereno|nuvoloso|pioggia|neve|nebbia)/);force=m&&m[1];}catch(e){}
-  if(force){set({sereno:0,nuvoloso:3,pioggia:63,neve:73,nebbia:45}[force],{sereno:5,nuvoloso:85,pioggia:95,neve:90,nebbia:100}[force]);return;}
+(function(){const set=(code,cover)=>{WX.code=code;WX.cover=cover;WX.thrAdd=0.2-cover/100*0.32;WX.kind=[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code)?'pioggia':[71,73,75,77,85,86].includes(code)?'neve':[45,48].includes(code)?'nebbia':'nuvole';WX.rain=[51,53,55,56,57].includes(code)?0.25:[61,66,80].includes(code)?0.45:[63,81].includes(code)?0.7:[65,67,82,95,96,99].includes(code)?1:0;WX.storm=code>=95;WX.grey=WX.kind!=='nuvole'?(WX.rain?0.55+WX.rain*0.45:1):Math.max(0,(cover-60)/40)*0.6;try{if(typeof room!=='undefined'&&room)prepRoom(true);}catch(e){}};
+  let force=null;try{const m=location.search.match(/meteo=(sereno|nuvoloso|pioggerella|pioggia|forte|temporale|neve|nebbia)/);force=m&&m[1];}catch(e){}
+  if(force){set({sereno:0,nuvoloso:3,pioggerella:53,pioggia:63,forte:65,temporale:95,neve:73,nebbia:45}[force],{sereno:5,nuvoloso:85,pioggerella:80,pioggia:95,forte:100,temporale:100,neve:90,nebbia:100}[force]);return;}
   set(2,40);const go=(lat,lon)=>{try{fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=weather_code,cloud_cover,temperature_2m').then(r=>r.json()).then(j=>{if(j&&j.current){WX.temp=j.current.temperature_2m;set(j.current.weather_code,j.current.cloud_cover);}}).catch(()=>{});}catch(e){}};
   go(45.4642,9.19);try{if(navigator.geolocation&&location.protocol==='https:')navigator.geolocation.getCurrentPosition(p=>go(p.coords.latitude,p.coords.longitude),()=>{},{timeout:8000,maximumAge:3600000});}catch(e){}})();
 // raindrops on the glass, pixel-art style: each drop is a tiny lens, a bright pixel where the light hits (top, toward the moon or sky),
 // a lighter body (it refracts the sky) and a dark rim at the bottom. They grow, sit, and some merge and run down leaving a dotted trail
-const DROP=[[0,0],[1,0],[0,1],[1,1]],DROPB=[[0,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1],[0,2]];
-function glassDrops(PB,t,night,glass){const hi=night?[210,216,236]:[250,252,255],body=night?[90,98,130]:[200,210,226],rimc=night?[16,18,30]:[70,80,100];
-  const drop=(x,y,big,a)=>{x=Math.round(x);y=Math.round(y);const S2=big?DROPB:DROP;for(const [dx,dy] of S2){const X=x+dx,Y=y+dy;if(X<76||X>186||Y<0||Y>140||!glass(X,Y))continue;PB(X,Y,body,0.35*a);}
-    const bY=y+(big?3:2);for(const dx of big?[-1,0,1]:[0,1])if(glass(x+dx,bY))PB(x+dx,bY,rimc,0.45*a);if(glass(x,y))PB(x,y,hi,0.9*a);};
-  for(let i=0;i<46;i++){const ph=(t*0.07+hsh(i,11))%1,a=ph<0.15?ph/0.15:ph>0.85?(1-ph)/0.15:1,x=77+Math.floor(hsh(i,3)*108),y=2+Math.floor(hsh(i,5)*134);drop(x,y,hsh(i,7)>0.7&&ph>0.4,a);}
-  for(let i=0;i<5;i++){const per=6+hsh(i,13)*5,ph=((t+i*3.3)/per)%1,x=80+Math.floor(hsh(i+Math.floor((t+i*3.3)/per)*7,17)*100),y0=4+hsh(i,19)*40;
+const DSH=[[[0,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[0,1],[1,1],[0,2],[1,2]],[[0,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1],[0,2]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,-1],[1,-1],[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[2,1],[0,2],[1,2]]];
+function glassDrops(PB,t,night,glass){const I=WX.rain||0.5,hi=night?[150,156,178]:[246,248,252],body=night?[84,90,116]:[200,210,226],rimc=night?[18,20,32]:[70,80,100],hiA=night?0.55:0.85;
+  const drop=(x,y,sh,a)=>{x=Math.round(x);y=Math.round(y);const S2=DSH[sh];let maxY=-9;for(const [dx,dy] of S2){const X=x+dx,Y=y+dy;if(dy>maxY)maxY=dy;if(X<76||X>186||Y<0||Y>140||!glass(X,Y))continue;PB(X,Y,body,0.3*a);}
+    if(sh>0)for(const [dx,dy] of S2)if(dy===maxY&&glass(x+dx,y+dy+1))PB(x+dx,y+dy+1,rimc,0.4*a);const tx=x+(S2[0][0]),ty=y+S2[0][1];if(glass(tx,ty))PB(tx,ty,hi,hiA*a*(sh===0?0.7:1));};
+  const n=Math.round(12+44*I);
+  for(let i=0;i<n;i++){const ph=(t*0.07+hsh(i,11))%1,a=ph<0.15?ph/0.15:ph>0.85?(1-ph)/0.15:1,x=77+Math.floor(hsh(i,3)*108),y=2+Math.floor(hsh(i,5)*134),r=hsh(i,7);
+    const sh=r<0.3?0:r<0.55?1:r<0.72?2:r<0.84?4:r<0.94?3:5;drop(x,y,ph<0.4&&sh>1?1:sh,a);}
+  const runners=Math.round(1+4*I);
+  for(let i=0;i<runners;i++){const per=6+hsh(i,13)*5,ph=((t+i*3.3)/per)%1,x=80+Math.floor(hsh(i+Math.floor((t+i*3.3)/per)*7,17)*100),y0=4+hsh(i,19)*40;
     const y=y0+(ph<0.3?0:Math.pow((ph-0.3)/0.7,1.6)*110)+Math.sin(ph*40)*0.6,xx=x+Math.sin(ph*9+i)*1.2;
-    for(let k=6;k<y-y0;k+=4){if(hsh(i*31+k,Math.floor((t+i*3.3)/per))>0.45)drop(x+Math.sin((k/(y-y0))*9+i)*1.2,y0+k,false,0.6);}drop(xx,y,true,1);}}
+    for(let k=6;k<y-y0;k+=4){if(hsh(i*31+k,Math.floor((t+i*3.3)/per))>0.45)drop(x+Math.sin((k/(y-y0))*9+i)*1.2,y0+k,0,0.6);}drop(xx,y,3,1);}}
+// lightning during a storm: a double flicker every 9 to 16 seconds, thunder follows (part9)
+function flashAt(t){if(!WX.storm)return 0;const per=13,k=Math.floor(t/per),p=t-k*per-hsh(k,41)*4;return (p>0&&p<0.08)?1:(p>0.16&&p<0.26)?0.7:(p>0.26&&p<0.6)?0.25*(1-(p-0.26)/0.34):0;}
 // overcast: the sky behind the glass goes grey and veils stars and moon
 function skyFx(PB){if(WX.grey<=0)return;const night=isNight(),c=night?[38,40,54]:[150,156,168],a=(night?0.55:0.7)*WX.grey;
   for(let y=0;y<=140;y++)for(let x=76;x<=186;x++){const m=room.m[y*RW_+x];if(m===24||m===21)PB(x,y,c,a);}}
 function weatherFx(P,PB,t,cam){const night=isNight(),glass=(X,Y)=>{const m=room.m[Y*RW_+X];return m===24||m===21;};
-  if(WX.kind==='pioggia'){const rc=night?[150,162,196]:[96,106,128];
-    for(let i=0;i<120;i++){const x0=76+Math.floor(hsh(i,21)*125),near=hsh(i,23),sp=100+near*70,len=3+Math.round(near*4),y=((t*sp+hsh(i,25)*175)%175)-20,x=Math.round(x0-y*0.12);for(let k=0;k<len;k++){const yy=Math.round(y)+k,xx=x-Math.round(k*0.12);if(xx>=76&&xx<=186&&yy>=0&&yy<=140&&glass(xx,yy))PB(xx,yy,rc,(0.3+near*0.35)*(1-k/len*0.6));}}
+  if(WX.kind==='pioggia'){const I=WX.rain||0.5,rc=night?[150,162,196]:[96,106,128],N=Math.round(30+130*I);
+    // three depths: far drops are short, faint and slow, near ones longer, stronger, faster and more slanted
+    for(let i=0;i<N;i++){const near=hsh(i,23),x0=76+Math.floor(hsh(i,21)*125),sp=70+near*110+I*30,len=near<0.45?2+Math.round(near*2):near<0.8?3+Math.round(near*3):5+Math.round(near*4),sl=0.08+near*0.1,
+      al=(near<0.45?0.13:near<0.8?0.26:0.42)*(0.75+I*0.35),y=((t*sp+hsh(i,25)*175)%175)-20,x=Math.round(x0-y*sl);
+      for(let k=0;k<len;k++){const yy=Math.round(y)+k,xx=x-Math.round(k*sl);if(xx>=76&&xx<=186&&yy>=0&&yy<=140&&glass(xx,yy))PB(xx,yy,rc,al*(1-k/len*0.6));}}
     glassDrops(PB,t,night,glass);}
   else if(WX.kind==='neve'){const fc=night?[220,226,240]:[255,255,255];
     for(let i=0;i<70;i++){const x0=76+((i*41)%111),sp=9+(i%4)*4,y=((t*sp+i*47)%160)-10,x=Math.round(x0+Math.sin(t*0.8+i)*3),Y=Math.round(y),big=i%3===0;
@@ -209,3 +219,10 @@ function motesFx(out,t,cam,fl){if(S.life<=0)return;const fx=ROOM.flameX,fy=ROOM.
     const d=Math.hypot(x-fx,y-fy),b=Math.max(0,1-d/46)*fl*(0.5+0.5*Math.sin(t*1.3+i*2.1));if(b<0.08)continue;const X=Math.round(x)-cam,Y=Math.round(y);if(X<0||X>=W||Y<0||Y>=H)continue;const j=(Y*W+X)*3;out[j]=Math.min(255,out[j]+150*b);out[j+1]=Math.min(255,out[j+1]+120*b);out[j+2]=Math.min(255,out[j+2]+70*b);}}
 // the little clock on the desk has a moving yellow seconds hand
 function roomClockFx(out,cam){const d=new Date(),a=(d.getSeconds()+d.getMilliseconds()/1000)/60*2*Math.PI;for(let k=1;k<=9;k++){const X=Math.round(219+Math.sin(a)*k)-cam,Y=Math.round(237-Math.cos(a)*k);if(X<0||X>=W||Y<0||Y>=H)continue;const j=(Y*W+X)*3;out[j]=230;out[j+1]=190;out[j+2]=50;}}
+
+// real album covers on the two LP sleeves (test build only): the cover pixels take the room light and the palette, like everything else
+function coverFx(out,t,cam,fl){if(typeof COVERS==='undefined'||COVERS.length<2)return;const lit=S.life>0?fl:0;
+  const R=[[50,-6,182,74,252,COVERS[0]],[51,24,172,104,252,COVERS[1]]];
+  for(let y=172;y<=252;y++)for(let x=0;x<W;x++){const wx=x+cam;if(wx<-6||wx>104)continue;const i=y*RW_+wx,m=room.m[i];if(m!==50&&m!==51)continue;const [mm,x0,y0,x1,y1,C]=m===50?R[0]:R[1];
+    const u=(wx-x0)/(x1-x0+1),v=(y-y0)/(y1-y0+1),k=((Math.floor(v*C.n))*C.n+Math.floor(u*C.n))*3,L=RL.Lc[i]*lit+RL.Lw[i]+0.085+room.o[i]*0.05;
+    const f=clamp(Math.floor(L*4.2+bay(wx,y))/4.2,0.08,1.1),b=(bay(wx,y)-0.5)*14;const c=nearest(C.px[k]*f+b,C.px[k+1]*f+b,C.px[k+2]*f+b),j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
