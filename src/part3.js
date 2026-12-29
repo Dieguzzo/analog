@@ -146,7 +146,7 @@ const MOON={x:112,y:25,r:10};
 const moonPhase=()=>{const d=(Date.now()-Date.UTC(2000,0,6,18,14))/86400000;return ((d/29.530588)%1+1)%1;}; // 0 new, 0.5 full
 function moonFx(P,t,PB){const {x:cx,y:cy,r}=MOON,glass=(X,Y)=>room.m[Y*RW_+X]===24;const ph=LUNA==='piena'?0.5:LUNA==='crescente'?0.18:moonPhase(),k=Math.cos(2*Math.PI*ph);
   for(let y=cy-r-14;y<=cy+r+14;y++)for(let x=cx-r-14;x<=cx+r+14;x++){if(x<76||x>186||y<0||y>140||!glass(x,y))continue;const d=Math.hypot(x-cx,y-cy);
-    if(d>r){if(d<r+16){const f=(1-(d-r)/16);PB(x,y,[120,124,150],0.32*f*f*Math.min(1,ph<0.5?ph*4:(1-ph)*4));}continue;}
+    if(d>r){if(d<r+13&&bay(x,y)<(1-(d-r)/13)*0.44*Math.min(1,ph<0.5?ph*4:(1-ph)*4))P(x,y,[44,52,88]);continue;}
     const nx=(x-cx)/r,ny=(y-cy)/r,lim=k*Math.sqrt(Math.max(0,1-ny*ny));const lit=ph<0.5?nx>lim:nx<-lim;
     const lam=0.72+0.23*(-nx*0.5-ny*0.4);let c=lit?[232*lam,226*lam,200*lam]:[33,37,61];
     for(const [mx,my,mr] of [[-0.3,-0.2,0.22],[0.25,0.15,0.18],[-0.05,0.4,0.14],[0.35,-0.35,0.1]])if(Math.hypot(nx-mx,ny-my)<mr)c=c.map(v=>v*0.85);
@@ -173,7 +173,7 @@ function skyFx(PB){if(WX.grey<=0)return;const night=isNight(),c=night?[38,40,54]
   for(let y=0;y<=140;y++)for(let x=76;x<=186;x++){const m=room.m[y*RW_+x];if(m===24||m===21)PB(x,y,c,a);}}
 function weatherFx(P,PB,t,cam){const night=isNight(),glass=(X,Y)=>{const m=room.m[Y*RW_+X];return m===24||m===21;};
   if(WX.kind==='pioggia'){const rc=night?[150,162,196]:[96,106,128];
-    for(let i=0;i<120;i++){const x0=76+((i*37)%111),sp=110+(i%5)*16,y=((t*sp+i*53)%175)-20,x=Math.round(x0-y*0.12);for(let k=0;k<6;k++){const yy=Math.round(y)+k,xx=x-Math.round(k*0.12);if(xx>=76&&xx<=186&&yy>=0&&yy<=140&&glass(xx,yy))PB(xx,yy,rc,0.55-k*0.05);}}
+    for(let i=0;i<120;i++){const x0=76+Math.floor(hsh(i,21)*125),near=hsh(i,23),sp=100+near*70,len=3+Math.round(near*4),y=((t*sp+hsh(i,25)*175)%175)-20,x=Math.round(x0-y*0.12);for(let k=0;k<len;k++){const yy=Math.round(y)+k,xx=x-Math.round(k*0.12);if(xx>=76&&xx<=186&&yy>=0&&yy<=140&&glass(xx,yy))PB(xx,yy,rc,(0.3+near*0.35)*(1-k/len*0.6));}}
     glassDrops(PB,t,night,glass);}
   else if(WX.kind==='neve'){const fc=night?[220,226,240]:[255,255,255];
     for(let i=0;i<70;i++){const x0=76+((i*41)%111),sp=9+(i%4)*4,y=((t*sp+i*47)%160)-10,x=Math.round(x0+Math.sin(t*0.8+i)*3),Y=Math.round(y),big=i%3===0;

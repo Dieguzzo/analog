@@ -1,4 +1,4 @@
-const PIANTA=(()=>{try{const m=location.search.match(/pianta=(vecchia|viva|media|folta)/);return m?m[1]:'vecchia';}catch(e){return 'vecchia';}})();
+const PIANTA=(()=>{try{const m=location.search.match(/pianta=(vecchia|viva|media|folta)/);return m?m[1]:'viva';}catch(e){return 'viva';}})();
 // ---------- old OS (palette C) ----------
 const PW={desk:[34,88,90],face:[178,168,146],hi:[232,222,196],sh:[106,96,82],dk:[30,24,26],t1:[44,44,96],t2:[92,84,130],tt:[240,230,206],tx:[34,28,30],ic1:[226,186,80],ic2:[96,150,80],ic3:[196,70,52],ic4:[70,110,160]};
 class RGB{constructor(w,h,b){this.w=w;this.h=h;this.d=b||new Float32Array(w*h*3);}
@@ -117,7 +117,7 @@ function buildRoom(life){
   
   // cables, 2 px thick with a shadow on the desk, drawn before the objects so they pass behind them
   const cable=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),y=Math.round(y0+(y1-y0)*k/n);r.set(x,y,18,0);if(y+1>253&&y+1<291)r.set(x,y+1,null,-2);}}};
-  cable([[86,264],[78,262],[68,260],[63,257],[63,253],[66,250],[72,248]]);
+  cable([[86,264],[78,262],[68,260],[63,257],[63,254],[65,252],[67,251]]);
   cable([[40,251],[48,256],[60,268],[70,280],[75,289],[76,297]]);
   // re-draw desk-standing objects over the desk top edge
   r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(175,253,201,260,15);r.ell(178,254,198,258,48,false);r.orow(176,200,260,-2);r.rect(182,top,194,255,14);if(ROOM.pcst==='attuale')r.box(90,250,146,255,10);else if(ROOM.pcst==='b')r.ell(86,244,150,254,10);r.box(45,250,57,253,19);r.rect(206,252,232,254,42);if(ROOM.pcst==='a'){r.rect(68,250,168,256,10);r.ocol(68,250,256,1);r.ocol(168,250,256,-2);r.orow(68,168,256,-2);r.orow(66,170,257,-2);r.orow(68,168,258,-1);}r.rect(238,250,250,253,35);

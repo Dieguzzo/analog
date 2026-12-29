@@ -36,7 +36,6 @@ function ambTick(t){if(!AC||AC.state!=='running')return;ambStart();const now=AC.
   set(AMB.wind,(snow||fog||WX.cover>85)?(door?0.02:0.03)*(0.6+0.4*Math.sin(t*0.3)):0,1.2);AMB.wind.fl.frequency.setTargetAtTime(380+120*Math.sin(t*0.17),now,1);
   set(AMB.hum,S.pc==='on'||S.pc==='boot'?(v==='pc'?0.035:0.012):0,0.2);
   const dt=Math.min(0.1,t-(AMB.t||t));AMB.t=t;
-  if(!door&&!dead&&Math.random()<dt*(v==='room'?1.6:0.5))nz(0.012,2800+Math.random()*1500,1500,0.035+Math.random()*0.03,3);   // the wick crackles
   if(rain&&!door&&Math.random()<dt*(v==='room'?3:1))nz(0.02,3000+Math.random()*1500,2000,0.03+Math.random()*0.04,6);         // a drop hits the glass
   const sec=Math.floor(Date.now()/1000);if(sec!==AMB.lastSec){AMB.lastSec=sec;if(v==='clock')nz(0.015,5200,4200,0.09,6);else if(v==='room')nz(0.012,5200,4200,0.025,6);}}
 // ---------- rituals: every ritual burns a little candle, habit makes it faster and hungrier ----------
