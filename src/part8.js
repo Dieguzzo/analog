@@ -157,11 +157,11 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
   if(DOOR.peep)renderPeep(t,out,s);}
 function doorKind(){return DOOR.inside?'dentro':PORTA;}
 function doorHW(s,t){if(doorKind()==='fuori'){s.fill(62,244,118,264,RW[15][2]);s.fill(63,245,117,263,RW[15][4]);s.fill(63,245,117,245,RW[15][5]);s.fill(70,252,110,256,[20,14,12]);
-    if(!DOOR.mail){[[74,88,[236,230,214]],[92,106,[240,214,196]]].forEach(([a,b,c],k)=>{const up=k===0?Math.round(1+Math.sin(t*2)):1;s.fill(a,252-3-up,b,253,c);s.fill(a,252-3-up,b,252-3-up,[255,250,240]);});}
+    if(!DOOR.mail){(ANDROID?[[74,88,[236,230,214]],[92,106,[240,214,196]],[82,98,[226,222,240]]].slice(0,NOTI.access?Math.min(3,NOTI.list.length):1):[[74,88,[236,230,214]],[92,106,[240,214,196]]]).forEach(([a,b,c],k)=>{const up=k===0?Math.round(1+Math.sin(t*2)):1;s.fill(a,252-3-up,b,253,c);s.fill(a,252-3-up,b,252-3-up,[255,250,240]);});}
     const a=DOOR.ang*Math.PI/180;thickLine(s,134,199,134+22*Math.cos(a),199+22*Math.sin(a),RW[15][4],3);s.fill(132,197,136,201,RW[15][5]);return;}
   if(!DOOR.peep){const pu=0.5+0.5*Math.sin(t*3);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(x*x+y*y<=4)s.p(90+x,118+y,[120+120*pu,110+100*pu,80+60*pu]);}
   const bx=Math.round(132-DOOR.bolt*14);s.fill(126,190,154,210,RW[15][2]);s.fill(127,191,153,209,RW[15][4]);s.fill(bx-6,197,bx+12,203,RW[15][5]);s.fill(bx-6,197,bx+12,197,[255,240,190]);s.fill(bx+8,194,bx+12,206,RW[15][3]);}
-function renderMail(t,out,s){s.dim(0,0,W-1,H-1,0.3);const v=VISIT[DOOR.pi%VISIT.length],x0=16,y0=120,x1=164,y1=250;
+function renderMail(t,out,s){s.dim(0,0,W-1,H-1,0.3);if(ANDROID){drawLetter(s,t);return;}const v=VISIT[DOOR.pi%VISIT.length],x0=16,y0=120,x1=164,y1=250;
   if(v.photo&&PIMG[v.who]){ // postcard: the profile photo is the stamp
     s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.fill(x0,y0,x1,y1,[238,230,210]);for(let x=x0+4;x<x1-4;x+=2)s.p(x,y0+70,[200,190,170]);s.fill(96,y0+8,97,y1-8,[200,190,170]);
     const sx0=124,sy0=y0+8,sz=32;for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){const d=PIMG[v.who],k=(Math.floor(y/sz*180)*180+Math.floor(x/sz*180))*4,b=(bay(x,y)-0.5)*30;s.p(sx0+x,sy0+y,nearest(d[k]+b,d[k+1]+b,d[k+2]+b));}
@@ -176,6 +176,7 @@ function renderMail(t,out,s){s.dim(0,0,W-1,H-1,0.3);const v=VISIT[DOOR.pi%VISIT.
 function doorDown(x,y,t){DOOR.eat=false;if(S.introT!==undefined&&t-S.introT<INTRO){S.introT=t-INTRO;}
   if(DOOR.peep){if(DOOR.override){DOOR.peep=false;DOOR.override=null;DOOR.inside=false;S.knock.done=true;DOOR.eat=true;startTrans('room');return true;}
     if(Math.hypot(x-90,y-176)<84||y>200&&y<260){DOOR.pi++;UI.seen.peepnext=true;SFX.click();}else DOOR.peep=false;DOOR.eat=true;return true;}
+  if(DOOR.mail&&ANDROID){if(!tapLetter(x,y))DOOR.mail=false;DOOR.eat=true;return true;}
   if(DOOR.mail){if(x>=16&&x<=164&&y>=120&&y<=250){DOOR.pi++;UI.seen.peepnext=true;SFX.tear();}else DOOR.mail=false;DOOR.eat=true;return true;}
   if(doorKind()==='dentro'&&x>=110&&x<=166&&y>=180&&y<=220){DOOR.drag={x0:x,b0:DOOR.bolt};return true;}
   if(doorKind()==='fuori'&&x>=118&&x<=166&&y>=182&&y<=224){DOOR.drag={y0:y};return true;}return false;}

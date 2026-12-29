@@ -57,6 +57,19 @@ import java.util.List;
  */
 public class MainActivity extends Activity {
     private WebView web;
+    private static MainActivity current;
+
+    /** Called by the notification service: the page reloads its letters. */
+    static void notifsChanged() {
+        MainActivity a = current;
+        if (a != null && a.web != null) a.runOnUiThread(() -> a.web.evaluateJavascript("window.analogNotifsChanged&&window.analogNotifsChanged()", null));
+    }
+
+    /** A call is ringing: someone knocks at the door. */
+    static void ringing(String who) {
+        MainActivity a = current;
+        if (a != null && a.web != null) a.runOnUiThread(() -> a.web.evaluateJavascript("window.analogCall&&window.analogCall(" + JSONObject.quote(who) + ")", null));
+    }
     private static final String URL = "https://appassets.androidplatform.net/assets/index.html";
 
     @Override
@@ -110,7 +123,14 @@ public class MainActivity extends Activity {
         if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) ask.add(Manifest.permission.ACCESS_COARSE_LOCATION);
         if (!ask.isEmpty()) requestPermissions(ask.toArray(new String[0]), 1);
 
+        current = this;
         web.loadUrl(URL);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (current == this) current = null;
+        super.onDestroy();
     }
 
     private void immersive() {
@@ -393,8 +413,30 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() {
-            return BuildConfig.CHANNEL + " " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")";
+            return "stable".equals(BuildConfig.CHANNEL) ? "Versione " + BuildConfig.VERSION_NAME : "Nightly " + BuildConfig.VERSION_CODE;
         }
+
+        @JavascriptInterface
+        public boolean hasNotifAccess() {
+            return androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(MainActivity.this).contains(getPackageName());
+        }
+
+        @JavascriptInterface
+        public void openNotifAccess() {
+            Intent i;
+            if (Build.VERSION.SDK_INT >= 30) {
+                i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                        .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, new android.content.ComponentName(MainActivity.this, NotifService.class).flattenToString());
+                if (start(i)) return;
+            }
+            start(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        }
+
+        @JavascriptInterface
+        public String notifs() { return NotifService.list(getPackageManager(), getPackageName()); }
+
+        @JavascriptInterface
+        public boolean openNotif(String key) { return NotifService.open(key); }
 
         /** Looks on GitHub for a newer build of the same channel and tells the page (window.analogUpdate). */
         @JavascriptInterface

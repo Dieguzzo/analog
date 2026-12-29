@@ -34,7 +34,7 @@ function renderPCFull(t,out){if(PCV.zT===null)PCV.zT=t;const F=drawOSFull(t).d,p
   for(let y=0;y<H;y++){const v=y&1?0.95:1;for(let x=0;x<W;x++){const j=(y*W+x)*3;out[j]=F[j]*v;out[j+1]=F[j+1]*v;out[j+2]=F[j+2]*v;}}}
 function tapPCFull(x,y,t){if((t-(PCV.zT||t))<0.45)return;
   if(PCV.start){tapStart(x,y,t);return;}
-  if(y>=PCF.task&&x<=48){PCV.start=true;UI.seen.start=true;SFX.click();return;}
+  if(y>=PCF.task&&x<=48){PCV.start=true;UI.seen.start=true;SFX.click();if(ANDROID&&(!UPD.lastCheck||t-UPD.lastCheck>60)){UPD.lastCheck=t;try{AnalogAndroid.checkUpdate();}catch(e){}}return;}
   if(PCV.app){if(t-PCV.app.t0>=2.4&&x>=160&&y>=22&&y<=38){PCV.app=null;SFX.click();}return;}
   if(PCV.popup){if(y>=194&&y<=214){if(x>=24&&x<=84){renew();PCV.popup=false;SFX.click();}else if(x>=96&&x<=156){PCV.popup=false;SFX.click();}}return;}
   const [x0,y0,x1,y1]=PCF.win;if(x>=x0&&x<=x1&&y>=PCF.row0&&y<PCF.row0+APPS.length*PCF.rowH){const i=Math.floor((y-PCF.row0)/PCF.rowH);PCV.app={n:APPS[i],t0:t};UI.seen.pcapp=true;SFX.click();}}
@@ -75,10 +75,10 @@ function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t
 function uiTick(t){if(S.view!=='pc'){PCV.zT=null;PCV.start=false;}if(!PCV.start||S.view!=='pc')placeQ(false);
   // someone knocks at the door: the first time after half a minute in the room, then again every few minutes
   if(S.view==='room'&&!S.trans&&S.life>0){if(S.roomSince===undefined)S.roomSince=t;
-    if(!S.knock&&t-S.roomSince>30){S.knock={t0:t,done:false};}
+    if(!S.knock&&!ANDROID&&t-S.roomSince>30){S.knock={t0:t,done:false};}
     if(S.knock&&!S.knock.done){const k=t-S.knock.t0;for(const at of [0,2.6,5.2])if(k>=at&&!(S.knock['s'+at])){S.knock['s'+at]=true;knockSound();buzz([30,90,30,90,30]);}if(k>14){S.knock.done=true;}}}}
 function knockSound(){if(!AC)return;for(let i=0;i<3;i++){const w=AC.currentTime+i*0.2;nz(0.09,160,90,0.5,1.2,w);tone(110,70,0.1,0.12,'sine',w);}}
-function answerKnock(){DOOR.inside=true;DOOR.peep=true;DOOR.override=Object.assign({},VISIT[0],{app:'Telefono',msg:'Ti sta chiamando',time:'ora'});UI.seen.knock=true;startTrans('door');}
+function answerKnock(){DOOR.inside=true;DOOR.peep=true;DOOR.override=Object.assign({},VISIT[0],S.knock&&S.knock.who?{who:S.knock.who,photo:null}:{},{app:'Telefono',msg:'Ti sta chiamando',time:'ora'});UI.seen.knock=true;startTrans('door');}
 
 // ---------- logo: Analog with the l as a lit candle (same drawing as Diego's chosen sketch) ----------
 function txtTrim(s,x,y,str,c){for(const ch of str){const g=F7[ch]||F7['?'];let wm=0;for(let j=0;j<9;j++)for(let i=0;i<g[j].length;i++)if(g[j][i]==='#'){s.p(x+i,y+j,c);wm=Math.max(wm,i+1);}x+=(wm||3)+1;}return x;}
@@ -120,6 +120,7 @@ function drawStart(s,t){const {x0,y0,x1,y1}=SM;placeQ(true);s.dim(x0+3,y0+3,x1+3
   if(!q&&ANDROID){const y=SM.ry+SM.rows*SM.rh-2;}
   // fixed items
   const by=SM.by;for(let x=x0+6;x<x1-6;x++)s.p(x,by-2,PW.sh);
+  {const v=APPVER();s.txt7(x1-6-tw7(v),y1-12,v,[130,120,104]);}
   const items=startItems();items.forEach((it,i)=>{const y=by+4+i*20;s.fill(x0+10,y,x0+17,y+7,it.c);s.txt7(x0+24,y+1,it.l,PW.tx);if(it.badge&&Math.floor(t*2)%2)s.fill(x1-14,y+1,x1-10,y+5,PW.ic3);});}
 function startItems(){const L=[];if(UPD.avail)L.push({k:'upd',l:UPD.busy?'Scarico l\'aggiornamento…':'Aggiorna Analog ('+UPD.avail.version+')',c:PW.ic2,badge:true});
   if(ANDROID){L.push({k:'all',l:'Tutte le app',c:PW.ic4});L.push({k:'set',l:'Impostazioni',c:PW.sh});L.push({k:'not',l:'Notifiche',c:PW.ic1});}
@@ -140,3 +141,32 @@ function tapStart(x,y,t){const {x0,y0,x1,y1}=SM;
 if(ANDROID){let last='';setInterval(()=>{try{if(S.view==='clock')return;const sig=CK.active+'|'+CK.alarm;if(!last){last=sig;return;}if(sig===last)return;last=sig;
     const h=Math.floor(CK.alarm)%12,m=Math.round((CK.alarm-Math.floor(CK.alarm))*60)%60;if(CK.active)AnalogAndroid.setAlarm(h,m);else AnalogAndroid.dismissAlarm();}catch(e){}},1000);
   setTimeout(()=>{try{AnalogAndroid.checkUpdate();}catch(e){}},4000);setInterval(()=>{try{AnalogAndroid.checkUpdate();}catch(e){}},3*3600*1000);}
+
+// ---------- real notifications (Android): every notification is a letter in the letterbox, a ringing call knocks at the door ----------
+const NOTI={access:false,list:[],i:0};
+function notiRefresh(){if(!ANDROID)return;try{NOTI.access=AnalogAndroid.hasNotifAccess();NOTI.list=NOTI.access?JSON.parse(AnalogAndroid.notifs()):[];if(NOTI.i>=NOTI.list.length)NOTI.i=0;}catch(e){}}
+window.analogNotifsChanged=()=>notiRefresh();
+window.analogCall=who=>{const t=performance.now()/1000;S.knock={t0:t,done:false,who:who||'Qualcuno'};if(S.view!=='room'){knockSound();buzz([30,90,30,90,30]);}};
+if(ANDROID){setTimeout(notiRefresh,800);setInterval(notiRefresh,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)notiRefresh();});}
+// text wrapped to a width, in the 7 px font
+function wrap7(str,w,max){const out=[];let line='';for(const word of String(str||'').replace(/\s+/g,' ').split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)<=w)line=tr;else{if(line)out.push(line);line=word;while(tw7(line)>w){let k=line.length-1;while(k>1&&tw7(line.slice(0,k))>w)k--;out.push(line.slice(0,k));line=line.slice(k);}}if(out.length>=max)break;}if(line&&out.length<max)out.push(line);
+  if(out.length===max&&tw7(out[max-1])>w-8)out[max-1]=out[max-1].slice(0,-2)+'…';return out;}
+// one letter: white paper, the app as the letterhead, who writes, the text, when; "Apri" at the bottom opens it, a tap elsewhere shows the next
+function drawLetter(s,t){const x0=16,y0=110,x1=164,y1=262;s.dim(x0+3,y0+3,x1+3,y1+3,0.5);
+  if(!NOTI.access){s.fill(x0,y0,x1,y1,[238,230,210]);s.txt7(x0+8,y0+10,'Per ricevere la posta',[40,40,90]);
+    wrap7('Analog deve poter leggere le tue notifiche. Tocca qui, cerca Analog nella lista e attivalo.',x1-x0-16,6).forEach((l,k)=>s.txt7(x0+8,y0+28+k*11,l,[70,62,54]));
+    s.bevel(x0+30,y1-26,x1-30,y1-8);s.txt7(90-tw7('Dai il permesso')/2,y1-21,'Dai il permesso',PW.tx);return;}
+  if(!NOTI.list.length){s.fill(x0,y0+40,x1,y1-40,[238,230,210]);s.txt7(90-tw7('Nessuna lettera')/2,y0+68,'Nessuna lettera',[70,62,54]);return;}
+  const n=NOTI.list[NOTI.i%NOTI.list.length];s.fill(x0,y0,x1,y1,[244,238,222]);for(let y=y0+44;y<y1-30;y+=11)for(let x=x0+6;x<x1-6;x+=2)s.p(x,y+9,[214,204,184]);
+  s.fill(x0,y0,x1,y0+16,[214,204,184]);s.txt7(x0+6,y0+4,(n.app||'').slice(0,22),[70,62,54]);s.txt7(x1-6-tw7(n.time||''),y0+4,n.time||'',[70,62,54]);
+  s.txt7(x0+8,y0+24,(n.title||'').slice(0,24),[40,40,90]);
+  wrap7(n.text,x1-x0-16,6).forEach((l,k)=>s.txt7(x0+8,y0+44+k*11,l,[40,30,34]));
+  s.bevel(x0+40,y1-24,x1-40,y1-6);s.txt7(90-tw7('Apri')/2,y1-19,'Apri',PW.tx);
+  const N=Math.min(NOTI.list.length,12);for(let i=0;i<N;i++)s.fill(90-N*4+i*8,y1+8,93-N*4+i*8,y1+11,i===NOTI.i%NOTI.list.length?[240,230,206]:[110,100,86]);}
+function tapLetter(x,y){const x0=16,y0=110,x1=164,y1=262;if(x<x0||x>x1||y<y0||y>y1)return false;
+  if(!NOTI.access){try{AnalogAndroid.openNotifAccess();}catch(e){}return true;}
+  if(!NOTI.list.length)return false;const n=NOTI.list[NOTI.i%NOTI.list.length];
+  if(y>=y1-28){SFX.tear();try{AnalogAndroid.openNotif(n.key);}catch(e){}NOTI.list.splice(NOTI.i%NOTI.list.length,1);DOOR.mail=false;return true;}
+  NOTI.i++;SFX.click();return true;}
+
+const APPVER=()=>{try{return ANDROID?AnalogAndroid.version():'Prototipo web';}catch(e){return '';}};

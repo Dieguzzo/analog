@@ -10,6 +10,9 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 - The calendar on the wall opens your calendar app.
 - The Braun clock sets the phone's real alarm when you leave it.
 - In-app updates: the Start button blinks when a new build is out, "Aggiorna Analog" downloads and installs it.
+- Notifications become letters in the letterbox: app, sender, text and time; "Apri" opens them like the shade does.
+- A ringing call knocks at the door.
+- The version is written at the bottom of the Start menu and on the computer's boot screen.
 
 ### Changed
 - The CD drawer is closed, with a brass pull and a label.
