@@ -38,22 +38,20 @@ function buildRoom(life){
   r.box(210,98,242,142,17);r.rect(211,99,241,106,16);{const d=new Date().getDate()-1,cx=213+(d%7)*4,cy=112+Math.floor(d/7)*6;r.ell(cx-2,cy-2,cx+3,cy+3,16,false);r.ell(cx-1,cy-1,cx+2,cy+2,17,false);}
   for(let gx=213;gx<240;gx+=4)for(let gy=112;gy<140;gy+=6)r.set(gx,gy,18,0);
   // two LP sleeves leaning on the wall, real size (31 cm), going behind the monitor, in shadow
-  r.box(30,176,108,252,31);r.rect(32,178,106,250,42);r.ell(44,186,96,240,45);r.ell(66,209,74,217,36,false);
-  r.box(-14,182,66,252,4);r.orow(0,66,182,1);r.ell(44,186,72,214,31);r.rect(0,182,44,252,4);r.ell(-2,196,32,232,46,false);r.ell(12,210,18,216,4,false);
+  r.box(30,176,108,252,31);r.rect(32,178,106,250,42);r.ell(50,190,94,234,45,false);r.ell(68,208,76,216,36,false);
+  r.ell(14,160,62,208,45);r.ell(34,180,42,188,36,false);
+  r.box(-14,182,66,252,4);r.orow(0,66,182,1);r.ell(-6,192,40,238,46,false);r.ell(8,206,26,224,4,false);r.ell(15,213,19,217,45,false);
   // shelf with 3 apps
   const more=typeof prem==='function'&&prem('apps');r.box(2,118,76,123,3);r.orow(2,76,118,1);
   const floppy=(x0,y0,w,h,m,tilt)=>{for(let y=y0;y<=y0+h;y++){const xo=Math.round(tilt*(y0+h-y)/h),a=x0+xo,b=x0+xo+w;r.rect(a,y,b,y,m);r.set(a,y,null,1);r.set(b,y,null,-1);
       const ry=(y-y0)/h;if(ry<0.36){const sa=a+Math.round(w*0.22),sb=a+Math.round(w*0.72);r.rect(sa,y,sb,y,43);if(ry>0.08&&ry<0.3)r.set(sa+Math.round(w*0.32),y,31,0);}
       if(ry>0.5&&ry<0.94){r.rect(a+2,y,b-2,y,17);if(Math.abs(ry-0.66)<0.04||Math.abs(ry-0.8)<0.04)r.orow(a+3,b-4,y,-1);}}r.orow(x0+tilt,x0+tilt+w,y0,1);};
-  floppy(20,98,17,19,37,0);floppy(39,99,17,18,38,-5);floppy(56,100,15,17,6,1);
+  floppy(20,98,17,19,37,0);floppy(39,99,17,18,38,-5);floppy(58,99,15,18,6,0);
   if(more){for(const [y,m] of [[115,5],[112,7],[109,4]]){r.rect(58,y,76,y+2,m);r.orow(58,76,y,1);r.rect(63,y,70,y,43);}}
   // trailing pothos on the shelf (heart leaves, cream marbling), the vines fall along the wall
   for(let y=106;y<=117;y++)r.rect(5,y,16,y,41);r.ocol(5,106,117,1);r.ocol(16,106,117,-1);r.orow(4,17,106,1);
   const leaf=(x,y,big)=>{const w=big?3:2,h=big?3:2;r.ell(x-w,y-h,x+w,y+h,(x*5+y*3)%4===0?7:22);r.set(x-1,y-1,36,0);if(big)r.set(x+1,y,36,0);r.set(x,y+h,null,-2);};
-  for(const [lx,ly,b] of [[10,101,1],[5,103,0],[15,102,0],[11,96,0]]){r.line(lx,ly,10,106,7);leaf(lx,ly,b);}
-  const vine=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x,y,b]=pts[i];r.line(x0,y0,x,y,7);leaf(x+(i%2?3:-3),y,b);}};
-  vine([[6,118],[4,128,1],[6,138,0],[3,148,1],[5,158,0],[3,168,1],[6,177,0],[4,186,0]]);
-  vine([[14,118],[17,130,0],[15,142,1],[18,153,0],[16,163,1]]);
+  // leaves and vines are drawn live (plantFx), lit by the room light and swaying a little
   // Premium board
   r.box(246,60,294,150,46);r.box(251,66,272,92,17);r.rect(254,70,268,72,16);r.rect(254,76,264,77,18);r.box(276,70,290,98,36);r.rect(279,88,287,92,16);r.box(255,100,287,122,23);r.rect(258,104,276,106,16);r.box(262,128,290,144,17);r.rect(265,132,280,133,18);
   for(const [x,y] of [[261,67],[283,71],[271,101],[276,129]])r.set(x,y,16,0);
@@ -61,7 +59,7 @@ function buildRoom(life){
   const PCST=(()=>{try{const m=location.search.match(/pc=(attuale|a|b|c|mac)/);return m?m[1]:'a';}catch(e){return 'a';}})();ROOM.pcst=PCST;
   if(PCST==='a'){ // compact all-in-one: screen on top, floppy slot and vents below, small feet, no neck
     r.box(68,128,168,250,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);r.orow(70,166,218,-1);r.orow(70,166,219,1);
-    for(let x=78;x<104;x+=3)r.rect(x,226,x+1,244,11);r.rect(118,232,152,234,45);r.orow(118,152,235,1);r.box(147,221,156,230,10,true);r.rect(72,251,78,253,11);r.rect(158,251,164,253,11);}
+    for(let x=78;x<104;x+=3)r.rect(x,226,x+1,244,11);r.rect(118,232,152,234,45);r.orow(118,152,235,1);r.box(147,221,156,230,10,true);}
   else if(PCST==='mac'){ // first-Mac-like all-in-one: tall beige box, small screen set high, floppy slot low on the right, no feet
     r.box(70,116,166,252,10);r.orow(72,164,118,1);r.rect(76,128,160,212,11);r.rect(79,139,158,211,12);r.rect(76,128,160,136,10);r.orow(76,160,136,-1);
     r.rect(122,232,152,234,45);r.orow(122,152,235,1);r.rect(146,236,150,237,11);r.box(84,238,92,244,10,true);r.orow(70,166,250,-1);}
@@ -88,7 +86,7 @@ function buildRoom(life){
   for(let y=227;y<=231;y++){const w=Math.round(Math.abs(y-237)/12*4)-1;if(w>=0)r.rect(51-w,y,51+w,y,48);}
   // candle (height = life)
   const top=Math.round(253-56*life);ROOM.candleTop=top;
-  r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);r.ocol(182,top,253,1);r.ocol(194,top,253,-1);r.orow(182,194,top,1);
+  r.ell(175,253,201,260,15);r.ell(178,254,198,258,48,false);r.orow(176,200,260,-2);r.rect(182,top,194,255,14);r.ocol(182,top,253,1);r.ocol(194,top,253,-1);r.orow(182,194,top,1);
   r.rect(185,top,186,top+6,14);r.rect(191,top,192,top+12,14);
   // alarm clock, same Braun-style clock as the close-up: square black body, black face, white hands
   r.box(204,222,234,252,31);r.orow(204,234,222,2);r.rect(207,225,231,249,18);r.rect(206,252,232,254,42);r.box(224,219,232,222,42);
@@ -102,26 +100,25 @@ function buildRoom(life){
   for(const [x0,y0,x1,y1,w] of [[277,236,274,228,7],[274,228,279,220,6],[279,220,284,213,5],[284,213,281,206,4],[281,206,280,199,3],[276,226,268,222,1],[283,216,292,213,1],[281,209,272,206,1]])for(let k=0;k<w;k++)r.line(x0+k,y0,x1+k,y1,k===0?19:9);
   for(const [cx,cy,rx,ry] of [[267,221,9,3],[293,212,8,3],[271,205,7,3],[281,196,6,4]]){r.ell(cx-rx,cy-ry,cx+rx,cy+ry+1,7,false);r.ell(cx-rx+1,cy-ry-1,cx+rx-1,cy+ry-2,22,false);for(let x=cx-rx+2;x<cx+rx-1;x+=2)r.set(x,cy-ry-1,null,1);r.set(cx-2,cy-ry,36,0);}
   // pen cup with markers, between the clock and the books
-  for(const [x,y,c] of [[240,224,16],[243,222,6],[246,225,21],[248,223,22]])r.line(x,y,x,236,c);r.line(244,232,242,226,43);r.line(245,232,247,226,43);r.ell(238,219,244,226,16);r.ell(240,221,242,224,0);r.ell(245,219,251,226,16);r.ell(247,221,249,224,0);r.rect(238,232,250,253,35);r.ocol(238,232,253,1);r.ocol(250,232,253,-1);r.orow(238,250,232,1);
+  for(const [x,y,c] of [[240,224,16],[243,222,6],[246,225,21],[248,223,22]])r.line(x,y,x,236,c);r.rect(238,232,250,253,35);r.ocol(238,232,253,1);r.ocol(250,232,253,-1);r.orow(238,250,232,1);
   // desk
-  r.rect(0,253,RW_-1,276,8);for(let y=257;y<276;y+=5)r.orow(0,RW_-1,y,(y%2)?1:0);r.orow(0,RW_-1,253,-1);
-  r.rect(0,277,RW_-1,283,9);r.orow(0,RW_-1,277,2);r.orow(0,RW_-1,283,-2);
-  for(let x=0;x<RW_;x+=8){r.rect(x,284,x+3,361,1);r.rect(x+4,284,x+7,361,2);}r.rect(0,362,RW_-1,367,19);r.orow(0,RW_-1,362,1);r.rect(0,368,RW_-1,H-1,44);for(let y=372;y<H;y+=6)r.orow(0,RW_-1,y,-1);
+  r.rect(0,253,RW_-1,290,8);for(const y of [256,259,263,268,274,281,289])r.orow(0,RW_-1,y,(y%2)?1:-1);r.orow(0,RW_-1,253,-1);
+  r.rect(0,291,RW_-1,297,9);r.orow(0,RW_-1,291,2);r.orow(0,RW_-1,297,-2);
+  for(let x=0;x<RW_;x+=8){r.rect(x,298,x+3,361,1);r.rect(x+4,298,x+7,361,2);}r.rect(0,362,RW_-1,367,19);r.orow(0,RW_-1,362,1);r.rect(0,368,RW_-1,H-1,44);for(let y=372;y<H;y+=6)r.orow(0,RW_-1,y,-1);
   
   // cables, 2 px thick with a shadow on the desk, drawn before the objects so they pass behind them
-  const cable=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),y=Math.round(y0+(y1-y0)*k/n);r.set(x,y,18,0);r.set(x,y+1,18,-1);if(y+2>253&&y+2<277)r.set(x,y+2,null,-2);}}};
-  cable([[220,260],[217,256],[206,255],[186,255],[166,254],[146,253]]);
-  cable([[116,259],[117,256],[118,253]]);
-  cable([[40,251],[48,255],[60,264],[71,273],[75,277],[76,283]]);
+  const cable=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),y=Math.round(y0+(y1-y0)*k/n);r.set(x,y,18,0);if(y+1>253&&y+1<291)r.set(x,y+1,null,-2);}}};
+  cable([[116,265],[117,260],[118,256]]);
+  cable([[40,251],[48,256],[60,268],[70,280],[75,289],[76,297]]);
   // re-draw desk-standing objects over the desk top edge
-  r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);if(ROOM.pcst==='attuale')r.box(90,250,146,255,10);else if(ROOM.pcst==='b')r.ell(86,244,150,254,10);r.box(45,250,57,253,19);r.rect(206,252,232,254,42);r.rect(238,250,250,253,35);
-  // keyboard (beige, early-Mac style): lies on the desk plane, so it is a trapezoid with a thin front face; grey keys in rows
-  for(let y=258;y<=272;y++){const k=(y-258)/14;r.rect(Math.round(74-k*5),y,Math.round(158+k*5),y,10);}r.orow(74,158,258,1);r.rect(69,273,163,275,10);r.orow(69,163,275,-2);r.orow(69,163,273,-1);
-  for(let row=0;row<4;row++){const y=260+row*3,k=(y-258)/14,x0=Math.round(77-k*5),x1=Math.round(155+k*5);for(let x=x0;x<=x1-3;x+=4){if(row===3&&x>x0+20&&x<x1-24)continue;r.rect(x,y,x+2,y+1,13);r.set(x,y,null,1);}}
-  {const y=269,k=(y-258)/14;r.rect(Math.round(97-k*5),y,Math.round(133+k*5),y+1,13);}
-  // mouse (beige box with one wide button), cable to the keyboard
-  r.rect(214,261,226,272,10);r.orow(214,226,261,1);r.rect(214,264,226,264,11);r.ocol(226,261,272,-1);r.rect(214,273,226,274,10);r.orow(214,226,274,-2);
-  // headphones cord on the desk top, the hanging part is drawn live in renderRoom (it swings)
+  r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(175,253,201,260,15);r.ell(178,254,198,258,48,false);r.orow(176,200,260,-2);r.rect(182,top,194,255,14);if(ROOM.pcst==='attuale')r.box(90,250,146,255,10);else if(ROOM.pcst==='b')r.ell(86,244,150,254,10);r.box(45,250,57,253,19);r.rect(206,252,232,254,42);if(ROOM.pcst==='a'){r.rect(68,250,168,256,10);r.ocol(68,250,256,1);r.ocol(168,250,256,-2);r.orow(68,168,256,-2);r.orow(66,170,257,-2);r.orow(68,168,258,-1);}r.rect(238,250,250,253,35);
+  // keyboard (beige, early-Mac style) lying on the desk, slight perspective, thin front face; grey keys in rows
+  for(let y=264;y<=280;y++){const k=(y-264)/16;r.rect(Math.round(74-k*3),y,Math.round(158+k*3),y,10);}r.orow(74,158,264,1);r.rect(71,281,161,283,10);r.orow(71,161,283,-2);r.orow(71,161,281,-1);r.orow(66,166,284,-1);
+  for(let row=0;row<4;row++){const y=266+row*3,k=(y-264)/16,x0=Math.round(77-k*3),x1=Math.round(155+k*3);for(let x=x0;x<=x1-3;x+=4){if(row===3&&x>x0+20&&x<x1-24)continue;r.rect(x,y,x+2,y+1,13);r.set(x,y,null,1);}}
+  {const y=275,k=(y-264)/16;r.rect(Math.round(97-k*3),y,Math.round(133+k*3),y+1,13);}
+  // mouse (beige box with one wide button), plugged into the keyboard like on early Macs
+  cable([[168,272],[176,271],[190,270],[208,272],[214,272]]);
+  r.rect(212,267,224,278,10);r.orow(212,224,267,1);r.rect(212,270,224,270,11);r.ocol(224,267,278,-1);r.rect(212,279,224,280,10);r.orow(212,224,280,-2);r.orow(210,226,281,-1);
   // CD drawer hanging under the desk top, pulled out a little: you see the CD cases inside
-  r.rect(4,284,62,288,45);for(let x=7;x<60;x+=5)r.rect(x,285,x+3,288,[16,21,38,37,5,6][(x/5|0)%6]);r.box(2,289,64,307,9);r.orow(2,64,289,1);r.box(22,296,44,299,15);r.rect(2,308,64,309,45);
+  r.rect(4,298,62,304,45);for(let x=6;x<61;x+=3)r.rect(x,299+((x*7)%3===0?0:1),x+1,304,[16,21,38,37,5,6,24,4,36][(x/3|0)%9]);r.box(30,295,46,299,32);r.orow(30,46,295,1);r.box(2,305,64,323,9);r.orow(2,64,305,1);r.box(22,312,44,315,15);r.rect(2,324,64,325,45);
   return r;}

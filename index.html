@@ -93,22 +93,20 @@ function buildRoom(life){
   r.box(210,98,242,142,17);r.rect(211,99,241,106,16);{const d=new Date().getDate()-1,cx=213+(d%7)*4,cy=112+Math.floor(d/7)*6;r.ell(cx-2,cy-2,cx+3,cy+3,16,false);r.ell(cx-1,cy-1,cx+2,cy+2,17,false);}
   for(let gx=213;gx<240;gx+=4)for(let gy=112;gy<140;gy+=6)r.set(gx,gy,18,0);
   // two LP sleeves leaning on the wall, real size (31 cm), going behind the monitor, in shadow
-  r.box(30,176,108,252,31);r.rect(32,178,106,250,42);r.ell(44,186,96,240,45);r.ell(66,209,74,217,36,false);
-  r.box(-14,182,66,252,4);r.orow(0,66,182,1);r.ell(44,186,72,214,31);r.rect(0,182,44,252,4);r.ell(-2,196,32,232,46,false);r.ell(12,210,18,216,4,false);
+  r.box(30,176,108,252,31);r.rect(32,178,106,250,42);r.ell(50,190,94,234,45,false);r.ell(68,208,76,216,36,false);
+  r.ell(14,160,62,208,45);r.ell(34,180,42,188,36,false);
+  r.box(-14,182,66,252,4);r.orow(0,66,182,1);r.ell(-6,192,40,238,46,false);r.ell(8,206,26,224,4,false);r.ell(15,213,19,217,45,false);
   // shelf with 3 apps
   const more=typeof prem==='function'&&prem('apps');r.box(2,118,76,123,3);r.orow(2,76,118,1);
   const floppy=(x0,y0,w,h,m,tilt)=>{for(let y=y0;y<=y0+h;y++){const xo=Math.round(tilt*(y0+h-y)/h),a=x0+xo,b=x0+xo+w;r.rect(a,y,b,y,m);r.set(a,y,null,1);r.set(b,y,null,-1);
       const ry=(y-y0)/h;if(ry<0.36){const sa=a+Math.round(w*0.22),sb=a+Math.round(w*0.72);r.rect(sa,y,sb,y,43);if(ry>0.08&&ry<0.3)r.set(sa+Math.round(w*0.32),y,31,0);}
       if(ry>0.5&&ry<0.94){r.rect(a+2,y,b-2,y,17);if(Math.abs(ry-0.66)<0.04||Math.abs(ry-0.8)<0.04)r.orow(a+3,b-4,y,-1);}}r.orow(x0+tilt,x0+tilt+w,y0,1);};
-  floppy(20,98,17,19,37,0);floppy(39,99,17,18,38,-5);floppy(56,100,15,17,6,1);
+  floppy(20,98,17,19,37,0);floppy(39,99,17,18,38,-5);floppy(58,99,15,18,6,0);
   if(more){for(const [y,m] of [[115,5],[112,7],[109,4]]){r.rect(58,y,76,y+2,m);r.orow(58,76,y,1);r.rect(63,y,70,y,43);}}
   // trailing pothos on the shelf (heart leaves, cream marbling), the vines fall along the wall
   for(let y=106;y<=117;y++)r.rect(5,y,16,y,41);r.ocol(5,106,117,1);r.ocol(16,106,117,-1);r.orow(4,17,106,1);
   const leaf=(x,y,big)=>{const w=big?3:2,h=big?3:2;r.ell(x-w,y-h,x+w,y+h,(x*5+y*3)%4===0?7:22);r.set(x-1,y-1,36,0);if(big)r.set(x+1,y,36,0);r.set(x,y+h,null,-2);};
-  for(const [lx,ly,b] of [[10,101,1],[5,103,0],[15,102,0],[11,96,0]]){r.line(lx,ly,10,106,7);leaf(lx,ly,b);}
-  const vine=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x,y,b]=pts[i];r.line(x0,y0,x,y,7);leaf(x+(i%2?3:-3),y,b);}};
-  vine([[6,118],[4,128,1],[6,138,0],[3,148,1],[5,158,0],[3,168,1],[6,177,0],[4,186,0]]);
-  vine([[14,118],[17,130,0],[15,142,1],[18,153,0],[16,163,1]]);
+  // leaves and vines are drawn live (plantFx), lit by the room light and swaying a little
   // Premium board
   r.box(246,60,294,150,46);r.box(251,66,272,92,17);r.rect(254,70,268,72,16);r.rect(254,76,264,77,18);r.box(276,70,290,98,36);r.rect(279,88,287,92,16);r.box(255,100,287,122,23);r.rect(258,104,276,106,16);r.box(262,128,290,144,17);r.rect(265,132,280,133,18);
   for(const [x,y] of [[261,67],[283,71],[271,101],[276,129]])r.set(x,y,16,0);
@@ -116,7 +114,7 @@ function buildRoom(life){
   const PCST=(()=>{try{const m=location.search.match(/pc=(attuale|a|b|c|mac)/);return m?m[1]:'a';}catch(e){return 'a';}})();ROOM.pcst=PCST;
   if(PCST==='a'){ // compact all-in-one: screen on top, floppy slot and vents below, small feet, no neck
     r.box(68,128,168,250,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);r.orow(70,166,218,-1);r.orow(70,166,219,1);
-    for(let x=78;x<104;x+=3)r.rect(x,226,x+1,244,11);r.rect(118,232,152,234,45);r.orow(118,152,235,1);r.box(147,221,156,230,10,true);r.rect(72,251,78,253,11);r.rect(158,251,164,253,11);}
+    for(let x=78;x<104;x+=3)r.rect(x,226,x+1,244,11);r.rect(118,232,152,234,45);r.orow(118,152,235,1);r.box(147,221,156,230,10,true);}
   else if(PCST==='mac'){ // first-Mac-like all-in-one: tall beige box, small screen set high, floppy slot low on the right, no feet
     r.box(70,116,166,252,10);r.orow(72,164,118,1);r.rect(76,128,160,212,11);r.rect(79,139,158,211,12);r.rect(76,128,160,136,10);r.orow(76,160,136,-1);
     r.rect(122,232,152,234,45);r.orow(122,152,235,1);r.rect(146,236,150,237,11);r.box(84,238,92,244,10,true);r.orow(70,166,250,-1);}
@@ -143,7 +141,7 @@ function buildRoom(life){
   for(let y=227;y<=231;y++){const w=Math.round(Math.abs(y-237)/12*4)-1;if(w>=0)r.rect(51-w,y,51+w,y,48);}
   // candle (height = life)
   const top=Math.round(253-56*life);ROOM.candleTop=top;
-  r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);r.ocol(182,top,253,1);r.ocol(194,top,253,-1);r.orow(182,194,top,1);
+  r.ell(175,253,201,260,15);r.ell(178,254,198,258,48,false);r.orow(176,200,260,-2);r.rect(182,top,194,255,14);r.ocol(182,top,253,1);r.ocol(194,top,253,-1);r.orow(182,194,top,1);
   r.rect(185,top,186,top+6,14);r.rect(191,top,192,top+12,14);
   // alarm clock, same Braun-style clock as the close-up: square black body, black face, white hands
   r.box(204,222,234,252,31);r.orow(204,234,222,2);r.rect(207,225,231,249,18);r.rect(206,252,232,254,42);r.box(224,219,232,222,42);
@@ -157,28 +155,27 @@ function buildRoom(life){
   for(const [x0,y0,x1,y1,w] of [[277,236,274,228,7],[274,228,279,220,6],[279,220,284,213,5],[284,213,281,206,4],[281,206,280,199,3],[276,226,268,222,1],[283,216,292,213,1],[281,209,272,206,1]])for(let k=0;k<w;k++)r.line(x0+k,y0,x1+k,y1,k===0?19:9);
   for(const [cx,cy,rx,ry] of [[267,221,9,3],[293,212,8,3],[271,205,7,3],[281,196,6,4]]){r.ell(cx-rx,cy-ry,cx+rx,cy+ry+1,7,false);r.ell(cx-rx+1,cy-ry-1,cx+rx-1,cy+ry-2,22,false);for(let x=cx-rx+2;x<cx+rx-1;x+=2)r.set(x,cy-ry-1,null,1);r.set(cx-2,cy-ry,36,0);}
   // pen cup with markers, between the clock and the books
-  for(const [x,y,c] of [[240,224,16],[243,222,6],[246,225,21],[248,223,22]])r.line(x,y,x,236,c);r.line(244,232,242,226,43);r.line(245,232,247,226,43);r.ell(238,219,244,226,16);r.ell(240,221,242,224,0);r.ell(245,219,251,226,16);r.ell(247,221,249,224,0);r.rect(238,232,250,253,35);r.ocol(238,232,253,1);r.ocol(250,232,253,-1);r.orow(238,250,232,1);
+  for(const [x,y,c] of [[240,224,16],[243,222,6],[246,225,21],[248,223,22]])r.line(x,y,x,236,c);r.rect(238,232,250,253,35);r.ocol(238,232,253,1);r.ocol(250,232,253,-1);r.orow(238,250,232,1);
   // desk
-  r.rect(0,253,RW_-1,276,8);for(let y=257;y<276;y+=5)r.orow(0,RW_-1,y,(y%2)?1:0);r.orow(0,RW_-1,253,-1);
-  r.rect(0,277,RW_-1,283,9);r.orow(0,RW_-1,277,2);r.orow(0,RW_-1,283,-2);
-  for(let x=0;x<RW_;x+=8){r.rect(x,284,x+3,361,1);r.rect(x+4,284,x+7,361,2);}r.rect(0,362,RW_-1,367,19);r.orow(0,RW_-1,362,1);r.rect(0,368,RW_-1,H-1,44);for(let y=372;y<H;y+=6)r.orow(0,RW_-1,y,-1);
+  r.rect(0,253,RW_-1,290,8);for(const y of [256,259,263,268,274,281,289])r.orow(0,RW_-1,y,(y%2)?1:-1);r.orow(0,RW_-1,253,-1);
+  r.rect(0,291,RW_-1,297,9);r.orow(0,RW_-1,291,2);r.orow(0,RW_-1,297,-2);
+  for(let x=0;x<RW_;x+=8){r.rect(x,298,x+3,361,1);r.rect(x+4,298,x+7,361,2);}r.rect(0,362,RW_-1,367,19);r.orow(0,RW_-1,362,1);r.rect(0,368,RW_-1,H-1,44);for(let y=372;y<H;y+=6)r.orow(0,RW_-1,y,-1);
   
   // cables, 2 px thick with a shadow on the desk, drawn before the objects so they pass behind them
-  const cable=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),y=Math.round(y0+(y1-y0)*k/n);r.set(x,y,18,0);r.set(x,y+1,18,-1);if(y+2>253&&y+2<277)r.set(x,y+2,null,-2);}}};
-  cable([[220,260],[217,256],[206,255],[186,255],[166,254],[146,253]]);
-  cable([[116,259],[117,256],[118,253]]);
-  cable([[40,251],[48,255],[60,264],[71,273],[75,277],[76,283]]);
+  const cable=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),y=Math.round(y0+(y1-y0)*k/n);r.set(x,y,18,0);if(y+1>253&&y+1<291)r.set(x,y+1,null,-2);}}};
+  cable([[116,265],[117,260],[118,256]]);
+  cable([[40,251],[48,256],[60,268],[70,280],[75,289],[76,297]]);
   // re-draw desk-standing objects over the desk top edge
-  r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);if(ROOM.pcst==='attuale')r.box(90,250,146,255,10);else if(ROOM.pcst==='b')r.ell(86,244,150,254,10);r.box(45,250,57,253,19);r.rect(206,252,232,254,42);r.rect(238,250,250,253,35);
-  // keyboard (beige, early-Mac style): lies on the desk plane, so it is a trapezoid with a thin front face; grey keys in rows
-  for(let y=258;y<=272;y++){const k=(y-258)/14;r.rect(Math.round(74-k*5),y,Math.round(158+k*5),y,10);}r.orow(74,158,258,1);r.rect(69,273,163,275,10);r.orow(69,163,275,-2);r.orow(69,163,273,-1);
-  for(let row=0;row<4;row++){const y=260+row*3,k=(y-258)/14,x0=Math.round(77-k*5),x1=Math.round(155+k*5);for(let x=x0;x<=x1-3;x+=4){if(row===3&&x>x0+20&&x<x1-24)continue;r.rect(x,y,x+2,y+1,13);r.set(x,y,null,1);}}
-  {const y=269,k=(y-258)/14;r.rect(Math.round(97-k*5),y,Math.round(133+k*5),y+1,13);}
-  // mouse (beige box with one wide button), cable to the keyboard
-  r.rect(214,261,226,272,10);r.orow(214,226,261,1);r.rect(214,264,226,264,11);r.ocol(226,261,272,-1);r.rect(214,273,226,274,10);r.orow(214,226,274,-2);
-  // headphones cord on the desk top, the hanging part is drawn live in renderRoom (it swings)
+  r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(175,253,201,260,15);r.ell(178,254,198,258,48,false);r.orow(176,200,260,-2);r.rect(182,top,194,255,14);if(ROOM.pcst==='attuale')r.box(90,250,146,255,10);else if(ROOM.pcst==='b')r.ell(86,244,150,254,10);r.box(45,250,57,253,19);r.rect(206,252,232,254,42);if(ROOM.pcst==='a'){r.rect(68,250,168,256,10);r.ocol(68,250,256,1);r.ocol(168,250,256,-2);r.orow(68,168,256,-2);r.orow(66,170,257,-2);r.orow(68,168,258,-1);}r.rect(238,250,250,253,35);
+  // keyboard (beige, early-Mac style) lying on the desk, slight perspective, thin front face; grey keys in rows
+  for(let y=264;y<=280;y++){const k=(y-264)/16;r.rect(Math.round(74-k*3),y,Math.round(158+k*3),y,10);}r.orow(74,158,264,1);r.rect(71,281,161,283,10);r.orow(71,161,283,-2);r.orow(71,161,281,-1);r.orow(66,166,284,-1);
+  for(let row=0;row<4;row++){const y=266+row*3,k=(y-264)/16,x0=Math.round(77-k*3),x1=Math.round(155+k*3);for(let x=x0;x<=x1-3;x+=4){if(row===3&&x>x0+20&&x<x1-24)continue;r.rect(x,y,x+2,y+1,13);r.set(x,y,null,1);}}
+  {const y=275,k=(y-264)/16;r.rect(Math.round(97-k*3),y,Math.round(133+k*3),y+1,13);}
+  // mouse (beige box with one wide button), plugged into the keyboard like on early Macs
+  cable([[168,272],[176,271],[190,270],[208,272],[214,272]]);
+  r.rect(212,267,224,278,10);r.orow(212,224,267,1);r.rect(212,270,224,270,11);r.ocol(224,267,278,-1);r.rect(212,279,224,280,10);r.orow(212,224,280,-2);r.orow(210,226,281,-1);
   // CD drawer hanging under the desk top, pulled out a little: you see the CD cases inside
-  r.rect(4,284,62,288,45);for(let x=7;x<60;x+=5)r.rect(x,285,x+3,288,[16,21,38,37,5,6][(x/5|0)%6]);r.box(2,289,64,307,9);r.orow(2,64,289,1);r.box(22,296,44,299,15);r.rect(2,308,64,309,45);
+  r.rect(4,298,62,304,45);for(let x=6;x<61;x+=3)r.rect(x,299+((x*7)%3===0?0:1),x+1,304,[16,21,38,37,5,6,24,4,36][(x/3|0)%9]);r.box(30,295,46,299,32);r.orow(30,46,295,1);r.box(2,305,64,323,9);r.orow(2,64,305,1);r.box(22,312,44,315,15);r.rect(2,324,64,325,45);
   return r;}
 const F7={"A":[".###.","#...#","#...#","#####","#...#","#...#","#...#",".....","....."],"B":["####.","#...#","#...#","####.","#...#","#...#","####.",".....","....."],"C":[".###.","#...#","#....","#....","#....","#...#",".###.",".....","....."],"D":["####.","#...#","#...#","#...#","#...#","#...#","####.",".....","....."],"E":["#####","#....","#....","####.","#....","#....","#####",".....","....."],"F":["#####","#....","#....","####.","#....","#....","#....",".....","....."],"G":[".###.","#...#","#....","#.###","#...#","#...#",".####",".....","....."],"H":["#...#","#...#","#...#","#####","#...#","#...#","#...#",".....","....."],"I":["###",".#.",".#.",".#.",".#.",".#.","###","...","..."],"J":["..###","...#.","...#.","...#.","...#.","#..#.",".##..",".....","....."],"K":["#...#","#..#.","#.#..","##...","#.#..","#..#.","#...#",".....","....."],"L":["#....","#....","#....","#....","#....","#....","#####",".....","....."],"M":["#...#","##.##","#.#.#","#.#.#","#...#","#...#","#...#",".....","....."],"N":["#...#","##..#","##..#","#.#.#","#..##","#..##","#...#",".....","....."],"O":[".###.","#...#","#...#","#...#","#...#","#...#",".###.",".....","....."],"P":["####.","#...#","#...#","####.","#....","#....","#....",".....","....."],"Q":[".###.","#...#","#...#","#...#","#.#.#","#..#.",".##.#",".....","....."],"R":["####.","#...#","#...#","####.","#.#..","#..#.","#...#",".....","....."],"S":[".###.","#...#","#....",".###.","....#","#...#",".###.",".....","....."],"T":["#####","..#..","..#..","..#..","..#..","..#..","..#..",".....","....."],"U":["#...#","#...#","#...#","#...#","#...#","#...#",".###.",".....","....."],"V":["#...#","#...#","#...#","#...#",".#.#.",".#.#.","..#..",".....","....."],"W":["#...#","#...#","#...#","#.#.#","#.#.#","##.##","#...#",".....","....."],"X":["#...#","#...#",".#.#.","..#..",".#.#.","#...#","#...#",".....","....."],"Y":["#...#","#...#",".#.#.","..#..","..#..","..#..","..#..",".....","....."],"Z":["#####","....#","...#.","..#..",".#...","#....","#####",".....","....."],"0":[".###.","#...#","#..##","#.#.#","##..#","#...#",".###.",".....","....."],"1":[".#.","##.",".#.",".#.",".#.",".#.","###","...","..."],"2":[".###.","#...#","....#","...#.","..#..",".#...","#####",".....","....."],"3":["#####","...#.","..#..","...#.","....#","#...#",".###.",".....","....."],"4":["...#.","..##.",".#.#.","#..#.","#####","...#.","...#.",".....","....."],"5":["#####","#....","####.","....#","....#","#...#",".###.",".....","....."],"6":["..##.",".#...","#....","####.","#...#","#...#",".###.",".....","....."],"7":["#####","....#","...#.","..#..",".#...",".#...",".#...",".....","....."],"8":[".###.","#...#","#...#",".###.","#...#","#...#",".###.",".....","....."],"9":[".###.","#...#","#...#",".####","....#","...#.",".##..",".....","....."],".":[".",".",".",".",".",".","#",".","."],":":[".",".","#",".",".","#",".",".","."],"!":["#","#","#","#","#",".","#",".","."],"?":[".###.","#...#","....#","...#.","..#..",".....","..#..",".....","....."],"'":["#","#",".",".",".",".",".",".","."],"\"":["#.#","#.#","...","...","...","...","...","...","..."],"-":["...","...","...","###","...","...","...","...","..."],"+":[".....","..#..","..#..","#####","..#..","..#..",".....",".....","....."],"/":["....#","...#.","...#.","..#..",".#...",".#...","#....",".....","....."],"(":[".#","#.","#.","#.","#.","#.",".#","..",".."],")":["#.",".#",".#",".#",".#",".#","#.","..",".."],"%":["##..#","##..#","...#.","..#..",".#...","#..##","#..##",".....","....."],"&":[".##..","#..#.","#.#..",".#...","#.#.#","#..#.",".##.#",".....","....."],"@":[".###.","#...#","#.###","#.#.#","#.###","#....",".###.",".....","....."]," ":["...","...","...","...","...","...","...","...","..."],"™":["###.#.#",".#..###",".#..#.#",".......",".......",".......",".......",".......","......."],"·":[".",".",".","#",".",".",".",".","."],"a":["....","....",".##.","...#",".###","#..#",".###","....","...."],"b":["#...","#...","###.","#..#","#..#","#..#","###.","....","...."],"c":["....","....",".###","#...","#...","#...",".###","....","...."],"d":["...#","...#",".###","#..#","#..#","#..#",".###","....","...."],"e":["....","....",".##.","#..#","####","#...",".###","....","...."],"f":[".##","#..","###","#..","#..","#..","#..","...","..."],"g":["....","....",".###","#..#","#..#","#..#",".###","...#","###."],"h":["#...","#...","###.","#..#","#..#","#..#","#..#","....","...."],"i":["#",".","#","#","#","#","#",".","."],"j":["..#","...","..#","..#","..#","..#","..#","..#","##."],"k":["#...","#...","#..#","#.#.","##..","#.#.","#..#","....","...."],"l":["#.","#.","#.","#.","#.","#.",".#","..",".."],"m":[".....",".....","####.","#.#.#","#.#.#","#.#.#","#.#.#",".....","....."],"n":["....","....","###.","#..#","#..#","#..#","#..#","....","...."],"o":["....","....",".##.","#..#","#..#","#..#",".##.","....","...."],"p":["....","....","###.","#..#","#..#","#..#","###.","#...","#..."],"q":["....","....",".###","#..#","#..#","#..#",".###","...#","...#"],"r":["...","...","#.#","##.","#..","#..","#..","...","..."],"s":["....","....",".###","#...",".##.","...#","###.","....","...."],"t":[".#.",".#.","###",".#.",".#.",".#.","..#","...","..."],"u":["....","....","#..#","#..#","#..#","#..#",".###","....","...."],"v":[".....",".....","#...#","#...#",".#.#.",".#.#.","..#..",".....","....."],"w":[".....",".....","#...#","#...#","#.#.#","#.#.#",".#.#.",".....","....."],"x":["....","....","#..#","#..#",".##.","#..#","#..#","....","...."],"y":["....","....","#..#","#..#","#..#","#..#",".###","...#","###."],"z":["....","....","####","...#",".##.","#...","####","....","...."],",":["..","..","..","..","..","..",".#","#.",".."],";":["..","..",".#","..","..",".#",".#","#.",".."],"à":[".#..","..#.",".##.","...#",".###","#..#",".###","....","...."],"è":[".#..","..#.",".##.","#..#","####","#...",".###","....","...."],"é":["..#.",".#..",".##.","#..#","####","#...",".###","....","...."],"ì":["#.",".#",".#",".#",".#",".#",".#","..",".."],"ò":[".#..","..#.",".##.","#..#","#..#","#..#",".##.","....","...."],"ù":[".#..","..#.","#..#","#..#","#..#","#..#",".###","....","...."]};
 function glyphs7(s,cb,x,y){for(const ch of s){const g=F7[ch]||F7['?'];for(let j=0;j<9;j++)for(let i=0;i<g[j].length;i++)if(g[j][i]==='#')cb(x+i,y+j);x+=g[0].length+1;}return x;}
@@ -204,9 +201,9 @@ function prepRoom(force){
   for(let y=0;y<H;y++)for(let x=0;x<RW_;x++){const i=y*RW_+x;
     const d=Math.hypot(x-fx,y-fy);let Lc=1.25/(1+(d/rad)**2);
     if(y<253&&!inOcc(x,y))Lc*=0.45+0.55*vis(x,y);
-    if(y>283)Lc*=0.22;RL.Lc[i]=Lc;
+    if(y>297)Lc*=0.22;RL.Lc[i]=Lc;
     const dx=Math.max(79-x,x-158,0),dy=Math.max(139-y,y-211,0);let Ls=0.5/(1+(Math.hypot(dx,dy)/22)**2);if(y<129)Ls*=0.6;const m=room.m[i];if(m===10||m===11)Ls*=0.15;RL.Ls[i]=Ls;
-    const dw=Math.hypot(x-131,(y-70)*0.8);RL.Lw[i]=(night?0.17:0.95)/(1+(dw/(night?80:125))**2)*(y>283?0.35:1);
+    const dw=Math.hypot(x-131,(y-70)*0.8);RL.Lw[i]=(night?0.17:0.95)/(1+(dw/(night?80:125))**2)*(y>297?0.35:1);
   }}
 function flameFlicker(t){return 0.93+0.04*Math.sin(t*7.1)+0.03*Math.sin(t*13.3+1.7);}
 function renderRoom(t,out){
@@ -230,13 +227,13 @@ function renderRoom(t,out){
   P(ROOM.flameX,ROOM.candleTop-2,[40,30,30]);P(ROOM.flameX,ROOM.candleTop-1,[40,30,30]);
   {const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);for(let y=224;y<228;y++)for(let x=150;x<154;x++)P(x,y,c);}
   if(S.playing){P(38,247,[120,255,120]);P(39,247,[120,255,120]);}
-  if(isNight()){for(const [x,y] of [[86,20],[100,44],[150,12],[172,34],[92,100],[178,112],[112,88],[162,56],[142,122],[120,30]])P(x,y,[200,200,230]);moonFx(P,t);}cloudsFx(P,t);
+  if(isNight()){for(const [x,y] of [[86,20],[100,44],[150,12],[172,34],[92,100],[178,112],[112,88],[162,56],[142,122],[120,30]])P(x,y,[200,200,230]);moonFx(P,t);}{const PB=(wx,y,c,a)=>{const x=wx-cam;if(x>=0&&x<W&&y>=0&&y<H){const j=(y*W+x)*3;out[j]=out[j]*(1-a)+c[0]*a;out[j+1]=out[j+1]*(1-a)+c[1]*a;out[j+2]=out[j+2]*(1-a)+c[2]*a;}};cloudsFx(P,t,PB);weatherFx(P,PB,t,cam);}
   hourglassOverlay(t,P);
   // PC screen: off (standby), booting, on
   const os=pcScreen(t,F&&F.id==='pc'&&ft>0.6);const dimS=(F&&F.id!=='pc'&&ft>0)?(1-0.55*ft):1;
   for(let y=0;y<73;y++)for(let x=0;x<79;x++){const j=(y*79+x)*3;const v=(S.pc==='off'?1:(y&1?0.9:1)*(1-0.35*(((x-39.5)/39.5)**2+((y-36.5)/36.5)**2)/2))*dimS;
     P(79+x,139+y,[os.d[j]*v,os.d[j+1]*v,os.d[j+2]*v]);}
-  phonesFx(out,t,cam,fl);chairFx(out,t,cam,fl);
+  plantFx(out,t,cam,fl);motesFx(out,t,cam,fl);roomClockFx(out,cam);phonesFx(out,t,cam,fl);chairFx(out,t,cam,fl);
   if(dead)toD(out,1);
 }
 function toD(out,amt){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(bay(x,y)>=amt)continue;const j=(y*W+x)*3,l=(out[j]*.3+out[j+1]*.55+out[j+2]*.15)/255;
@@ -244,7 +241,7 @@ function toD(out,amt){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(bay(x,y)>=amt)
 const RFOCUS={pc:{x:118,y:178,r:64},clock:{x:219,y:237,r:30},candle:{x:188,y:228,r:30},window:{x:131,y:70,r:60},board:{x:270,y:105,r:42},hourglass:{x:51,y:237,r:24},apps:{x:42,y:110,r:32}};
 function hitRoom(wx,y){
   const R=(a,b,c,d)=>wx>=a&&wx<=c&&y>=b&&y<=d;
-  if(R(6,236,46,256)||R(2,284,64,309))return 'music';
+  if(R(6,236,46,256)||R(2,295,64,325))return 'music';
   if(R(68,128,168,256))return 'pc';
   if(R(200,215,238,256))return 'clock';
   if(R(176,190,200,260))return 'candle';
@@ -278,8 +275,8 @@ function chairFx(out,t,cam,fl){const k=1.35,cx=Math.round((122-cam)*k-12),top=33
 // the headphones hang straight from the desk edge by their cord and turn slowly on themselves (vertical axis): the light slides over the pads
 const PH={};
 function phonesFx(out,t,cam,fl){const lit=S.life>0?fl:0,phi=0.45*Math.sin(t*0.55)+(S.tilt||0)*0.5,c=Math.cos(phi),sn=Math.sin(phi);
-  const px=76-cam,py=284,L=24;const P=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||x>=W||y<0||y>=H)return;const j=(y*W+x)*3;out[j]=col[0];out[j+1]=col[1];out[j+2]=col[2];};
-  const cord=[26,22,22],band=[120+40*lit,118+40*lit,112+30*lit],cup=[30,26,26];for(let k=0;k<=L;k++){P(px,py+k,cord);P(px+1,py+k,[18,15,15]);}
+  const px=76-cam,py=298,L=22;const P=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||x>=W||y<0||y>=H)return;const j=(y*W+x)*3;out[j]=col[0];out[j+1]=col[1];out[j+2]=col[2];};
+  const cord=[26,22,22],band=[120+40*lit,118+40*lit,112+30*lit],cup=[30,26,26];for(let k=0;k<=L;k++){P(px,py+k,cord);P(px+1,py+k,cord);P(px+2,py+k,[16,13,13]);}
   const cups=[-1,1].map(side=>({side,x:px+side*9*c,depth:side*sn})).sort((a,b)=>a.depth-b.depth);
   {const ox=Math.round(4+3*sn),oy=3;for(let y=py+L+2;y<=py+L+34;y++)for(let x=px-16;x<=px+18;x++){const dx=(x-px-ox)/(10*Math.abs(c)+5),dy=(y-(py+L+14+oy))/14;if(dx*dx+dy*dy>1||bay(x,y)>0.6)continue;if(x<0||x>=W||y<0||y>=H)continue;const j=(y*W+x)*3;out[j]*=0.55;out[j+1]*=0.55;out[j+2]*=0.6;}}
   for(let a=0;a<=180;a+=2){const an=a*Math.PI/180;P(px+Math.cos(an)*12*c,py+L+20+Math.sin(an)*12,band);}
@@ -295,31 +292,66 @@ const hsh=(x,y)=>{let h=x*374761393+y*668265263;h=(h^(h>>>13))*1274126177;return
 function vnoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const a=hsh(xi,yi),b=hsh(xi+1,yi),c=hsh(xi,yi+1),d=hsh(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
 const fbm=(x,y)=>vnoise(x,y)*0.5+vnoise(x*2.1,y*2.1)*0.27+vnoise(x*4.3,y*4.3)*0.15+vnoise(x*8.7,y*8.7)*0.08;
 const CLOUDS=[{y:30,sp:0.35,off:0,puffs:[[0,0,9],[10,-4,11],[22,0,8],[-9,3,6],[30,3,5]]},{y:92,sp:0.22,off:70,puffs:[[0,0,7],[8,-3,8],[17,0,6],[-6,2,4]]},{y:58,sp:0.5,off:140,puffs:[[0,0,6],[7,-2,7],[14,1,5]]}];
-function cloudsFx(P,t){const night=isNight();const glass=(X,Y)=>{const m=room.m[Y*RW_+X];return m===24||m===21;};
+function cloudsFx(P,t,PB){const night=isNight();const glass=(X,Y)=>{const m=room.m[Y*RW_+X];return m===24||m===21;};
   if(CLOUDMODE==='cartoon'){const T=night?[[110,118,150],[70,76,108],[44,48,78]]:[[255,255,255],[226,232,244],[178,190,214]];
     for(const c of CLOUDS){const span=190,cx=36+((t*c.sp+c.off)%span);for(const [dx,dy,r] of c.puffs)for(let y=c.y+dy-r;y<=c.y+4;y++)for(let x=cx+dx-r;x<=cx+dx+r;x++){const X=Math.round(x),Y=Math.round(y);if(X<76||X>186||Y<0||Y>140||!glass(X,Y))continue;
       const d=Math.hypot(x-(cx+dx),y-(c.y+dy));if(d>r)continue;const v=(y-(c.y+dy-r))/(r+4+r*0.2),b=bay(X,Y)*0.25;P(X,Y,T[v+b<0.38?0:v+b<0.72?1:2]);}}return;}
   // tones from thin to thick (thick = darker underside), plus a lit rim toward the moon/sun; adjacent tones mixed with ordered dither
   const TN=night?[[34,40,70],[46,52,84],[58,64,98],[72,78,112],[86,92,126]]:[[204,216,232],[188,202,224],[172,188,214],[156,172,202],[140,156,190]];
   const HI=night?[[118,124,152],[150,154,178]]:[[232,234,222],[248,246,226]];
-  const lx=night?MOON.x:150,ly=night?MOON.y:10,vel=CLOUDMODE==='velato',drift=t*(vel?0.5:0.9),k=vel?[0.016,0.05]:[0.02,0.03],thr=vel?0.44:0.46,rng=vel?0.22:0.26;
+  const lx=night?MOON.x:150,ly=night?MOON.y:10,vel=CLOUDMODE==='velato',drift=t*(vel?0.5:0.9),k=vel?[0.016,0.05]:[0.02,0.03],thr=(vel?0.44:0.46)+WX.thrAdd,rng=vel?0.22:0.26;
   for(let Y=0;Y<=140;Y+=2)for(let X=76;X<=186;X+=2){if(!glass(X,Y))continue;const wx=X+drift;
     const d=fbm(wx*k[0],Y*k[1]+3);if(d<=thr-0.03)continue;const b=bay(X>>1,Y>>1);
     if(d<=thr){if(b>(d-(thr-0.03))/0.03*0.5)continue;}
     const v=clamp((d-thr)/rng,0,0.999),dl=fbm((wx+(lx-X)*0.08)*k[0],(Y+(ly-Y)*0.08)*k[1]+3),rim=d-dl;
     let c;if(rim>0.028)c=HI[rim>0.05?1:0];else{const f=v*(TN.length-1)+b*0.9-0.45;c=TN[clamp(Math.round(f),0,TN.length-1)];}
-    for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const xx=X+dx,yy=Y+dy;if(xx<=186&&yy<=140&&glass(xx,yy))P(xx,yy,c);}}}
+    const al=clamp(0.35+v*0.9,0.35,0.92);for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const xx=X+dx,yy=Y+dy;if(xx<=186&&yy<=140&&glass(xx,yy))PB(xx,yy,c,al);}}}
 
-// the moon: three options (?luna=piena|crescente|grande). Clouds are drawn after it, so they pass in front
-const LUNA=(()=>{try{const m=location.search.match(/luna=(piena|crescente|grande)/);return m?m[1]:'piena';}catch(e){return 'piena';}})();
-const MOON=LUNA==='grande'?{x:112,y:26,r:12}:LUNA==='crescente'?{x:108,y:20,r:8}:{x:108,y:20,r:8};
-function moonFx(P,t){const {x:cx,y:cy,r}=MOON,glass=(X,Y)=>{const m=room.m[Y*RW_+X];return m===24;};
+// the moon: big, with its real phase today (new moon reference 6 Jan 2000 18:14 UTC, synodic month 29.53 days). Clouds pass in front
+const LUNA=(()=>{try{const m=location.search.match(/luna=(piena|crescente|grande|vera)/);return m?m[1]:'vera';}catch(e){return 'vera';}})();
+const MOON={x:112,y:26,r:12};
+const moonPhase=()=>{const d=(Date.now()-Date.UTC(2000,0,6,18,14))/86400000;return ((d/29.530588)%1+1)%1;}; // 0 new, 0.5 full
+function moonFx(P,t){const {x:cx,y:cy,r}=MOON,glass=(X,Y)=>room.m[Y*RW_+X]===24;const ph=LUNA==='piena'?0.5:LUNA==='crescente'?0.18:moonPhase(),k=Math.cos(2*Math.PI*ph);
   for(let y=cy-r-14;y<=cy+r+14;y++)for(let x=cx-r-14;x<=cx+r+14;x++){if(x<76||x>186||y<0||y>140||!glass(x,y))continue;const d=Math.hypot(x-cx,y-cy);
-    if(d>r){if(d<r+14&&bay(x,y)<(1-(d-r)/14)*0.5)P(x,y,[44,52,88]);continue;}
-    if(LUNA==='crescente'&&Math.hypot(x-(cx+4),y-(cy-2))<r-1)continue;
-    const nx=(x-cx)/r,ny=(y-cy)/r,lam=0.75+0.25*(-nx*0.5-ny*0.4);let c=[236*lam,230*lam,204*lam];
-    for(const [mx,my,mr] of [[-0.3,-0.2,0.22],[0.25,0.15,0.18],[-0.05,0.4,0.14],[0.35,-0.35,0.1]])if(Math.hypot(nx-mx,ny-my)<mr)c=[c[0]*0.85,c[1]*0.85,c[2]*0.82];
+    if(d>r){if(d<r+14&&bay(x,y)<(1-(d-r)/14)*0.5*Math.min(1,Math.abs(ph-0)*4)*(1-Math.abs(k)*0.3))P(x,y,[44,52,88]);continue;}
+    const nx=(x-cx)/r,ny=(y-cy)/r,lim=k*Math.sqrt(Math.max(0,1-ny*ny));const lit=ph<0.5?nx>lim:nx<-lim;
+    const lam=0.75+0.25*(-nx*0.5-ny*0.4);let c=lit?[236*lam,230*lam,204*lam]:[34,38,62];
+    for(const [mx,my,mr] of [[-0.3,-0.2,0.22],[0.25,0.15,0.18],[-0.05,0.4,0.14],[0.35,-0.35,0.1]])if(Math.hypot(nx-mx,ny-my)<mr)c=c.map(v=>v*0.85);
     P(x,y,c);}}
+// real weather (open-meteo, no key): cloud cover moves the cloud amount, rain and snow fall behind the glass, fog veils it. ?meteo=sereno|nuvoloso|pioggia|neve|nebbia to force it
+const WX={code:2,cover:40,thrAdd:0.0,kind:'nuvole'};
+(function(){const set=(code,cover)=>{WX.code=code;WX.cover=cover;WX.thrAdd=0.12-cover/100*0.24;WX.kind=[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code)?'pioggia':[71,73,75,77,85,86].includes(code)?'neve':[45,48].includes(code)?'nebbia':'nuvole';};
+  let force=null;try{const m=location.search.match(/meteo=(sereno|nuvoloso|pioggia|neve|nebbia)/);force=m&&m[1];}catch(e){}
+  if(force){set({sereno:0,nuvoloso:3,pioggia:63,neve:73,nebbia:45}[force],{sereno:5,nuvoloso:85,pioggia:95,neve:90,nebbia:100}[force]);return;}
+  set(2,40);const go=(lat,lon)=>{try{fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=weather_code,cloud_cover').then(r=>r.json()).then(j=>{if(j&&j.current)set(j.current.weather_code,j.current.cloud_cover);}).catch(()=>{});}catch(e){}};
+  go(45.4642,9.19);try{if(navigator.geolocation&&location.protocol==='https:')navigator.geolocation.getCurrentPosition(p=>go(p.coords.latitude,p.coords.longitude),()=>{},{timeout:8000,maximumAge:3600000});}catch(e){}})();
+function weatherFx(P,PB,t,cam){const glass=(X,Y)=>{const m=room.m[Y*RW_+X];return m===24||m===21;};
+  if(WX.kind==='pioggia'){for(let i=0;i<70;i++){const x0=76+((i*37)%111),sp=90+(i%5)*12,y=((t*sp+i*53)%170)-15,x=Math.round(x0-y*0.12);for(let k=0;k<5;k++){const yy=Math.round(y)+k,xx=x-Math.round(k*0.12);if(xx>=76&&xx<=186&&yy>=0&&yy<=140&&glass(xx,yy))PB(xx,yy,[170,180,200],0.35);}}
+    for(let i=0;i<14;i++){const x=78+((i*53)%106),y=((i*29+Math.floor(t*0.5+i)*41)%130)+4;if(glass(x,y)){PB(x,y,[200,210,230],0.6);PB(x,y+1,[120,130,160],0.4);}}}
+  else if(WX.kind==='neve'){for(let i=0;i<55;i++){const x0=76+((i*41)%111),sp=10+(i%4)*4,y=((t*sp+i*47)%160)-10,x=Math.round(x0+Math.sin(t*0.8+i)*3);const Y=Math.round(y);if(x>=76&&x<=186&&Y>=0&&Y<=140&&glass(x,Y))PB(x,Y,[236,240,250],0.85);}}
+  else if(WX.kind==='nebbia'){for(let y=0;y<=140;y++)for(let x=76;x<=186;x++)if(glass(x,y)&&bay(x,y)<0.55)PB(x,y,[150,156,170],0.5);}}
+
+// trailing pothos: heart-shaped leaves (tip down), three greens + cream marbling, lit by the real room light, vine tips sway slowly
+const LEAF_B=[".##..##.","########","########","########",".######.","..####..","...##..."],LEAF_S=[".##.##.","#######","#######",".#####.","..###..","...#..."];
+const PLANT=(()=>{const L=[];const rnd=(i)=>hsh(i*13+7,i*31+3);
+  const vine=(x0,y0,len,bend,seed)=>{let px=x0,py=y0;const pts=[];for(let k=0;k<=len;k+=2){const u=k/len,x=x0+Math.sin(u*2.4+seed)*bend-u*2,y=y0+k;pts.push([x,y,u]);}
+    pts.forEach(([x,y,u],k)=>{if(k%3===1){const side=(k/3|0)%2?1:-1;L.push({x:x+side*4,y,big:rnd(k+seed*10)>0.35,flip:side,u,var:rnd(k*3+seed)});}});return pts;};
+  const V=[vine(7,118,68,3,0.3),vine(14,118,46,2.5,1.7),vine(10,118,28,2,3.1)];
+  for(const [x,y,b] of [[10,100,1],[3,103,1],[17,102,1],[11,93,0],[5,96,0],[16,95,0],[9,106,1]])L.push({x,y,big:!!b,flip:x<10?-1:1,u:0,up:true,var:hsh(x,y)});
+  return {V,L};})();
+function plantFx(out,t,cam,fl){const lit=S.life>0?fl:0;
+  const put=(wx,y,mat,o)=>{wx=Math.round(wx);y=Math.round(y);const x=wx-cam;if(x<0||x>=W||y<0||y>=H||wx<0||wx>=RW_)return;const i=y*RW_+wx;const L=RL.Lc[i]*lit+RL.Lw[i]+0.085;let lv=clamp(Math.floor(L*4.2+o*0.9+bay(wx,y))+1,0,5);const c=RW[mat][lv],j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];};
+  for(const V of PLANT.V)for(let k=1;k<V.length;k++){const [x0,y0,u0]=V[k-1],[x1,y1,u1]=V[k];const s0=Math.sin(t*0.6+y0*0.05)*u0*1.5,s1=Math.sin(t*0.6+y1*0.05)*u1*1.5;const n=Math.max(1,Math.abs(y1-y0));for(let q=0;q<=n;q++)put(x0+s0+(x1+s1-x0-s0)*q/n,y0+(y1-y0)*q/n,7,0);}
+  for(const lf of PLANT.L){const M=lf.big?LEAF_B:LEAF_S,h=M.length,w=M[0].length,sw=Math.sin(t*0.6+lf.y*0.05)*lf.u*1.5;
+    for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(M[r][c]!=='#')continue;const rr=lf.up?h-1-r:r,cc=lf.flip<0?w-1-c:c;const edge=(c===0||c===w-1||M[r][c-1]!=='#'||M[r][c+1]!=='#'||r===0);
+      const mid=c===(w>>1);const marble=hsh(Math.round(lf.x)*7+c,Math.round(lf.y)*5+r)<0.22+lf.var*0.25;
+      const skew=Math.round((r-h/2)*lf.flip*0.35*(lf.up?-1:1));put(lf.x-(w>>1)+cc+sw+skew,lf.y-1+rr,marble&&!edge?36:(edge?7:(lf.var>0.6?7:22)),edge?-1:mid?2:(r<2?1:0));}}}
+// dust floating in the candle light
+function motesFx(out,t,cam,fl){if(S.life<=0)return;const fx=ROOM.flameX,fy=ROOM.candleTop-8;
+  for(let i=0;i<16;i++){const a=hsh(i,3)*6.28,r0=10+hsh(i,7)*34,x=fx+Math.cos(a+t*0.05*(i%3+1))*r0+Math.sin(t*0.3+i)*4,y=fy-10+Math.sin(a+t*0.04)*r0*0.6+Math.cos(t*0.2+i*1.7)*5;
+    const d=Math.hypot(x-fx,y-fy),b=Math.max(0,1-d/46)*fl*(0.5+0.5*Math.sin(t*1.3+i*2.1));if(b<0.08)continue;const X=Math.round(x)-cam,Y=Math.round(y);if(X<0||X>=W||Y<0||Y>=H)continue;const j=(Y*W+X)*3;out[j]=Math.min(255,out[j]+150*b);out[j+1]=Math.min(255,out[j+1]+120*b);out[j+2]=Math.min(255,out[j+2]+70*b);}}
+// the little clock on the desk has a moving yellow seconds hand
+function roomClockFx(out,cam){const d=new Date(),a=(d.getSeconds()+d.getMilliseconds()/1000)/60*2*Math.PI;for(let k=1;k<=9;k++){const X=Math.round(219+Math.sin(a)*k)-cam,Y=Math.round(237-Math.cos(a)*k);if(X<0||X>=W||Y<0||Y>=H)continue;const j=(Y*W+X)*3;out[j]=230;out[j+1]=190;out[j+2]=50;}}
 // ---------- albums (invented) ----------
 const ALB=[
  {t:"MARE D'INVERNO",t7:"Mare d'inverno",a7:'I Pomeriggi',a:'I POMERIGGI',y:1996,n:11,min:43,col:38,f:(u,v)=>{let c=v<.55?[250-80*v,150-40*v,110+60*v]:[40,60+40*(v-.55),90+50*(v-.55)];const d=Math.hypot(u-.6,v-.5);if(d<.14&&v<.55)c=[255,230,170];if(v>.55&&Math.abs(u-.6)<.08*(1-(v-.55)*2)&&((v*60)|0)%2)c=[230,170,120];return c;}},
@@ -1009,7 +1041,7 @@ function hints(out,t){const a=0.75;
   else if(MS.mode==='pile'&&MS.front===null&&UI.seen.pile&&!UI.seen.front){const p=(t%1.4)/1.4;ghost(out,100,256+(p<0.3?2:0),a);}
   if(MS.front!==null&&!MS.win&&!MS.press&&!UI.seen.press){const p=(t%2)/2;ghost(out,104,258,a);if(p<0.7){const s=new RGB(W,H,out);const rad=3+p*12;for(let k=0;k<20;k++){const an=k/20*6.283;s.p(107+Math.cos(an)*rad,258+Math.sin(an)*rad,[240,232,206]);}}}
   if(MS.mode==='open'&&MS.disc&&!UI.seen.disc){const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,96+(DM.cx-90)*q,262+(DM.cy-258)*q,a*(p<0.85?1:0.3));}}
-const GLINTS=[[160,130,'pc'],[219,226,'clock'],[195,0,'candle'],[41,239,'music'],[40,297,'music'],[184,24,'window'],[292,62,'board'],[57,220,'hourglass'],[56,100,'apps']];
+const GLINTS=[[160,130,'pc'],[219,226,'clock'],[195,0,'candle'],[41,239,'music'],[40,313,'music'],[184,24,'window'],[292,62,'board'],[57,220,'hourglass'],[56,100,'apps']];
 function glints(out,t){if(S.view!=='room'||S.trans||S.life<=0)return;
   if(S.focus&&S.focusT>=1){const F=S.focus,inside={clock:[219,226],board:[292,62],hourglass:[57,220],apps:[56,100],pc:[160,130]}[F.id];
     if(inside&&!(F.id==='pc'&&S.pc!=='on')&&!UI.seen['in_'+F.id]){const ph=(t%1.2)/1.2;if(ph<0.5){const X=inside[0]-Math.round(S.camX),y=inside[1],s=new RGB(W,H,out),c=[255,246,220],r=ph<0.25?1:2;s.p(X,y,c);for(let i=1;i<=r;i++){s.p(X-i,y,c);s.p(X+i,y,c);s.p(X,y-i,c);s.p(X,y+i,c);}}}
