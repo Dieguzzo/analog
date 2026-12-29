@@ -5,6 +5,8 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 ## [Unreleased]
 
 ### Added
+- English. Analog follows the language of the phone (English when it is not Italian) and can be switched in Settings > Language.
+- Battery: 20 frames a second when nobody touches the screen, 60 while you use it.
 - Dust you can see on the CDs (haze, specks, a fingerprint, a hair) and wipe off with the finger, with a cloth sound; a dirty disc makes the Discman read ERR and skip, and you get it back.
 - The candle is one a day: a new one every morning from 5:00, it lasts about three hours of screen plus the rituals, and it is remembered when the app restarts. Under 20% the flame gets short and gutters.
 - Hints are seen once and remembered; Settings > Hints shows them again. Purchases are kept for a month.
@@ -12,7 +14,7 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 ### Changed
 - The hourglass up close is the hourglass of the room (round wooden caps, dark rods, conical glass, candle light), without the display; minutes are paper tags on the desk.
 - The board of offers is lit by the candle like the rest of the room.
-- The CD drawer is a box with sides; with the drawer shut you see the floor and the legs of the desk.
+- The CD drawer is seen from straight above like the rest of the view: shut, only the top of its front and the handle stick out from under the desk; pulled, you see the tops of its walls and the floor around it.
 - Back is again at the bottom left under the centred hint (variants B to F can be tried with ?indietro=).
 ### Fixed
 - Putting the phone face down anywhere no longer starts a timer.

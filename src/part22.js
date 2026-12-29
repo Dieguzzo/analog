@@ -3,20 +3,22 @@
 // The band and "‹ Indietro" as Diego liked them; when a hint is shown, Indietro sits at the middle of its lines
 // and the hint is centred in the room that is left on the right, so they never overlap.
 const BKP={y:H-16,shown:false};
-function backRect(){const mb=S.view==='pc'&&S.pc==='on'?17:0;return [3,BKP.y-4,52,BKP.y+10];}
+function backRect(){if(BKV==='G')return [0,176,16,214];return [3,BKP.y-4,52,BKP.y+10];}
 backTab=function(){};
-hitBack=(x,y)=>{if(!backVisible())return false;const [x0,y0,x1,y1]=backRect();return x<=x1+8&&y>=y0-8&&y<=y1+8;};
+hitBack=(x,y)=>{if(!backVisible())return false;const [x0,y0,x1,y1]=backRect();return x<=x1+(BKV==='G'?14:8)&&y>=y0-(BKV==='G'?14:8)&&y<=y1+(BKV==='G'?14:8);};
 const BKV=(new URLSearchParams(location.search).get('indietro')||LS('indietro','A')).toUpperCase();
 function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t;}
   BK.a+=((backVisible()?1:0)-BK.a)*0.25;
   const a=TH.txt?clamp((t-TH.t0-0.5)/0.5,0,1):0;if(a<=0&&BK.a<0.02)return;
-  const v=BKV,mb=S.view==='pc'&&S.pc==='on'?17:0,bk=BK.a>0.02;
+  const v=BKV,mb=S.view==='pc'&&S.pc==='on'?17:0,bkG=v==='G'&&BK.a>0.02,bk=BK.a>0.02&&v!=='G';
   const side=v==='E'&&bk,cx=side?116:90,ww=side?116:150,lines=a>0?wrap7(TH.txt,ww):[];
   // where the back row and the hint lines sit, for each variant
   const rowH=v==='D'?16:v==='B'?12:14,backRow=bk&&!side?rowH:0,bottom=H-mb-(v==='D'?4:8);
   const y0=bottom-backRow-lines.length*11+(backRow?(v==='F'?4:2):2);
   if(side)BKP.y=lines.length?Math.round(y0+(lines.length*11-2)/2-4):bottom-9;else BKP.y=bottom-(v==='D'?12:9);
-  const top=lines.length?y0-14:BKP.y-16,st=Math.max(a,BK.a)*0.85;
+  const top=lines.length?y0-14:(bk?BKP.y-16:H),st=Math.max(a,bk?BK.a:0)*0.85;
+  if(bkG){const b=BK.a;for(let y=160;y<=230;y++)for(let x=0;x<34;x++){const d=Math.hypot(x/30,(y-195)/34),k=clamp((1-d)*1.6,0,1)*0.85*b;if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.22;out[j+1]*=0.22;out[j+2]*=0.22;}}
+    const c=[246,236,210];for(let i=0;i<5;i++)for(const dx of [0,1]){for(const yy of [195-i,195+i]){const px=5+i+dx,j=(yy*W+px)*3;out[j]=out[j]*(1-b)+c[0]*b;out[j+1]=out[j+1]*(1-b)+c[1]*b;out[j+2]=out[j+2]*(1-b)+c[2]*b;}}}
   for(let y=Math.max(0,top);y<H-mb;y++){const k=clamp((y-top)/14,0,1)*st;for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.22;out[j+1]*=0.22;out[j+2]*=0.22;}}
   const c=[246,236,210],put=(px,py,al,cc)=>{cc=cc||c;if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+cc[0]*al;out[j+1]=out[j+1]*(1-al)+cc[1]*al;out[j+2]=out[j+2]*(1-al)+cc[2]*al;};
   const al=a*(0.6+0.4*(0.5+0.5*Math.cos((t-TH.t0-0.5)*2.2)));

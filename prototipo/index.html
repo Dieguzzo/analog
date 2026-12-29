@@ -240,8 +240,10 @@ function deskObjects3D(r,dy,life){ROOM.vdy=dy;
   for(const [cx,cy,rx,ry] of [[267,221,9,3],[293,212,8,3],[271,205,7,3],[281,196,6,4]]){R.ell(cx-rx,cy-ry,cx+rx,cy+ry+1,7,false);R.ell(cx-rx+1,cy-ry-1,cx+rx-1,cy+ry-2,22,false);for(let x=cx-rx+2;x<cx+rx-1;x+=2)R.set(x,cy-ry-1,null,1);R.set(cx-2,cy-ry,36,0);}
 }
 const F7={"A":[".###.","#...#","#...#","#####","#...#","#...#","#...#",".....","....."],"B":["####.","#...#","#...#","####.","#...#","#...#","####.",".....","....."],"C":[".###.","#...#","#....","#....","#....","#...#",".###.",".....","....."],"D":["####.","#...#","#...#","#...#","#...#","#...#","####.",".....","....."],"E":["#####","#....","#....","####.","#....","#....","#####",".....","....."],"F":["#####","#....","#....","####.","#....","#....","#....",".....","....."],"G":[".###.","#...#","#....","#.###","#...#","#...#",".####",".....","....."],"H":["#...#","#...#","#...#","#####","#...#","#...#","#...#",".....","....."],"I":["###",".#.",".#.",".#.",".#.",".#.","###","...","..."],"J":["..###","...#.","...#.","...#.","...#.","#..#.",".##..",".....","....."],"K":["#...#","#..#.","#.#..","##...","#.#..","#..#.","#...#",".....","....."],"L":["#....","#....","#....","#....","#....","#....","#####",".....","....."],"M":["#...#","##.##","#.#.#","#.#.#","#...#","#...#","#...#",".....","....."],"N":["#...#","##..#","##..#","#.#.#","#..##","#..##","#...#",".....","....."],"O":[".###.","#...#","#...#","#...#","#...#","#...#",".###.",".....","....."],"P":["####.","#...#","#...#","####.","#....","#....","#....",".....","....."],"Q":[".###.","#...#","#...#","#...#","#.#.#","#..#.",".##.#",".....","....."],"R":["####.","#...#","#...#","####.","#.#..","#..#.","#...#",".....","....."],"S":[".###.","#...#","#....",".###.","....#","#...#",".###.",".....","....."],"T":["#####","..#..","..#..","..#..","..#..","..#..","..#..",".....","....."],"U":["#...#","#...#","#...#","#...#","#...#","#...#",".###.",".....","....."],"V":["#...#","#...#","#...#","#...#",".#.#.",".#.#.","..#..",".....","....."],"W":["#...#","#...#","#...#","#.#.#","#.#.#","##.##","#...#",".....","....."],"X":["#...#","#...#",".#.#.","..#..",".#.#.","#...#","#...#",".....","....."],"Y":["#...#","#...#",".#.#.","..#..","..#..","..#..","..#..",".....","....."],"Z":["#####","....#","...#.","..#..",".#...","#....","#####",".....","....."],"0":[".###.","#...#","#..##","#.#.#","##..#","#...#",".###.",".....","....."],"1":[".#.","##.",".#.",".#.",".#.",".#.","###","...","..."],"2":[".###.","#...#","....#","...#.","..#..",".#...","#####",".....","....."],"3":["#####","...#.","..#..","...#.","....#","#...#",".###.",".....","....."],"4":["...#.","..##.",".#.#.","#..#.","#####","...#.","...#.",".....","....."],"5":["#####","#....","####.","....#","....#","#...#",".###.",".....","....."],"6":["..##.",".#...","#....","####.","#...#","#...#",".###.",".....","....."],"7":["#####","....#","...#.","..#..",".#...",".#...",".#...",".....","....."],"8":[".###.","#...#","#...#",".###.","#...#","#...#",".###.",".....","....."],"9":[".###.","#...#","#...#",".####","....#","...#.",".##..",".....","....."],".":[".",".",".",".",".",".","#",".","."],":":[".",".","#",".",".","#",".",".","."],"!":["#","#","#","#","#",".","#",".","."],"?":[".###.","#...#","....#","...#.","..#..",".....","..#..",".....","....."],"'":["#","#",".",".",".",".",".",".","."],"\"":["#.#","#.#","...","...","...","...","...","...","..."],"-":["...","...","...","###","...","...","...","...","..."],"+":[".....","..#..","..#..","#####","..#..","..#..",".....",".....","....."],"/":["....#","...#.","...#.","..#..",".#...",".#...","#....",".....","....."],"(":[".#","#.","#.","#.","#.","#.",".#","..",".."],")":["#.",".#",".#",".#",".#",".#","#.","..",".."],"%":["##..#","##..#","...#.","..#..",".#...","#..##","#..##",".....","....."],"&":[".##..","#..#.","#.#..",".#...","#.#.#","#..#.",".##.#",".....","....."],"@":[".###.","#...#","#.###","#.#.#","#.###","#....",".###.",".....","....."]," ":["...","...","...","...","...","...","...","...","..."],"™":["###.#.#",".#..###",".#..#.#",".......",".......",".......",".......",".......","......."],"·":[".",".",".","#",".",".",".",".","."],"a":["....","....",".##.","...#",".###","#..#",".###","....","...."],"b":["#...","#...","###.","#..#","#..#","#..#","###.","....","...."],"c":["....","....",".###","#...","#...","#...",".###","....","...."],"d":["...#","...#",".###","#..#","#..#","#..#",".###","....","...."],"e":["....","....",".##.","#..#","####","#...",".###","....","...."],"f":[".##","#..","###","#..","#..","#..","#..","...","..."],"g":["....","....",".###","#..#","#..#","#..#",".###","...#","###."],"h":["#...","#...","###.","#..#","#..#","#..#","#..#","....","...."],"i":["#",".","#","#","#","#","#",".","."],"j":["..#","...","..#","..#","..#","..#","..#","..#","##."],"k":["#...","#...","#..#","#.#.","##..","#.#.","#..#","....","...."],"l":["#.","#.","#.","#.","#.","#.",".#","..",".."],"m":[".....",".....","####.","#.#.#","#.#.#","#.#.#","#.#.#",".....","....."],"n":["....","....","###.","#..#","#..#","#..#","#..#","....","...."],"o":["....","....",".##.","#..#","#..#","#..#",".##.","....","...."],"p":["....","....","###.","#..#","#..#","#..#","###.","#...","#..."],"q":["....","....",".###","#..#","#..#","#..#",".###","...#","...#"],"r":["...","...","#.#","##.","#..","#..","#..","...","..."],"s":["....","....",".###","#...",".##.","...#","###.","....","...."],"t":[".#.",".#.","###",".#.",".#.",".#.","..#","...","..."],"u":["....","....","#..#","#..#","#..#","#..#",".###","....","...."],"v":[".....",".....","#...#","#...#",".#.#.",".#.#.","..#..",".....","....."],"w":[".....",".....","#...#","#...#","#.#.#","#.#.#",".#.#.",".....","....."],"x":["....","....","#..#","#..#",".##.","#..#","#..#","....","...."],"y":["....","....","#..#","#..#","#..#","#..#",".###","...#","###."],"z":["....","....","####","...#",".##.","#...","####","....","...."],",":["..","..","..","..","..","..",".#","#.",".."],";":["..","..",".#","..","..",".#",".#","#.",".."],"à":[".#..","..#.",".##.","...#",".###","#..#",".###","....","...."],"è":[".#..","..#.",".##.","#..#","####","#...",".###","....","...."],"é":["..#.",".#..",".##.","#..#","####","#...",".###","....","...."],"ì":["#.",".#",".#",".#",".#",".#",".#","..",".."],"ò":[".#..","..#.",".##.","#..#","#..#","#..#",".##.","....","...."],"ù":[".#..","..#.","#..#","#..#","#..#","#..#",".###","....","...."]};
-function glyphs7(s,cb,x,y){for(const ch of s){const g=F7[ch]||F7['?'];for(let j=0;j<9;j++)for(let i=0;i<g[j].length;i++)if(g[j][i]==='#')cb(x+i,y+j);x+=g[0].length+1;}return x;}
-const tw7=s=>{let w=0;for(const ch of s){const g=F7[ch]||F7['?'];w+=g[0].length+1;}return w-1;};
+function glyphs7(s,cb,x,y){return glyphs7raw(T7(s),cb,x,y);}
+function T7(s){return s;}
+function glyphs7raw(s,cb,x,y){for(const ch of s){const g=F7[ch]||F7['?'];for(let j=0;j<9;j++)for(let i=0;i<g[j].length;i++)if(g[j][i]==='#')cb(x+i,y+j);x+=g[0].length+1;}return x;}
+const tw7=s=>{s=T7(s);let w=0;for(const ch of s){const g=F7[ch]||F7['?'];w+=g[0].length+1;}return w-1;};
 RGB.prototype.txt7=function(x,y,s,c){return glyphs7(s,(a,b)=>this.p(a,b,c),x,y);};
 // ---------- room lighting ----------
 const S={pc:'off',pcT0:0,view:'door',camX:60,vx:0,life:0.75,focus:null,focusT:0,t0:performance.now(),playing:false,album:null,trans:null,tilt:0};
@@ -2069,20 +2071,22 @@ function underDesk(out,s,t){const fy=EDGE+DRW.front+1,lit=S.life>0?flameFlicker(
 // The band and "‹ Indietro" as Diego liked them; when a hint is shown, Indietro sits at the middle of its lines
 // and the hint is centred in the room that is left on the right, so they never overlap.
 const BKP={y:H-16,shown:false};
-function backRect(){const mb=S.view==='pc'&&S.pc==='on'?17:0;return [3,BKP.y-4,52,BKP.y+10];}
+function backRect(){if(BKV==='G')return [0,176,16,214];return [3,BKP.y-4,52,BKP.y+10];}
 backTab=function(){};
-hitBack=(x,y)=>{if(!backVisible())return false;const [x0,y0,x1,y1]=backRect();return x<=x1+8&&y>=y0-8&&y<=y1+8;};
+hitBack=(x,y)=>{if(!backVisible())return false;const [x0,y0,x1,y1]=backRect();return x<=x1+(BKV==='G'?14:8)&&y>=y0-(BKV==='G'?14:8)&&y<=y1+(BKV==='G'?14:8);};
 const BKV=(new URLSearchParams(location.search).get('indietro')||LS('indietro','A')).toUpperCase();
 function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t;}
   BK.a+=((backVisible()?1:0)-BK.a)*0.25;
   const a=TH.txt?clamp((t-TH.t0-0.5)/0.5,0,1):0;if(a<=0&&BK.a<0.02)return;
-  const v=BKV,mb=S.view==='pc'&&S.pc==='on'?17:0,bk=BK.a>0.02;
+  const v=BKV,mb=S.view==='pc'&&S.pc==='on'?17:0,bkG=v==='G'&&BK.a>0.02,bk=BK.a>0.02&&v!=='G';
   const side=v==='E'&&bk,cx=side?116:90,ww=side?116:150,lines=a>0?wrap7(TH.txt,ww):[];
   // where the back row and the hint lines sit, for each variant
   const rowH=v==='D'?16:v==='B'?12:14,backRow=bk&&!side?rowH:0,bottom=H-mb-(v==='D'?4:8);
   const y0=bottom-backRow-lines.length*11+(backRow?(v==='F'?4:2):2);
   if(side)BKP.y=lines.length?Math.round(y0+(lines.length*11-2)/2-4):bottom-9;else BKP.y=bottom-(v==='D'?12:9);
-  const top=lines.length?y0-14:BKP.y-16,st=Math.max(a,BK.a)*0.85;
+  const top=lines.length?y0-14:(bk?BKP.y-16:H),st=Math.max(a,bk?BK.a:0)*0.85;
+  if(bkG){const b=BK.a;for(let y=160;y<=230;y++)for(let x=0;x<34;x++){const d=Math.hypot(x/30,(y-195)/34),k=clamp((1-d)*1.6,0,1)*0.85*b;if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.22;out[j+1]*=0.22;out[j+2]*=0.22;}}
+    const c=[246,236,210];for(let i=0;i<5;i++)for(const dx of [0,1]){for(const yy of [195-i,195+i]){const px=5+i+dx,j=(yy*W+px)*3;out[j]=out[j]*(1-b)+c[0]*b;out[j+1]=out[j+1]*(1-b)+c[1]*b;out[j+2]=out[j+2]*(1-b)+c[2]*b;}}}
   for(let y=Math.max(0,top);y<H-mb;y++){const k=clamp((y-top)/14,0,1)*st;for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.22;out[j+1]*=0.22;out[j+2]*=0.22;}}
   const c=[246,236,210],put=(px,py,al,cc)=>{cc=cc||c;if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+cc[0]*al;out[j+1]=out[j+1]*(1-al)+cc[1]*al;out[j+2]=out[j+2]*(1-al)+cc[2]*al;};
   const al=a*(0.6+0.4*(0.5+0.5*Math.cos((t-TH.t0-0.5)*2.2)));
@@ -2186,4 +2190,100 @@ function hgUp(x,y,t,tap){if(!tap)return;
 {const _ht=hintText;hintText=function(t){if(S.view==='hourglass'&&!S.trans){if(HGR.tapT&&t-HGR.tapT<3)return 'Non si tocca, si gira. Un giro intero col telefono o col dito';
   if(!UI.seen.hgmin&&HGL.t0===null)return 'Scegli i minuti qui sotto';if(!UI.seen.hgflip)return 'Un giro intero col telefono, o col dito attorno alla clessidra';}return _ht(t);};}
 {const _hf=handFx;handFx=function(out,t){if(S.view==='hourglass'&&TH.txt&&TH.txt.indexOf('giro intero')>=0){const p=(t%2.4)/2.4,an=p*2*Math.PI;ghost(out,90+Math.sin(an)*118*0.62-3,173-Math.cos(an)*118-2,0.75);return;}_hf(out,t);};}
+
+// =====================================================================
+// part 25. The CD drawer seen from straight above, like the rest of the music view:
+// shut, only the top edge of its front and the handle stick out from under the desk;
+// pulled, the box slides towards you and you see the tops of its four walls, never their faces.
+// =====================================================================
+DRW.front=10;
+const WOODR=RW[3],WOODD=RW[19];
+// the floor far below the desk, seen from above: dark boards, a little candle light from the upper right
+function floorPx(out,x,y,t){const lit=S.life>0?flameFlicker(t):0.3,j=(y*W+x)*3,seam=((x+((y>>5)&1)*9)%22)===0,end=false;
+  const L=0.55+0.25*lit*clamp(1-Math.hypot(x-160,y-EDGE)/300,0,1)+(bay(x,y)-0.5)*0.12,c=seam||end?[20,14,11]:[42,30,22];out[j]=c[0]*L;out[j+1]=c[1]*L;out[j+2]=c[2]*L;}
+// front of the drawer from above: the top of the front board, the brass handle standing out of it
+function drawerFront(s,y0,t){
+  for(let y=y0;y<y0+5;y++)for(let x=DX0-6;x<=DX1+6;x++){const c=y===y0?WOODR[4]:y===y0+4?WOODR[1]:WOODR[3];s.p(x,y,c);}
+  for(let x=DX0-6;x<=DX1+6;x+=7)s.p(x,y0+2,WOODR[2]);
+  // handle seen from above: two little posts and the bar, with its shadow on the floor
+  const hy=y0+5,brass=RW[15];for(const px of [72,73,106,107])for(let y=hy;y<hy+3;y++)s.p(px,y,brass[2]);
+  s.fill(70,hy+3,109,hy+4,brass[4]);s.fill(70,hy+3,109,hy+3,brass[5]);s.fill(70,hy+5,109,hy+5,brass[1]);
+  for(let x=72;x<=111;x++)if(bay(x,hy+6)<0.5)s.dim(x,hy+6,x,hy+6,0.5);}
+// the box: tops of the side walls along the sides, the back wall hidden under the desk edge (its shadow), floor outside
+function drawerBox(out,s,fy){const t=performance.now()/1000;
+  for(let y=EDGE;y<fy;y++)for(let x=0;x<W;x++){
+    if(x<DX0-6||x>DX1+6){floorPx(out,x,y,t);continue;}
+    if(x<=DX0-3||x>=DX1+3){const edge=x===DX0-6||x===DX1+3,c=edge?WOODR[4]:(x===DX0-3||x===DX1+6)?WOODR[1]:WOODR[3],j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
+  for(let x=DX0-5;x<=DX1+5;x++)for(let y=EDGE;y<EDGE+4;y++){const j=(y*W+x)*3,k=0.35+0.15*(y-EDGE);out[j]*=k;out[j+1]*=k;out[j+2]*=k;}}
+function underDesk(out,s,t){for(let y=EDGE+DRW.front+1;y<H;y++)for(let x=0;x<W;x++)floorPx(out,x,y,t);
+  for(let x=0;x<W;x++)for(let y=EDGE+DRW.front+1;y<EDGE+DRW.front+5;y++){const j=(y*W+x)*3;out[j]*=0.6;out[j+1]*=0.6;out[j+2]*=0.6;}}
+// below the open drawer: the same floor
+{const _rm=renderMusic;renderMusic=function(t,out){_rm(t,out);const fy=EDGE+Math.round(MS.drawer*DRW.span)+DRW.front+1;if(MS.drawer>0.02)for(let y=fy;y<H;y++)for(let x=0;x<W;x++)floorPx(out,x,y,t);
+  // redraw the front on top (the floor pass above must not cover its shadow)
+  if(MS.drawer>0.02)drawerFront(new RGB(W,H,out),EDGE+Math.round(MS.drawer*DRW.span),t);};}
+
+// =====================================================================
+// part 26. Languages: English by default, Italian when the phone is in Italian, or as chosen in Settings.
+// Every text goes through T7 when it is drawn, so the screens stay the same in both languages.
+// =====================================================================
+var LANG=(()=>{const c=LS('lang',null);if(c==='en'||c==='it')return c;try{return (navigator.language||'en').toLowerCase().startsWith('it')?'it':'en';}catch(e){return 'en';}})();
+var EN={
+"Indietro":"Back","‹ Indietro":"‹ Back","Impostazioni":"Settings","Suoni":"Sounds","Movimento ridotto":"Reduced motion","Meteo":"Weather","Porta":"Door","Pianta":"Plant","Lingua":"Language",
+"Suggerimenti":"Hints","Rivedili":"Show again","Cerca aggiornamenti":"Check for updates","Impostazioni del telefono":"Phone settings","Cambia schermata Home":"Change Home screen","Scegli i CD":"Choose the CDs",
+"Sì":"Yes","No":"No","Vero":"Real","Sereno":"Clear","Pioggia":"Rain","Temporale":"Storm","Neve":"Snow","Nebbia":"Fog","Nuvoloso":"Cloudy","Poco nuvoloso":"Partly cloudy","Pioggerella":"Drizzle","Pioggia forte":"Heavy rain",
+"Da dentro":"From inside","Da fuori":"From outside","Ferma":"Still","Si muove":"Moving","Cambio il cielo":"Changing the sky","Cambio la porta":"Changing the door","Cambio la pianta":"Changing the plant","Te li rifaccio vedere":"You will see them again","Cambio lingua":"Changing language",
+"Prototipo web":"Web prototype","Solo nell'app Android":"Only in the Android app","Start":"Start","Spegni":"Shut down","Rinnova attrito":"Renew friction","Tutte le app":"All apps","Cerca un'app":"Search an app","Nessuna app con questo nome":"No app with this name","Nessuna app":"No apps",
+"Messaggi":"Messages","Mappe":"Maps","Foto":"Photos","Mail":"Mail","Telefono":"Phone","MESSAGGI":"MESSAGES","MAPPE":"MAPS","FOTO":"PHOTOS","MAIL":"MAIL","TELEFONO":"PHONE","METEO":"WEATHER","Risorse":"Resources","Notifiche":"Notifications",
+"Nessun messaggio nuovo":"No new messages","Ultimo, ieri alle 22:14":"Last one, yesterday 22:14","Dove vuoi andare?":"Where to?","Il percorso si stampa":"The route gets printed","1.204 foto":"1,204 photos","Le ultime sono di ieri":"The latest are from yesterday",
+"3 messaggi non letti":"3 unread messages","1 dalla segreteria":"1 from voicemail","Chiamate recenti":"Recent calls","2 senza risposta":"2 missed","Guarda fuori dalla finestra":"Look out of the window",
+"Attendere":"Please wait","Il tuo attrito":"Your friction","scade tra 1 giorno":"expires in 1 day","scade tra 3 giorni":"expires in 3 days","Rinnova":"Renew","Più tardi":"Later","Rinnova o rimanda":"Renew or put it off","Analog":"Analog",
+"C'è una versione":"There is a new","nuova di Analog":"version of Analog","C'è una versione nuova":"There is a new version","Aggiorna":"Update","Aggiornamento pronto":"Update ready","Download non riuscito, riprova":"Download failed, try again",
+"Apro l'installazione…":"Opening the installer…","Scarico l'aggiornamento…":"Downloading the update…","Android ti chiederà di":"Android will ask you to","confermare, premi Aggiorna":"confirm, press Update","Hai già l'ultima versione":"You have the latest version","Controllo…":"Checking…",
+"Avvio Analog OS":"Starting Analog OS","Memoria 640K ... OK":"Memory 640K ... OK","Disco C: ... OK":"Disk C: ... OK",
+"Il negozio dell'attrito":"The friction shop","Meno attrito":"Less friction","Più attrito":"More friction","al mese":"a month","Avvio":"Quick","rapido":"start","Niente":"No","polvere":"dust","Ricarica":"Wireless","senza cavo":"charging",
+"+3 app":"+3 apps","in mensola":"on the shelf","Candela":"New","nuova":"candle","Polvere":"Authentic","autentica":"dust","Mamma":"Mamma","Premium":"Premium","Tutto incluso":"All inclusive","zero attrito":"zero friction","e non è finita":"and that's not all","oggi":"today","PAGATO":"PAID",
+"Sveglia":"Alarm","attiva":"on","spenta":"off","Sveglia spenta":"Alarm off","Ha chiamato":"Called","Ha telefonato":"Phoned","Richiamerà":"Will call back","Richiamalo":"Call back","Ore":"At","Mentre eri fuori":"While you were out","A te":"To you","Ti sta chiamando":"Is calling you","Chiamata persa":"Missed call","Numero sconosciuto":"Unknown number","Qualcuno":"Someone",
+"Per ricevere la posta":"To get your mail","Analog deve poter leggere le tue notifiche. Tocca qui, cerca Analog nella lista e attivalo.":"Analog needs to read your notifications. Tap here, find Analog in the list and turn it on.","Nessuna lettera":"No letters","Apri":"Open","Dai il permesso":"Allow it",
+"Carica un programma":"Load a program","Nell'unità A: c'è un floppy vuoto":"There is an empty floppy in drive A:","Un floppy tiene una sola app":"A floppy holds one app","Scegli bene, per cambiarla dovrai cancellarlo":"Choose well, to change it you must erase it","Scegli bene, poi per cambiarla dovrai formattarlo":"Choose well, to change it you must format it",
+"Copia su A:":"Copy to A:","Floppy pronto":"Floppy ready","Ora su questo floppy":"This floppy now","Espelli":"Eject","Floppy vuoto":"Empty floppy","Ci carichi un'app?":"Load an app on it?","Tutti pieni":"All full","Tutti vuoti":"All empty","Scegli un'app":"Choose an app","Masterizzo":"Burning","HD":"HD",
+"Ascolta":"Listen","Chiudi":"Close","Ferma":"Stop","Ciao":"Hi","Corridoio":"Hallway","CORRIDOIO":"HALLWAY","Notturno":"Night","NOTTURNO":"NIGHT","Lato B":"Side B",
+"Candela nuova, 2,99 al mese":"New candle, 2.99 a month","La candela è finita":"The candle is gone","Il computer è spento":"The computer is off","Il computer, da qui apri le app":"The computer, your apps open here","Le cartucce, ognuna apre un'app":"The floppies, each opens an app","I floppy sono tutti vuoti":"The floppies are all empty","Un timer vero, toccala per prenderla":"A real timer, tap to pick it up",
+"Scorri per guardarti intorno":"Swipe to look around","Tocca un oggetto per avvicinarti":"Tap an object to get closer","Bussano alla porta, tocca qui per guardare":"Someone is knocking, tap here to look","Al buio funziona tutto. Tocca la candela per comprarne un'altra":"Everything works in the dark. Tap the candle to buy another",
+"Premi il tasto di accensione":"Press the power button","Aspetta, si sta accendendo":"Wait, it is starting","Tocca lo schermo per usarlo":"Tap the screen to use it","Tocca di nuovo la sveglia per prenderla":"Tap the clock again to pick it up","Tocca di nuovo la bacheca per leggerla":"Tap the board again to read it",
+"Tocca la clessidra per girarla":"Tap the hourglass to turn it","Tocca di nuovo la mensola per prendere i floppy":"Tap the shelf again to take the floppies","La linguetta a sinistra ti riporta indietro":"Back takes you back","Indietro ti riporta alla stanza":"Back takes you to the room",
+"Lascialo sopra il lettore":"Drop it on the player","Trascina il CD nel lettore":"Drag the CD into the player","Tocca per aprirla, tieni premuto per i dettagli":"Tap to open it, hold for details","Scorri in su sulla pila per sfogliare":"Swipe up on the stack to browse","Tocca il CD in cima per sceglierlo":"Tap the top CD to choose it","Sotto il lettore, play, espelli e avanti":"Under the player, play, eject and next",
+"Tira la maniglia per aprire il cassetto":"Pull the handle to open the drawer","Strofina il CD col dito per pulirlo":"Rub the CD with your finger to clean it","Il CD è impolverato, strofinalo col dito":"The CD is dusty, rub it with your finger","Il disco salta, è sporco. Puliscilo col dito":"The disc skips, it is dirty. Clean it with your finger",
+"Tocca in alto per fermarla":"Tap the top to stop it","Gira la chiave in alto":"Turn the key on top","Tira giù la chiave per caricarla":"Pull the key down to wind it","Porta il pallino verde sull'ora":"Move the green dot to the hour","L'interruttore la accende":"The switch turns it on",
+"Tocca un cartellino per comprarlo":"Tap a tag to buy it","Tocca un'offerta per comprarla":"Tap an offer to buy it","Tocca un'app per aprirla":"Tap an app to open it","Da Start puoi spegnerlo":"You can shut it down from Start",
+"Scegli i minuti qui sotto":"Choose the minutes below","Un giro intero col telefono, o col dito attorno alla clessidra":"One full turn of the phone, or of your finger around the hourglass","Non si tocca, si gira. Un giro intero col telefono o col dito":"Don't tap it, turn it. One full turn of the phone or of your finger","Ora puoi tornare, il tempo scorre lo stesso":"You can go back, the time keeps running",
+"Hai posta, tocca la buca delle lettere":"You have mail, tap the letterbox","Trascina la maniglia in giù per entrare":"Drag the handle down to come in","Tocca per la prossima":"Tap for the next one","Tocca fuori per chiudere":"Tap outside to close","Tocca per tornare alla scrivania":"Tap to go back to the desk","Tocca per vedere chi altro c'è":"Tap to see who else is there",
+"Qualcuno è alla porta, tocca lo spioncino":"Someone is at the door, tap the peephole","Chiudi il chiavistello, trascinalo a sinistra":"Close the latch, drag it to the left","Scorri per la prossima lettera, Apri per leggerla":"Swipe for the next letter, Open to read it",
+"Scorri per sfogliarli, tocca per metterlo nel computer":"Swipe to browse them, tap to put it in the computer","Scorri per sfogliarli, tocca per usarlo":"Swipe to browse them, tap to use it","Tieni premuto per cancellarlo":"Hold to erase it","Tieni premuto per formattarlo":"Hold to format it","Floppy vuoto, toccalo per caricarci un'app":"Empty floppy, tap it to load an app","Floppy vuoto, toccalo per masterizzare un'app":"Empty floppy, tap it to burn an app",
+"luna nuova":"new moon","luna crescente":"waxing crescent","primo quarto":"first quarter","luna gibbosa crescente":"waxing gibbous","luna piena":"full moon","luna gibbosa calante":"waning gibbous","ultimo quarto":"last quarter","luna calante":"waning crescent","Milano":"Milan","English":"English","Italiano":"Italiano"};
+var ENRX=[[/^Paghi (.+) euro al mese$/,'You pay $1 euro a month'],[/^La candela, ne resta il (\d+)%\. Si consuma ogni volta che fai qualcosa$/,'The candle, $1% left. It burns with every action'],
+ [/^Sveglia alle (.+)$/,'Alarm at $1'],[/^Mancano (.+)$/,'$1 left'],[/^Nei floppy ci sono (.+)$/,'The floppies hold $1'],[/^Apro (.+?)(\.\.\.)?$/,'Opening $1$2'],[/^Nuova (.+)$/,'New $1'],[/^Hai (.+)$/,'You have $1'],
+ [/^Scarico (\d+)%$/,'Downloading $1%'],[/^Copio (.+)$/,'Copying $1'],[/^Caricamento (\d+)%$/,'Loading $1%'],[/^(\d+) · (\d+) brani · (\d+) min$/,'$1 · $2 tracks · $3 min'],[/^(\d+) pieni, (\d+) vuot[oi]$/,'$1 full, $2 empty'],
+ [/^c'è (.+)$/,'holds $1'],[/^Versione (.+)$/,'Version $1'],[/^(\d+),(\d\d)$/,'$1.$2'],[/^(\d+),(\d\d) euro$/,'$1.$2 euro']];
+var WXW=["Temporale","Pioggerella","Pioggia forte","Pioggia","Neve","Nebbia","Sereno","Poco nuvoloso","Nuvoloso"];
+var T7CACHE=new Map();
+function T7(s){if(!T7CACHE||LANG!=='en'||typeof s!=='string'||!s)return s;const c=T7CACHE.get(s);if(c!==undefined)return c;let r=EN[s];
+  if(r===undefined){for(const [rx,to] of ENRX)if(rx.test(s)){r=s.replace(rx,to);break;}}
+  if(r===undefined){const m=s.match(/^([A-Za-zè ]+?)(, (-?\d+) gradi)?( a (.+?))?(, (.+))?$/);if(m&&WXW.includes(m[1]))r=EN[m[1]]+(m[3]!==undefined?', '+m[3]+' degrees':'')+(m[5]?' in '+(EN[m[5]]||m[5]):'')+(m[7]?', '+(EN[m[7]]||m[7]):'');}
+  if(r===undefined)r=s;if(T7CACHE.size<4000)T7CACHE.set(s,r);return r;}
+wrap7=(o=>function(str,w,max){return o(T7(String(str||'')),w,max);})(wrap7);
+// the choice in Settings
+{const _rows=SETROWS;SETROWS=function(){const r=_rows(),i=r.findIndex(o=>o.k==='hints');r.splice(i<0?r.length:i,0,{k:'lang',l:'Lingua',v:LANG==='en'?'English':'Italiano'});return r;};}
+{const _ts=tapSettings;tapSettings=function(x,y,t){const x0=6,y0=22,i=Math.floor((y-y0-24)/SRH()),r=SETROWS()[i];
+  if(r&&r.k==='lang'&&y>=y0+24){SFX.click();setLS('lang',LANG==='en'?'it':'en');PCV.setNote={txt:'Cambio lingua',t};setTimeout(()=>{try{location.reload();}catch(e){}},700);return;}_ts(x,y,t);};}
+
+// =====================================================================
+// part 27. Battery: a home screen is on all day. While you touch it (and for 3 seconds after),
+// during transitions and gestures it draws at 60 frames a second; standing still, at 20.
+// Pixel art at 20 fps looks the same, the phone works three times less.
+// =====================================================================
+{const raf=window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame=function(cb){
+    if(cb===frame){const t=performance.now()/1000,busy=S.trans||P||(t-(S.lastIn||0))<3||(typeof HGR!=='undefined'&&HGR.src)||(MS&&(MS.mode==='drag'||MS.mode==='flip'||Math.abs((MS.drawerTarget||0)-(MS.drawer||0))>0.01));
+      if(!busy)return setTimeout(()=>raf(cb),33);}
+    return raf(cb);};}
 </script></body></html>
