@@ -41,8 +41,12 @@ function buildRoom(life){
   r.box(30,176,108,252,31);r.rect(32,178,106,250,42);r.ell(44,186,96,240,45);r.ell(66,209,74,217,36,false);
   r.box(-14,182,66,252,4);r.orow(0,66,182,1);r.ell(44,186,72,214,31);r.rect(0,182,44,252,4);r.ell(-2,196,32,232,46,false);r.ell(12,210,18,216,4,false);
   // shelf with 3 apps
-  const more=typeof prem==='function'&&prem('apps');r.box(2,118,76,123,3);r.orow(2,76,118,1);for(const [x0,m] of [[20,37],[35,38],[50,6]]){r.box(x0,104,x0+12,117,m);r.rect(x0+3,104,x0+9,108,43);r.rect(x0+6,105,x0+7,107,31);r.rect(x0+2,111,x0+10,116,17);r.orow(x0+3,x0+9,113,-1);}
-  if(more){r.box(64,113,76,117,5);r.box(64,108,76,112,7);r.box(65,103,75,107,4);}
+  const more=typeof prem==='function'&&prem('apps');r.box(2,118,76,123,3);r.orow(2,76,118,1);
+  const floppy=(x0,y0,w,h,m,tilt)=>{for(let y=y0;y<=y0+h;y++){const xo=Math.round(tilt*(y0+h-y)/h),a=x0+xo,b=x0+xo+w;r.rect(a,y,b,y,m);r.set(a,y,null,1);r.set(b,y,null,-1);
+      const ry=(y-y0)/h;if(ry<0.36){const sa=a+Math.round(w*0.22),sb=a+Math.round(w*0.72);r.rect(sa,y,sb,y,43);if(ry>0.08&&ry<0.3)r.set(sa+Math.round(w*0.32),y,31,0);}
+      if(ry>0.5&&ry<0.94){r.rect(a+2,y,b-2,y,17);if(Math.abs(ry-0.66)<0.04||Math.abs(ry-0.8)<0.04)r.orow(a+3,b-4,y,-1);}}r.orow(x0+tilt,x0+tilt+w,y0,1);};
+  floppy(20,98,17,19,37,0);floppy(39,99,17,18,38,-5);floppy(56,100,15,17,6,1);
+  if(more){for(const [y,m] of [[115,5],[112,7],[109,4]]){r.rect(58,y,76,y+2,m);r.orow(58,76,y,1);r.rect(63,y,70,y,43);}}
   // trailing pothos on the shelf (heart leaves, cream marbling), the vines fall along the wall
   for(let y=106;y<=117;y++)r.rect(5,y,16,y,41);r.ocol(5,106,117,1);r.ocol(16,106,117,-1);r.orow(4,17,106,1);
   const leaf=(x,y,big)=>{const w=big?3:2,h=big?3:2;r.ell(x-w,y-h,x+w,y+h,(x*5+y*3)%4===0?7:22);r.set(x-1,y-1,36,0);if(big)r.set(x+1,y,36,0);r.set(x,y+h,null,-2);};
@@ -104,17 +108,20 @@ function buildRoom(life){
   r.rect(0,277,RW_-1,283,9);r.orow(0,RW_-1,277,2);r.orow(0,RW_-1,283,-2);
   for(let x=0;x<RW_;x+=8){r.rect(x,284,x+3,361,1);r.rect(x+4,284,x+7,361,2);}r.rect(0,362,RW_-1,367,19);r.orow(0,RW_-1,362,1);r.rect(0,368,RW_-1,H-1,44);for(let y=372;y<H;y+=6)r.orow(0,RW_-1,y,-1);
   
+  // cables, 2 px thick with a shadow on the desk, drawn before the objects so they pass behind them
+  const cable=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),y=Math.round(y0+(y1-y0)*k/n);r.set(x,y,18,0);r.set(x,y+1,18,-1);if(y+2>253&&y+2<277)r.set(x,y+2,null,-2);}}};
+  cable([[220,260],[217,256],[206,255],[186,255],[166,254],[146,253]]);
+  cable([[116,259],[117,256],[118,253]]);
+  cable([[40,251],[48,255],[60,264],[71,273],[75,277],[76,283]]);
   // re-draw desk-standing objects over the desk top edge
-  r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);if(ROOM.pcst==='attuale')r.box(90,250,146,255,10);else if(ROOM.pcst==='b')r.ell(86,244,150,254,10);r.box(45,250,57,253,19);
+  r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);if(ROOM.pcst==='attuale')r.box(90,250,146,255,10);else if(ROOM.pcst==='b')r.ell(86,244,150,254,10);r.box(45,250,57,253,19);r.rect(206,252,232,254,42);r.rect(238,250,250,253,35);
   // keyboard (beige, early-Mac style): lies on the desk plane, so it is a trapezoid with a thin front face; grey keys in rows
   for(let y=258;y<=272;y++){const k=(y-258)/14;r.rect(Math.round(74-k*5),y,Math.round(158+k*5),y,10);}r.orow(74,158,258,1);r.rect(69,273,163,275,10);r.orow(69,163,275,-2);r.orow(69,163,273,-1);
   for(let row=0;row<4;row++){const y=260+row*3,k=(y-258)/14,x0=Math.round(77-k*5),x1=Math.round(155+k*5);for(let x=x0;x<=x1-3;x+=4){if(row===3&&x>x0+20&&x<x1-24)continue;r.rect(x,y,x+2,y+1,13);r.set(x,y,null,1);}}
   {const y=269,k=(y-258)/14;r.rect(Math.round(97-k*5),y,Math.round(133+k*5),y+1,13);}
   // mouse (beige box with one wide button), cable to the keyboard
   r.rect(214,261,226,272,10);r.orow(214,226,261,1);r.rect(214,264,226,264,11);r.ocol(226,261,272,-1);r.rect(214,273,226,274,10);r.orow(214,226,274,-2);
-  r.line(220,261,218,256,18);r.line(218,256,190,256,18);r.line(190,256,163,262,18);
   // headphones cord on the desk top, the hanging part is drawn live in renderRoom (it swings)
-  r.line(42,250,58,264,18);r.line(58,264,76,281,18);r.line(76,281,76,283,18);
   // CD drawer hanging under the desk top, pulled out a little: you see the CD cases inside
   r.rect(4,284,62,288,45);for(let x=7;x<60;x+=5)r.rect(x,285,x+3,288,[16,21,38,37,5,6][(x/5|0)%6]);r.box(2,289,64,307,9);r.orow(2,64,289,1);r.box(22,296,44,299,15);r.rect(2,308,64,309,45);
   return r;}

@@ -44,7 +44,7 @@ function renderRoom(t,out){
   P(ROOM.flameX,ROOM.candleTop-2,[40,30,30]);P(ROOM.flameX,ROOM.candleTop-1,[40,30,30]);
   {const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);for(let y=224;y<228;y++)for(let x=150;x<154;x++)P(x,y,c);}
   if(S.playing){P(38,247,[120,255,120]);P(39,247,[120,255,120]);}
-  if(isNight()){for(const [x,y] of [[86,20],[100,44],[150,12],[172,34],[92,100],[178,112],[112,88],[162,56],[142,122],[120,30]])P(x,y,[200,200,230]);for(let y=14;y<20;y++)for(let x=104;x<110;x++)P(x,y,[230,226,200]);}cloudsFx(P,t);
+  if(isNight()){for(const [x,y] of [[86,20],[100,44],[150,12],[172,34],[92,100],[178,112],[112,88],[162,56],[142,122],[120,30]])P(x,y,[200,200,230]);moonFx(P,t);}cloudsFx(P,t);
   hourglassOverlay(t,P);
   // PC screen: off (standby), booting, on
   const os=pcScreen(t,F&&F.id==='pc'&&ft>0.6);const dimS=(F&&F.id!=='pc'&&ft>0)?(1-0.55*ft):1;
@@ -93,7 +93,7 @@ function chairFx(out,t,cam,fl){const k=1.35,cx=Math.round((122-cam)*k-12),top=33
 const PH={};
 function phonesFx(out,t,cam,fl){const lit=S.life>0?fl:0,phi=0.45*Math.sin(t*0.55)+(S.tilt||0)*0.5,c=Math.cos(phi),sn=Math.sin(phi);
   const px=76-cam,py=284,L=24;const P=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||x>=W||y<0||y>=H)return;const j=(y*W+x)*3;out[j]=col[0];out[j+1]=col[1];out[j+2]=col[2];};
-  const cord=[26,22,22],band=[120+40*lit,118+40*lit,112+30*lit],cup=[30,26,26];for(let k=0;k<=L;k++)P(px,py+k,cord);
+  const cord=[26,22,22],band=[120+40*lit,118+40*lit,112+30*lit],cup=[30,26,26];for(let k=0;k<=L;k++){P(px,py+k,cord);P(px+1,py+k,[18,15,15]);}
   const cups=[-1,1].map(side=>({side,x:px+side*9*c,depth:side*sn})).sort((a,b)=>a.depth-b.depth);
   {const ox=Math.round(4+3*sn),oy=3;for(let y=py+L+2;y<=py+L+34;y++)for(let x=px-16;x<=px+18;x++){const dx=(x-px-ox)/(10*Math.abs(c)+5),dy=(y-(py+L+14+oy))/14;if(dx*dx+dy*dy>1||bay(x,y)>0.6)continue;if(x<0||x>=W||y<0||y>=H)continue;const j=(y*W+x)*3;out[j]*=0.55;out[j+1]*=0.55;out[j+2]*=0.6;}}
   for(let a=0;a<=180;a+=2){const an=a*Math.PI/180;P(px+Math.cos(an)*12*c,py+L+20+Math.sin(an)*12,band);}
@@ -116,10 +116,21 @@ function cloudsFx(P,t){const night=isNight();const glass=(X,Y)=>{const m=room.m[
   // tones from thin to thick (thick = darker underside), plus a lit rim toward the moon/sun; adjacent tones mixed with ordered dither
   const TN=night?[[34,40,70],[46,52,84],[58,64,98],[72,78,112],[86,92,126]]:[[204,216,232],[188,202,224],[172,188,214],[156,172,202],[140,156,190]];
   const HI=night?[[118,124,152],[150,154,178]]:[[232,234,222],[248,246,226]];
-  const lx=night?107:150,ly=night?17:10,vel=CLOUDMODE==='velato',drift=t*(vel?0.5:0.9),k=vel?[0.016,0.05]:[0.02,0.03],thr=vel?0.44:0.46,rng=vel?0.22:0.26;
+  const lx=night?MOON.x:150,ly=night?MOON.y:10,vel=CLOUDMODE==='velato',drift=t*(vel?0.5:0.9),k=vel?[0.016,0.05]:[0.02,0.03],thr=vel?0.44:0.46,rng=vel?0.22:0.26;
   for(let Y=0;Y<=140;Y+=2)for(let X=76;X<=186;X+=2){if(!glass(X,Y))continue;const wx=X+drift;
     const d=fbm(wx*k[0],Y*k[1]+3);if(d<=thr-0.03)continue;const b=bay(X>>1,Y>>1);
     if(d<=thr){if(b>(d-(thr-0.03))/0.03*0.5)continue;}
     const v=clamp((d-thr)/rng,0,0.999),dl=fbm((wx+(lx-X)*0.08)*k[0],(Y+(ly-Y)*0.08)*k[1]+3),rim=d-dl;
     let c;if(rim>0.028)c=HI[rim>0.05?1:0];else{const f=v*(TN.length-1)+b*0.9-0.45;c=TN[clamp(Math.round(f),0,TN.length-1)];}
     for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const xx=X+dx,yy=Y+dy;if(xx<=186&&yy<=140&&glass(xx,yy))P(xx,yy,c);}}}
+
+// the moon: three options (?luna=piena|crescente|grande). Clouds are drawn after it, so they pass in front
+const LUNA=(()=>{try{const m=location.search.match(/luna=(piena|crescente|grande)/);return m?m[1]:'piena';}catch(e){return 'piena';}})();
+const MOON=LUNA==='grande'?{x:112,y:26,r:12}:LUNA==='crescente'?{x:108,y:20,r:8}:{x:108,y:20,r:8};
+function moonFx(P,t){const {x:cx,y:cy,r}=MOON,glass=(X,Y)=>{const m=room.m[Y*RW_+X];return m===24;};
+  for(let y=cy-r-14;y<=cy+r+14;y++)for(let x=cx-r-14;x<=cx+r+14;x++){if(x<76||x>186||y<0||y>140||!glass(x,y))continue;const d=Math.hypot(x-cx,y-cy);
+    if(d>r){if(d<r+14&&bay(x,y)<(1-(d-r)/14)*0.5)P(x,y,[44,52,88]);continue;}
+    if(LUNA==='crescente'&&Math.hypot(x-(cx+4),y-(cy-2))<r-1)continue;
+    const nx=(x-cx)/r,ny=(y-cy)/r,lam=0.75+0.25*(-nx*0.5-ny*0.4);let c=[236*lam,230*lam,204*lam];
+    for(const [mx,my,mr] of [[-0.3,-0.2,0.22],[0.25,0.15,0.18],[-0.05,0.4,0.14],[0.35,-0.35,0.1]])if(Math.hypot(nx-mx,ny-my)<mr)c=[c[0]*0.85,c[1]*0.85,c[2]*0.82];
+    P(x,y,c);}}

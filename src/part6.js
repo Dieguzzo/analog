@@ -87,7 +87,7 @@ function tapRoom(wx,y){if(S.knock&&!S.knock.done&&y>340){S.knock.done=true;answe
     if(S.focus.id==='clock'&&id==='clock'){UI.seen.in_clock=true;goView('clock');return;}
     if(S.focus.id==='board'&&id==='board'){UI.seen.in_board=true;goView('board');return;}
     if(S.focus.id==='hourglass'&&id==='hourglass'){UI.seen.in_hourglass=true;HGL.t0=t;HGL.done=false;SFX.tick();ritual('hourglass');return;}
-    if(S.focus.id==='apps'&&id==='apps'){UI.seen.in_apps=true;const n=wx<34?'MESSAGGI':wx<49?'FOTO':wx<64?'MAPPE':y<108?'METEO':y<113?'TELEFONO':'MAIL';S.pc='on';PCV.popup=false;PCV.app={n,t0:t};goPC();return;}
+    if(S.focus.id==='apps'&&id==='apps'){UI.seen.in_apps=true;const n=wx<38?'MESSAGGI':wx<56?'FOTO':(wx<72&&(y<108||!prem('apps')))?'MAPPE':y<111?'METEO':y<114?'TELEFONO':'MAIL';S.pc='on';PCV.popup=false;PCV.app={n,t0:t};goPC();return;}
     if(id!==S.focus.id){S.focus=null;}return;}
   if(id==='music'){goMusic();return;}
   if(id&&RFOCUS[id]){UI.seen.focus=true;S.focus=Object.assign({id},RFOCUS[id]);S.focusT=0;S.camTarget=clamp(S.focus.x-W/2,0,RW_-W);}}
