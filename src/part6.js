@@ -129,7 +129,7 @@ function frame(){const t=performance.now()/1000,dt=Math.min(0.05,t-last);last=t;
   const target=(!reduce&&MS.mode!=='drag'&&MS.front===null)?S.tilt*3:0;MS.slide+=(target-MS.slide)*Math.min(1,dt*4);
   checkPress(t);
   if(S.trans)renderTrans(t,BUF);else VIEWS[S.view](t,BUF);
-  flareFx(BUF,t);puffFx(BUF,t);questionFx(BUF,t);glints(BUF,t);hints(BUF,t);if(backVisible())backTab(BUF);hintFx(BUF,t);ripples(BUF,t);uiTick(t);
+  flareFx(BUF,t);puffFx(BUF,t);questionFx(BUF,t);glints(BUF,t);hints(BUF,t);if(backVisible())backTab(BUF);hintFx(BUF,t);ripples(BUF,t);uiTick(t);try{ambTick(t);}catch(e){}
   if(S.view!=='music'||!MS.win)hideHi();
   for(let i=0,j=0;i<W*H;i++,j+=3){PX[i*4]=BUF[j];PX[i*4+1]=BUF[j+1];PX[i*4+2]=BUF[j+2];PX[i*4+3]=255;}
   ctx.putImageData(IMG,0,0);requestAnimationFrame(frame);}

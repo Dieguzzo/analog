@@ -1,3 +1,4 @@
+const PIANTA=(()=>{try{const m=location.search.match(/pianta=(vecchia|viva|media|folta)/);return m?m[1]:'vecchia';}catch(e){return 'vecchia';}})();
 // ---------- old OS (palette C) ----------
 const PW={desk:[34,88,90],face:[178,168,146],hi:[232,222,196],sh:[106,96,82],dk:[30,24,26],t1:[44,44,96],t2:[92,84,130],tt:[240,230,206],tx:[34,28,30],ic1:[226,186,80],ic2:[96,150,80],ic3:[196,70,52],ic4:[70,110,160]};
 class RGB{constructor(w,h,b){this.w=w;this.h=h;this.d=b||new Float32Array(w*h*3);}
@@ -38,9 +39,14 @@ function buildRoom(life){
   r.box(210,98,242,142,17);r.rect(211,99,241,106,16);{const d=new Date().getDate()-1,cx=213+(d%7)*4,cy=112+Math.floor(d/7)*6;r.ell(cx-2,cy-2,cx+3,cy+3,16,false);r.ell(cx-1,cy-1,cx+2,cy+2,17,false);}
   for(let gx=213;gx<240;gx+=4)for(let gy=112;gy<140;gy+=6)r.set(gx,gy,18,0);
   // two LP sleeves leaning on the wall, real size (31 cm), going behind the monitor, in shadow
-  r.box(30,176,108,252,31);r.rect(32,178,106,250,42);r.ell(50,190,94,234,45,false);r.ell(68,208,76,216,36,false);
-  r.ell(14,160,62,208,45);r.ell(34,180,42,188,36,false);
-  r.box(-14,182,66,252,4);r.orow(0,66,182,1);r.ell(-6,192,40,238,46,false);r.ell(8,206,26,224,4,false);r.ell(15,213,19,217,45,false);
+  // back sleeve (navy, Swiss-style cover): only its top shows above the red one, so the title line and the orange square sit at the top
+  r.box(24,172,104,252,5);r.orow(24,104,172,1);r.rect(30,175,40,180,37);r.ocol(40,175,180,-1);for(let x=44;x<=64;x+=2)r.set(x,177,13,0);r.rect(44,179,58,179,13);
+  // front sleeve (red, original cover: a sun setting into a striped sea, small title), leaning in front of the other and going behind the PC
+  r.box(-14,182,80,252,4);r.orow(-14,80,182,1);r.ocol(80,182,252,-1);
+  for(let y=200;y<=224;y++)for(let x=6;x<=36;x++){const d=Math.hypot(x-21,y-224);if(d<=14)r.set(x,y,d>11?15:36,d>11?0:1);}
+  for(let y=224;y<=246;y++){r.rect(-12,y,80,y,5);if((y-224)%4===0)for(let x=-12;x<=80;x++)if(((x+(y>>2)*3)>>2)%2===0)r.set(x,y,39,0);}
+  for(let y=226;y<=240;y+=3){const w=Math.max(2,14-(y-226));r.rect(21-w,y,21+w,y,36);}
+  r.rect(-10,186,30,187,17);r.rect(-10,190,14,190,17);
   // shelf with 3 apps
   const more=typeof prem==='function'&&prem('apps');r.box(2,118,76,123,3);r.orow(2,76,118,1);
   const floppy=(x0,y0,w,h,m,tilt)=>{for(let y=y0;y<=y0+h;y++){const xo=Math.round(tilt*(y0+h-y)/h),a=x0+xo,b=x0+xo+w;r.rect(a,y,b,y,m);r.set(a,y,null,1);r.set(b,y,null,-1);
@@ -48,10 +54,13 @@ function buildRoom(life){
       if(ry>0.5&&ry<0.94){r.rect(a+2,y,b-2,y,17);if(Math.abs(ry-0.66)<0.04||Math.abs(ry-0.8)<0.04)r.orow(a+3,b-4,y,-1);}}r.orow(x0+tilt,x0+tilt+w,y0,1);};
   floppy(20,98,17,19,37,0);floppy(39,99,17,18,38,-5);floppy(58,99,15,18,6,0);
   if(more){for(const [y,m] of [[115,5],[112,7],[109,4]]){r.rect(58,y,76,y+2,m);r.orow(58,76,y,1);r.rect(63,y,70,y,43);}}
-  // trailing pothos on the shelf (heart leaves, cream marbling), the vines fall along the wall
+  // trailing pothos on the shelf. ?pianta=vecchia (default, the first version, fixed) | viva (same plant, lit live and swaying) | media (small heart leaves, sparser) | folta (dense heart leaves)
   for(let y=106;y<=117;y++)r.rect(5,y,16,y,41);r.ocol(5,106,117,1);r.ocol(16,106,117,-1);r.orow(4,17,106,1);
   const leaf=(x,y,big)=>{const w=big?3:2,h=big?3:2;r.ell(x-w,y-h,x+w,y+h,(x*5+y*3)%4===0?7:22);r.set(x-1,y-1,36,0);if(big)r.set(x+1,y,36,0);r.set(x,y+h,null,-2);};
-  // leaves and vines are drawn live (plantFx), lit by the room light and swaying a little
+  if(PIANTA==='vecchia'){const leaf=(x,y,big)=>{const w=big?3:2,h=big?3:2;r.ell(x-w,y-h,x+w,y+h,(x*5+y*3)%4===0?7:22);r.set(x-1,y-1,36,0);if(big)r.set(x+1,y,36,0);r.set(x,y+h,null,-2);};
+    for(const [lx,ly,b] of [[10,101,1],[5,103,0],[15,102,0],[11,96,0]]){r.line(lx,ly,10,106,7);leaf(lx,ly,b);}
+    const vine=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x,y,b]=pts[i];r.line(x0,y0,x,y,7);leaf(x+(i%2?3:-3),y,b);}};
+    vine([[6,118],[4,128,1],[6,138,0],[3,148,1],[5,158,0],[3,168,1],[6,177,0],[4,186,0]]);vine([[14,118],[17,130,0],[15,142,1],[18,153,0],[16,163,1]]);}
   // Premium board
   r.box(246,60,294,150,46);r.box(251,66,272,92,17);r.rect(254,70,268,72,16);r.rect(254,76,264,77,18);r.box(276,70,290,98,36);r.rect(279,88,287,92,16);r.box(255,100,287,122,23);r.rect(258,104,276,106,16);r.box(262,128,290,144,17);r.rect(265,132,280,133,18);
   for(const [x,y] of [[261,67],[283,71],[271,101],[276,129]])r.set(x,y,16,0);
@@ -108,7 +117,7 @@ function buildRoom(life){
   
   // cables, 2 px thick with a shadow on the desk, drawn before the objects so they pass behind them
   const cable=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),y=Math.round(y0+(y1-y0)*k/n);r.set(x,y,18,0);if(y+1>253&&y+1<291)r.set(x,y+1,null,-2);}}};
-  cable([[116,265],[117,260],[118,256]]);
+  cable([[86,264],[78,262],[68,260],[63,257],[63,253],[66,250],[72,248]]);
   cable([[40,251],[48,256],[60,268],[70,280],[75,289],[76,297]]);
   // re-draw desk-standing objects over the desk top edge
   r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(175,253,201,260,15);r.ell(178,254,198,258,48,false);r.orow(176,200,260,-2);r.rect(182,top,194,255,14);if(ROOM.pcst==='attuale')r.box(90,250,146,255,10);else if(ROOM.pcst==='b')r.ell(86,244,150,254,10);r.box(45,250,57,253,19);r.rect(206,252,232,254,42);if(ROOM.pcst==='a'){r.rect(68,250,168,256,10);r.ocol(68,250,256,1);r.ocol(168,250,256,-2);r.orow(68,168,256,-2);r.orow(66,170,257,-2);r.orow(68,168,258,-1);}r.rect(238,250,250,253,35);

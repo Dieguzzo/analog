@@ -21,6 +21,24 @@ const SFX={
   blow(){nz(0.4,800,300,0.08,0.4);},
   skip(){nz(0.04,1500,800,0.2,2);},
 };
+// ---------- ambience: a quiet bed of sound that follows the view and the real weather ----------
+// room tone, rain (brighter in the room, muffled at the door), wind for snow and fog, PC hum, candle crackle, drops hitting the glass, the clock ticking
+let NOISE2=null;function noiseLong(){if(NOISE2)return NOISE2;const n=AC.sampleRate*3,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let br=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;br=(br+0.02*w)/1.02;d[i]=w*0.5+br*3;}NOISE2=b;return b;}
+const AMB={on:false,lastSec:-1};
+function ambStart(){if(!AC||AMB.on)return;AMB.on=true;const mk=(type,f,q)=>{const s=AC.createBufferSource();s.buffer=noiseLong();s.loop=true;s.loopStart=Math.random();const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.value=0;s.connect(fl).connect(g).connect(AC.destination);s.start(0,Math.random()*2);return {g,fl};};
+  AMB.room=mk('lowpass',160,0.4);AMB.rain=mk('bandpass',1800,0.35);AMB.rainLow=mk('lowpass',380,0.6);AMB.wind=mk('bandpass',420,3);
+  const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=50;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=140;const g=AC.createGain();g.gain.value=0;o.connect(f).connect(g).connect(AC.destination);o.start();AMB.hum={g};}
+function ambTick(t){if(!AC||AC.state!=='running')return;ambStart();const now=AC.currentTime,set=(n,v,tc=0.5)=>n.g.gain.setTargetAtTime(v,now,tc);
+  const v=S.view,door=v==='door',dead=S.life<=0,rain=WX.kind==='pioggia',snow=WX.kind==='neve',fog=WX.kind==='nebbia';
+  set(AMB.room,door?0.012:0.025);
+  set(AMB.rain,rain?(door?0.006:v==='room'?0.05:0.025):0);set(AMB.rainLow,rain?(door?0.05:0.035):0);
+  AMB.rain.fl.frequency.setTargetAtTime(door?700:1800,now,0.5);
+  set(AMB.wind,(snow||fog||WX.cover>85)?(door?0.02:0.03)*(0.6+0.4*Math.sin(t*0.3)):0,1.2);AMB.wind.fl.frequency.setTargetAtTime(380+120*Math.sin(t*0.17),now,1);
+  set(AMB.hum,S.pc==='on'||S.pc==='boot'?(v==='pc'?0.035:0.012):0,0.2);
+  const dt=Math.min(0.1,t-(AMB.t||t));AMB.t=t;
+  if(!door&&!dead&&Math.random()<dt*(v==='room'?1.6:0.5))nz(0.012,2800+Math.random()*1500,1500,0.035+Math.random()*0.03,3);   // the wick crackles
+  if(rain&&!door&&Math.random()<dt*(v==='room'?3:1))nz(0.02,3000+Math.random()*1500,2000,0.03+Math.random()*0.04,6);         // a drop hits the glass
+  const sec=Math.floor(Date.now()/1000);if(sec!==AMB.lastSec){AMB.lastSec=sec;if(v==='clock')nz(0.015,5200,4200,0.09,6);else if(v==='room')nz(0.012,5200,4200,0.025,6);}}
 // ---------- rituals: every ritual burns a little candle, habit makes it faster and hungrier ----------
 const HABIT={};
 const habit=k=>1+Math.min(HABIT[k]||0,8)*0.11;   // speed factor of the ritual
