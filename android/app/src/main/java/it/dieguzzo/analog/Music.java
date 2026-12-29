@@ -170,9 +170,14 @@ class Music {
             mp.prepare();
             if (posMs > 0) mp.seekTo(posMs);
             mp.setOnCompletionListener(m -> { if (onEnd != null) onEnd.run(); });
+            try { mp.setVolume(vol, vol); } catch (Exception ignored) { }
             mp.start();
         } catch (Exception ignored) { }
     }
+
+    private float vol = 1f;
+    /** The volume wheel of the Discman. */
+    void volume(float v) { vol = Math.max(0f, Math.min(1f, v)); try { if (mp != null) mp.setVolume(vol, vol); } catch (Exception ignored) { } }
 
     void pause() { try { if (mp != null && mp.isPlaying()) mp.pause(); } catch (Exception ignored) { } }
     void resume() { try { if (mp != null && !mp.isPlaying()) mp.start(); } catch (Exception ignored) { } }

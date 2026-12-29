@@ -468,6 +468,9 @@ public class MainActivity extends Activity {
         public void mPlay(String track, int posMs) { music.play(Long.parseLong(track), posMs, () -> js("window.analogTrackEnd&&analogTrackEnd()")); }
         @JavascriptInterface
         public void mPause() { music.pause(); }
+
+        @JavascriptInterface
+        public void mVolume(float v) { music.volume(v); }
         @JavascriptInterface
         public void mResume() { music.resume(); }
         @JavascriptInterface

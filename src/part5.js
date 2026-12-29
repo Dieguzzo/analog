@@ -64,7 +64,7 @@ let AC=null,AU={next:0,step:0};
 function unlockAudio(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
 const CHORDS=[[57,60,64,67],[53,57,60,64],[55,59,62,65],[52,55,59,62]];
 function chordAt(when,step){if(!AC)return;const off=((MS.inDisc||0)%3)-1+(PL.track%4)*2-3,ch=CHORDS[step%4];ch.forEach((n,k)=>{const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='triangle';o.frequency.value=440*2**((n+off-69)/12);f.type='lowpass';f.frequency.value=900;
-  g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(0.05,when+0.08+k*0.03);g.gain.exponentialRampToValueAtTime(0.001,when+2.3);o.connect(f).connect(g).connect(AC.destination);o.start(when);o.stop(when+2.4);});}
+  g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(0.05*(typeof DMV!=='undefined'?DMV.vol:1)+0.0001,when+0.08+k*0.03);g.gain.exponentialRampToValueAtTime(0.001,when+2.3);o.connect(f).connect(g).connect(AC.destination);o.start(when);o.stop(when+2.4);});}
 function startMusic(){if(!AC)return;const into=PL.el%2;AU.step=Math.floor(PL.el/2)+(into>0.05?1:0);AU.next=AC.currentTime+(into>0.05?2-into:0.03);}
 function schedMusic(){if(!AC||!S.playing)return;while(AU.next<AC.currentTime+0.4){chordAt(AU.next,AU.step);AU.next+=2;AU.step++;}}
 function stopMusic(){}

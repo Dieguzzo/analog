@@ -5,6 +5,7 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 ## [Unreleased]
 
 ### Added
+- The Discman up close: tap it in the music view. Big keys, the display, the volume wheel on the side, the latch that opens the lid.
 - English. Analog follows the language of the phone (English when it is not Italian) and can be switched in Settings > Language.
 - Battery: 20 frames a second when nobody touches the screen, 60 while you use it.
 - Dust you can see on the CDs (haze, specks, a fingerprint, a hair) and wipe off with the finger, with a cloth sound; a dirty disc makes the Discman read ERR and skip, and you get it back.
