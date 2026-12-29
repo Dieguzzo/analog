@@ -5,18 +5,24 @@ function beep(freq,dur,when,vol=0.04,type='square'){if(!AC)return;const t0=when|
 // ---------- 1. the door (lock screen) ----------
 const DOOR={ang:0,drag:null,openT:null,peep:false,pi:0,note:null};
 // notifications are people waiting outside the door, seen through the peephole (idea of Diego's friend)
-const VISIT=[{who:'Papà',app:'Messaggi',msg:'Ciao',time:'21:14',hair:[170,166,160],skin:[226,180,140],shirt:[70,100,150],kind:'p'},
+const VISIT=[{who:'Papà',photo:typeof PROPIC_PAPA!=='undefined'?PROPIC_PAPA:null,app:'Messaggi',msg:'Ciao',time:'21:14',hair:[170,166,160],skin:[226,180,140],shirt:[70,100,150],kind:'p'},
              {who:'Numero sconosciuto',app:'Telefono',msg:'Chiamata persa',time:'20:02',hair:[30,26,26],skin:[40,36,38],shirt:[40,36,38],kind:'?'}];
 let MDOOR=null;
 function prepDoor(){const r=new M(W,H);for(let x=0;x<W;x+=8){r.rect(x,0,x+3,H-1,1);r.rect(x+4,0,x+7,H-1,2);}
   r.box(12,32,168,378,19);r.rect(18,38,162,377,3);for(const [a,b,c,d] of [[28,50,152,170],[28,190,152,360]]){r.box(a,b,c,d,3,true);}
-  r.box(46,72,134,102,15);r.rect(49,75,131,99,45);r.ell(84,112,96,124,43);r.ell(87,115,93,121,18,false);
+  if(TARGA==='scura'){r.box(46,72,134,102,15);r.rect(49,75,131,99,45);}else if(TARGA==='cartellino'){r.box(62,78,118,98,15);r.rect(65,81,115,95,17);}r.ell(84,112,96,124,43);r.ell(87,115,93,121,18,false);
   r.ell(128,193,140,205,15);r.rect(0,378,W-1,H-1,44);r.orow(0,W-1,378,-1);
   const out=new Float32Array(W*H*3);litInto(r,[[90,-10,1.1,90],[90,260,0.35,90]],0.08,out);MDOOR={map:r,base:out};}
 // logo drawn at scale k (pixels stay square)
+function doorLogo(s,t){
+  if(TARGA==='scura')logoBlit(s,LOGO_C[0],LOGO_C[1],[238,226,198],t,false,2);
+  else if(TARGA==='ottone'){logoBlit(s,LOGO_C[0]+1,LOGO_C[1]+2,[46,28,16],t,false,2,[46,28,16]);logoBlit(s,LOGO_C[0],LOGO_C[1],[222,178,86],t,false,2,[222,178,86]);}
+  else if(TARGA==='incisa'){logoBlit(s,LOGO_C[0],LOGO_C[1]+1,[176,120,74],t,false,2,[176,120,74]);logoBlit(s,LOGO_C[0],LOGO_C[1],[44,26,16],t,false,2,[44,26,16]);}
+  else {logoBlit(s,LOGO_C[0],LOGO_C[1]+1,[40,34,34],t,false,1,[40,34,34]);}}
 function logoBlit(s,cx,cy,col,t,lit,k,lcol){const L=new RGB(48,16),KEY=[1,2,3];L.fill(0,0,47,15,KEY);drawLogo(L,Math.floor(24-logoW()/2),7,col,t,lit,lcol);
   const x0=Math.round(cx-24*k),y0=Math.round(cy-10*k);for(let y=0;y<16;y++)for(let x=0;x<48;x++){const j=(y*48+x)*3;if(L.d[j]===1&&L.d[j+1]===2&&L.d[j+2]===3)continue;s.fill(x0+x*k,y0+y*k,x0+x*k+k-1,y0+y*k+k-1,[L.d[j],L.d[j+1],L.d[j+2]]);}}
-const LOGO_C=[90,87],INTRO=5.0; // centre of the logo on the plate
+const TARGA=(()=>{try{const m=location.search.match(/targa=(scura|ottone|incisa|cartellino)/);return m?m[1]:'ottone';}catch(e){return 'ottone';}})();
+const LOGO_C=[90,87],INTRO=5.0,ENTRY=(()=>{try{const m=location.search.match(/ingresso=(porta|spiraglio|spioncino|1bit)/);return m?m[1]:'spiraglio';}catch(e){return 'spiraglio';}})(); // centre of the logo on the plate
 // the person behind the door is drawn like a photo (soft light, real proportions) and then given the same pixel treatment as the album covers
 const PEEPC={};
 function peepColor(v,x,y){const lamp=Math.max(0,1-Math.hypot(x-90,y-14)/150);let c;
@@ -49,8 +55,18 @@ function peepColor(v,x,y){const lamp=Math.max(0,1-Math.hypot(x-90,y-14)/150);let
   // unknown caller: backlit silhouette with a cold rim
   if(v.kind==='?'&&((dd<=1)||(sx*sx+sy*sy<=1&&y>124)||(Math.abs(x-cx)<10&&y>cy+20&&y<cy+44))){const edge=dd<=1?dd:(sx*sx+sy*sy);c=edge>0.82?[110,120,140]:[22,20,24];}
   return c;}
-function peepScene(v){const key=v.who;if(PEEPC[key])return PEEPC[key];const S2=new RGB(180,180);
-  for(let y=0;y<180;y++)for(let x=0;x<180;x++){const c=peepColor(v,x,y),b=(bay(x,y)-0.5)*34;S2.p(x,y,nearest(c[0]+b,c[1]+b,c[2]+b));}
+// how the visitor is shown: foto (the contact's real profile photo), morbido (soft drawn portrait), papers (flat, Papers Please-like)
+const PEEPMODE=(()=>{try{const m=location.search.match(/volto=(foto|morbido|papers)/);return m?m[1]:'foto';}catch(e){return 'foto';}})();
+const PIMG={};
+function loadPhoto(v){if(!v.photo||PIMG[v.who]!==undefined)return;PIMG[v.who]=null;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');g.drawImage(im,0,0,180,180);PIMG[v.who]=g.getImageData(0,0,180,180).data;for(const k in PEEPC)delete PEEPC[k];};im.src=v.photo;}
+function peepScene(v){loadPhoto(v);const useP=PEEPMODE==='foto'&&v.photo&&PIMG[v.who];const key=v.who+(useP?'foto':PEEPMODE==='papers'?'papers':'morbido');if(PEEPC[key])return PEEPC[key];const S2=new RGB(180,180);
+  if(useP){const d=PIMG[v.who];for(let y=0;y<180;y++)for(let x=0;x<180;x++){const k=(y*180+x)*4,l=0.6+0.55*Math.max(0,1-Math.hypot(x-90,y-20)/170),b=(bay(x,y)-0.5)*34;
+      S2.p(x,y,nearest(d[k]*l*0.95+b,d[k+1]*l*0.97+b,d[k+2]*l*1.05+b));}}
+  else if(PEEPMODE==='papers'){const L=new Float32Array(180*180),C=[];
+    for(let y=0;y<180;y++)for(let x=0;x<180;x++){let c=peepColor(v,x,y);const lum=0.3*c[0]+0.59*c[1]+0.11*c[2]+0.01,lq=lum<45?34:lum<95?72:lum<150?118:170,g=(c[0]+c[1]+c[2])/3;
+      c=c.map(q=>(q*0.7+g*0.3)*lq/lum);C.push(c);L[y*180+x]=lq;}
+    for(let y=0;y<180;y++)for(let x=0;x<180;x++){const i2=y*180+x;let c=C[i2];const e=(x<179&&Math.abs(L[i2]-L[i2+1])>60)||(y<179&&Math.abs(L[i2]-L[i2+180])>60);if(e)c=[28,22,20];S2.p(x,y,nearest(c[0],c[1],c[2]));}}
+  else for(let y=0;y<180;y++)for(let x=0;x<180;x++){const c=peepColor(v,x,y),b=(bay(x,y)-0.5)*34;S2.p(x,y,nearest(c[0]+b,c[1]+b,c[2]+b));}
   return PEEPC[key]=S2;}
 function renderPeep(t,out,s){s.dim(0,0,W-1,H-1,0.15);const v=VISIT[DOOR.pi%VISIT.length],sc=peepScene(v),R=78,CX=90,CY=176;
   for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const r=Math.hypot(x,y)/R;if(r>1)continue;const f=0.5+0.5*r*r,sx=Math.round(90+x/R*90*f),sy=Math.round(90+y/R*90*f);
@@ -64,9 +80,23 @@ function renderPeep(t,out,s){s.dim(0,0,W-1,H-1,0.15);const v=VISIT[DOOR.pi%VISIT
   s.txt7(44,cy0+5,v.who,PW.tx);s.txt7(44,cy0+17,v.app+' · '+v.time,[130,120,104]);s.txt7(28,cy0+27,v.msg,PW.tx);
   for(let i=0;i<VISIT.length;i++)s.fill(84+i*8,cy0+46,87+i*8,cy0+49,i===DOOR.pi%VISIT.length?[240,230,206]:[110,100,86]);}
 function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
-  if(DOOR.openT!==null){const p=clamp((t-DOOR.openT)/0.9,0,1);renderRoom(t,out);const keep=new Float32Array(out);out.set(MDOOR.base);
-    for(let y=38;y<=377;y++)for(let x=18;x<=162;x++){const j=(y*W+x)*3;out[j]=keep[j];out[j+1]=keep[j+1];out[j+2]=keep[j+2];}
-    const w=Math.max(1,Math.round(144*Math.cos(p*Math.PI/2)));for(let y=38;y<=377;y++)for(let x=0;x<w;x++){const sx=18+Math.floor(x/w*144),j=(y*W+sx)*3,k=(y*W+18+x)*3,sh=0.75+0.25*(1-p);out[k]=MDOOR.base[j]*sh;out[k+1]=MDOOR.base[j+1]*sh;out[k+2]=MDOOR.base[j+2]*sh;}
+  if(DOOR.openT!==null){const mode=ENTRY,dur=mode==='porta'?0.9:1.5,p=clamp((t-DOOR.openT)/dur,0,1);renderRoom(t,out);const keep=new Float32Array(out);out.set(MDOOR.base);logoBlit(s,LOGO_C[0],LOGO_C[1],[238,226,198],t,false,2);
+    const put=(x,y,src)=>{const j=(y*W+x)*3;out[j]=src[j];out[j+1]=src[j+1];out[j+2]=src[j+2];};
+    if(mode==='porta'){for(let y=38;y<=377;y++)for(let x=18;x<=162;x++)put(x,y,keep);
+      const w=Math.max(1,Math.round(144*Math.cos(p*Math.PI/2)));for(let y=38;y<=377;y++)for(let x=0;x<w;x++){const sx=18+Math.floor(x/w*144),j=(y*W+sx)*3,k=(y*W+18+x)*3,sh=0.75+0.25*(1-p);out[k]=MDOOR.base[j]*sh;out[k+1]=MDOOR.base[j+1]*sh;out[k+2]=MDOOR.base[j+2]*sh;}}
+    else if(mode==='spiraglio'){ // the door opens a crack, candle light spills out in dither, then the light eats the door
+      const g=Math.round(ease(clamp(p/0.35,0,1))*10);const door=new Float32Array(out);
+      for(let y=38;y<=377;y++)for(let x=162-g;x<=162;x++)put(x,y,keep);
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=Math.abs(x-(162-g/2))/(10+g*9),dy=y>377?(y-377)/30:0,k=clamp(1-dx-dy,0,1)*clamp(p/0.35,0,1)*0.6;if(bay(x,y)<k){const j=(y*W+x)*3;out[j]=Math.min(255,out[j]*1.6+40);out[j+1]=Math.min(255,out[j+1]*1.45+28);out[j+2]=out[j+2]*1.1+8;}}
+      if(p>0.35){const q=(p-0.35)/0.65;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot((x-162)/180,(y-200)/390);if(bay(x,y)<q*1.7-d*1.2)put(x,y,keep);}}}
+    else if(mode==='spioncino'){ // you go through the peephole: a dithered circle grows from it
+      const r=ease(p)*460,band=34;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot(x-90,y-118);if(bay(x,y)<clamp((r-d)/band,0,1))put(x,y,keep);}
+      if(p<0.15){for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++)if(x*x+y*y<=9)s.p(90+x,118+y,[255,240,200]);}}
+    else { // 1bit: the door swings and the room shows up in two tones first, colour comes back after
+      const w=Math.max(1,Math.round(144*Math.cos(clamp(p/0.6,0,1)*Math.PI/2)));const room1=new Float32Array(keep);toD(room1,1);
+      const q=clamp((p-0.55)/0.45,0,1);for(let y=38;y<=377;y++)for(let x=18;x<=162;x++)put(x,y,bay(x,y)<q?keep:room1);
+      if(p>=0.6){for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<18||x>162||y<38||y>377)put(x,y,bay(x,y)<q?keep:room1);}
+      else for(let y=38;y<=377;y++)for(let x=0;x<w;x++){const sx=18+Math.floor(x/w*144),j=(y*W+sx)*3,k=(y*W+18+x)*3;const l=(MDOOR.base[j]*.3+MDOOR.base[j+1]*.55+MDOOR.base[j+2]*.15)/255,on=l>bay(x,y)*0.6;out[k]=on?232:22;out[k+1]=on?222:18;out[k+2]=on?196:20;}}
     if(p>=1){S.view='room';DOOR.openT=null;DOOR.ang=0;}return;}
   if(S.introT===undefined)S.introT=t;const ip=t-S.introT;
   out.set(MDOOR.base);
@@ -76,14 +106,14 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(rad<=0){out[j]=6;out[j+1]=5;out[j+2]=7;continue;}const d=Math.hypot(x-fx,y-fy)/rad,k=clamp(1.15-d,0,1);
       if(bay(x,y)>=k){out[j]=6;out[j+1]=5;out[j+2]=7;}else if(lit){const w=0.75+0.4*k;out[j]=Math.min(255,out[j]*w);out[j+1]=Math.min(255,out[j+1]*w*0.94);out[j+2]=out[j+2]*w*0.82;}}
     // the name lights up white first, then settles to cream when the flame goes out
-    const W1=[255,250,236],C0=[238,226,198],D0=[24,20,18];let col;
+    const W1=[255,250,236],C0=TARGA==='ottone'?[222,178,86]:TARGA==='incisa'?[44,26,16]:TARGA==='cartellino'?[40,34,34]:[238,226,198],D0=[24,20,18];let col;
     if(ip<0.6)col=null;else if(ip<1.9){const q=ease((ip-0.6)/1.3);col=D0.map((v,i)=>v+(W1[i]-v)*q);}else if(ip<3.9)col=W1;else{const q=ease((ip-3.9)/0.8);col=W1.map((v,i)=>v+(C0[i]-v)*q);}
     if(col)logoBlit(s,LOGO_C[0],LOGO_C[1],col,t,false,2,col);
     if(lit){const fl=Math.floor(t*6)%3===0?1:0,y0=LOGO_C[1]-20,a=clamp((ip-0.6)/0.25,0,1);[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>{if(dy<-2&&a<1)return;const yy=y0+(5+dy-(dy<-2?fl:0))*2;s.fill(fx+dx*2,yy,fx+dx*2+1,yy+1,c);});}
     if(ip>3.9&&ip<4.8){const q=(ip-3.9)/0.9;for(let i=0;i<4;i++)s.p(fx+Math.round(Math.sin(q*6+i)*1.5),fy-2-Math.round(q*16)-i*2,[150,146,140]);}
     if(!S.introSnd&&ip>0.6){S.introSnd=true;if(AC){nz(0.12,3000,800,0.15,1);tone(200,90,0.5,0.02,'sine');}}
     return;}
-  logoBlit(s,LOGO_C[0],LOGO_C[1],[238,226,198],t,false,2);
+  doorLogo(s,t);
   const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');txt7big(s,90-tw7(hm),6,hm,[240,230,206],2);
   // someone is outside: warm light pulsing through the peephole
   if(!DOOR.peep){const pu=0.5+0.5*Math.sin(t*3);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(x*x+y*y<=4)s.p(90+x,118+y,[120+120*pu,110+100*pu,80+60*pu]);}
@@ -103,7 +133,7 @@ let MCLK=null;
 // A twin bell, chrome (classic wind-up, Westclox/Acctim type)  B Big Ben style 5 by Henry Dreyfuss, 1939  C Braun AB, Rams and Lubs
 const CKS={A:{btn:[80,112,100,120],tick:18,hand:[40,34,34],sec:[178,44,36],al:[226,176,52],num:[40,34,34]},
            B:{btn:[82,116,98,126],tick:18,hand:[30,26,26],sec:[178,44,36],al:[226,176,52],num:[30,26,26]},
-           C:{btn:[124,124,148,132],tick:41,hand:[236,230,214],sec:[244,200,40],al:[120,200,90],num:[236,230,214]}};
+           C:{btn:[40,124,62,130],tick:41,hand:[236,230,214],sec:[244,200,40],al:[120,200,90],num:[236,230,214]}};
 function prepClock(){const r=new M(W,H),st=CK.style;
   for(let x=0;x<W;x+=8){r.rect(x,0,x+3,291,1);r.rect(x+4,0,x+7,291,2);}
   r.rect(0,292,W-1,H-1,8);r.orow(0,W-1,292,2);r.orow(0,W-1,293,1);for(let y=298;y<H;y+=5)r.orow(0,W-1,y,(y%2)?1:-1);
@@ -122,7 +152,7 @@ function prepClock(){const r=new M(W,H),st=CK.style;
     r.ell(17,130,163,276,43);r.ell(22,135,158,271,30,false);r.ell(27,140,153,266,43);r.ell(31,144,149,262,17,false);}
   if(st==='B'){r.box(44,256,136,286,31);r.rect(40,284,140,291,15);r.orow(40,140,284,1);
     r.ell(15,126,165,276,31);r.ell(23,134,157,268,15);r.ell(29,140,151,262,41,false);}
-  if(st==='C'){r.box(20,132,160,270,31);r.orow(20,160,132,2);r.rect(24,270,156,276,42);r.rect(30,140,150,262,18);r.ocol(30,140,262,-1);r.orow(30,150,140,-1);}
+  if(st==='C'){r.box(26,130,154,284,31);r.orow(26,154,130,2);r.ocol(26,130,284,1);r.rect(34,284,146,291,42);r.orow(34,146,284,-1);r.rect(34,145,146,257,18);r.ocol(34,145,257,-1);r.orow(34,146,145,-1);r.rect(78,266,102,272,42);r.orow(78,102,266,-1);}
   const T=CKS[st].tick;if(st==='A'){for(let a=0;a<60;a++){const an=a/60*2*Math.PI,R=53;if(a%5)r.set(90+Math.round(R*Math.sin(an)),201-Math.round(R*Math.cos(an)),18,0);else r.rect(89+Math.round(R*Math.sin(an)),200-Math.round(R*Math.cos(an)),90+Math.round(R*Math.sin(an)),201-Math.round(R*Math.cos(an)),18);}}else for(let a=0;a<60;a++){const an=a/60*2*Math.PI,R=a%5?54:49;for(let rr=R;rr<=56;rr++)r.set(90+Math.round(rr*Math.sin(an)),201-Math.round(rr*Math.cos(an)),T,0);}
   const out=new Float32Array(W*H*3);litInto(r,[[-10,150,1.0,95],[90,200,0.35,90]],0.12,out);MCLK={map:r,base:out};}
 const ckTime=()=>{const h=Math.floor(CK.alarm)%12||12,m=Math.round((CK.alarm%1)*60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');};
@@ -131,12 +161,14 @@ function renderClock(t,out){if(!MCLK)prepClock();out.set(MCLK.base);const s=new 
   if(sh){const c=new Float32Array(out);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const sx=clamp(x-sh,0,W-1),j=(y*W+x)*3,k=(y*W+sx)*3;out[j]=c[k];out[j+1]=c[k+1];out[j+2]=c[k+2];}}
   const C=CKS[CK.style],[b0,b1,b2,b3]=C.btn;
   {const nums=CK.style==='A'?[12,1,2,3,4,5,6,7,8,9,10,11]:CK.style==='B'?[12,1,2,3,4,5,6,7,8,9,10,11]:[];const R=CK.style==='A'?42:42;nums.forEach(n=>{const an=(n%12)/12*2*Math.PI,str=String(n),nx=Math.round(90+R*Math.sin(an)-tw7(str)/2),ny=Math.round(201-R*Math.cos(an)-3);s.txt7(nx,ny,str,C.num);if(CK.style==='A')s.txt7(nx+1,ny,str,C.num);});
-   if(CK.style==='C')s.txt7(90-tw7('analog')/2,166,'analog',[150,144,130]);}
+   if(CK.style==='C')s.txt7(90-tw7('analog')/2,226,'analog',[150,144,130]);}
   // stop button (up = alarm armed)
   s.fill(b0,CK.active?b1:b1+4,b2,b3,RW[CK.style==='A'?30:CK.style==='B'?15:42][CK.active?4:2]);s.fill(b0,CK.active?b1:b1+4,b2,CK.active?b1+1:b1+5,[255,246,220]);
   if(ring&&CK.style==='A'){const o=Math.floor(t*30)%2?-5:5;s.fill(80+o,112,100+o,120,RW[30][4]);}
   // winding key on the side, wide brass butterfly that turns while you drag
-  {const ka=CK.keyA,hh=Math.max(2,Math.round(15*Math.abs(Math.cos(ka)))),br=[214,170,72],dk=[110,80,34];s.fill(160,197,167,205,dk);s.fill(167,201-hh-1,179,201+hh+1,dk);s.fill(168,201-hh,178,201+hh,br);s.fill(169,201-hh,170,201+hh,[246,214,130]);
+  if(CK.style==='C'){const ka=CK.keyA,hw=Math.max(2,Math.round(13*Math.abs(Math.cos(ka)))),br=[214,170,72],dk=[110,80,34];s.fill(117,120,123,130,dk);s.fill(120-hw-1,104,120+hw+1,120,dk);s.fill(120-hw,105,120+hw,119,br);s.fill(120-hw,105,120+hw,106,[246,214,130]);
+   if(!UI.seen.clock){const p=(t%1.2)/1.2,ox=Math.round(p*8);for(let i=0;i<3;i++){s.p(138+ox+i,112-i,br);s.p(138+ox+i,112+i,br);}}}
+  else{const ka=CK.keyA,hh=Math.max(2,Math.round(15*Math.abs(Math.cos(ka)))),br=[214,170,72],dk=[110,80,34];s.fill(160,197,167,205,dk);s.fill(167,201-hh-1,179,201+hh+1,dk);s.fill(168,201-hh,178,201+hh,br);s.fill(169,201-hh,170,201+hh,[246,214,130]);
    if(!UI.seen.clock){const p=(t%1.2)/1.2;for(let i=0;i<3;i++){const y=222+i*3+Math.round(p*6);s.p(173-i,y-i,br);s.p(173+i,y-i,br);}}}
   const d=new Date(),hr=(d.getHours()%12+d.getMinutes()/60)/12*2*Math.PI,mn=(d.getMinutes()+d.getSeconds()/60)/60*2*Math.PI,sc=(CK.spring>0?d.getSeconds():CK.stopSec||0)/60*2*Math.PI;
   if(CK.spring<=0&&CK.stopSec===undefined)CK.stopSec=d.getSeconds();if(CK.spring>0)CK.stopSec=undefined;
@@ -152,13 +184,13 @@ function renderClock(t,out){if(!MCLK)prepClock();out.set(MCLK.base);const s=new 
    s.txt7(sx+16-tw7(CK.active?'attiva':'spenta')/2,sy+18,CK.active?'attiva':'spenta',CK.active?[70,62,54]:[178,44,36]);}
   {const y=344;for(let i=0;i<5;i++){s.p(32+i*2,y+(i&1?4:0),[110,100,86]);s.p(33+i*2,y+2,[110,100,86]);}s.fill(46,y,144,y+5,[150,140,124]);s.fill(47,y+1,47+Math.round(96*CK.spring),y+4,CK.spring>0.15?[120,170,80]:[200,80,60]);}
   if(CK.thud&&t-CK.thud<0.3){s.fill(86,100,94,108,RW[15][3]);}
-  if(!UI.seen.clock){const p=(t%1.8)/1.8;ghost(out,168,188+ease(Math.min(1,p*1.3))*24,0.75);}
+  if(!UI.seen.clock){const p=(t%1.8)/1.8,q=ease(Math.min(1,p*1.3));if(CK.style==='C')ghost(out,104+q*28,108,0.75);else ghost(out,168,188+q*24,0.75);}
   else if(!UI.seen.alarm){const p=(t%2)/2,a0=CK.alarm/12*2*Math.PI,a1=a0+ease(Math.min(1,p*1.3))*0.8;ghost(out,88+38*Math.sin(a1),199-38*Math.cos(a1),0.7);}
   else if(!UI.seen.toggle){ghost(out,124,318+((t%1.4)<0.3?2:0),0.7);}}
-function clockDown(x,y,t){if(x>=148&&y>=176&&y<=232){CK.drag={k:'key',y0:y,last:y,s0:CK.spring};return;}
+function clockDown(x,y,t){if(CK.style==='C'?(x>=96&&x<=146&&y>=94&&y<=134):(x>=148&&y>=176&&y<=232)){CK.drag={k:'key',y0:y,last:CK.style==='C'?x:y,s0:CK.spring};return;}
   const al=CK.alarm/12*2*Math.PI,tx=90+38*Math.sin(al),ty=201-38*Math.cos(al);if(Math.hypot(x-tx,y-ty)<18){CK.drag={k:'hand'};return;}}
 function setAlarm(x,y){let a=Math.atan2(x-90,-(y-201));if(a<0)a+=2*Math.PI;let h=a/(2*Math.PI)*12;h=Math.round(h*12)/12;CK.alarm=h;}
-function clockMove(x,y){if(!CK.drag)return;if(CK.drag.k==='hand'){setAlarm(x,y);UI.seen.alarm=true;}else{const dy=y-CK.drag.last;if(Math.abs(dy)>3){CK.keyA+=dy*0.15;CK.spring=clamp(CK.spring+Math.abs(dy)*0.004,0,1);CK.drag.last=y;UI.seen.clock=true;if(Math.random()<0.4){SFX.tick();buzz(4);}}}}
+function clockMove(x,y){if(!CK.drag)return;if(CK.drag.k==='hand'){setAlarm(x,y);UI.seen.alarm=true;}else{const cur=CK.style==='C'?x:y,dy=cur-CK.drag.last;if(Math.abs(dy)>3){CK.keyA+=dy*0.15;CK.spring=clamp(CK.spring+Math.abs(dy)*0.004,0,1);CK.drag.last=cur;UI.seen.clock=true;if(Math.random()<0.4){SFX.tick();buzz(4);}}}}
 function clockUp(x,y,t,tap){const was=CK.drag;CK.drag=null;if(was&&was.k==='key'&&CK.spring-(was.s0??CK.spring)>0.12)ritual('clock');if(!tap||was&&was.k==='key')return;
   if(x>=CKS[CK.style].btn[0]-6&&x<=CKS[CK.style].btn[2]+6&&y>=CKS[CK.style].btn[1]-12&&y<=CKS[CK.style].btn[3]+6){if(CK.ringT!==null&&t-CK.ringT<1.6){CK.ringT=null;SFX.click();return;}CK.active=!CK.active;SFX.click();return;}
   if(x>=104&&x<=156&&y>=298&&y<=340){CK.active=!CK.active;UI.seen.toggle=true;SFX.click();buzz(10);return;}

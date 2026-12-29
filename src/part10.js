@@ -58,7 +58,7 @@ function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
     if(MS.inDisc!==null&&!sn.btn)return 'Sotto il lettore, play, espelli e avanti';
     return sn.back?null:'Tocca la linguetta in alto per tornare';}
   if(v==='clock'){if(CK.ringT!==null&&t-CK.ringT<1.6)return 'Tocca il pulsante in alto per fermarla';
-    if(!sn.clock)return 'Trascina la chiave in giù per caricarla';if(!sn.alarm)return "Trascina il pallino giallo sull'ora";if(!sn.toggle)return "Tocca l'interruttore per accenderla o spegnerla";
+    if(!sn.clock)return CK.style==='C'?'Gira la chiave in alto, trascinala di lato':'Trascina la chiave in giù per caricarla';if(!sn.alarm)return "Trascina il pallino giallo sull'ora";if(!sn.toggle)return "Tocca l'interruttore per accenderla o spegnerla";
     return sn.back?null:'Tocca la linguetta in alto per tornare';}
   if(v==='board')return !sn.board?"Tocca un'offerta per comprarla":(sn.back?null:'Tocca la linguetta in alto per tornare');
   if(v==='pc'){if(S.pc==='off')return 'Premi il tasto di accensione';if(S.pc==='boot')return null;if(PCV.app||PCV.start)return null;if(PCV.popup)return 'Rinnova o rimanda';

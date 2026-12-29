@@ -4,7 +4,7 @@ let room,RL={};
 function prepRoom(force){
   room=buildRoom(S.life);if(!force&&RL.fy!==undefined&&Math.abs((ROOM.candleTop-8)-RL.fy)<3)return;const n=RW_*H;RL.Lc=new Float32Array(n);RL.Ls=new Float32Array(n);RL.Lw=new Float32Array(n);
   const fx=ROOM.flameX,fy=ROOM.candleTop-8;RL.fx=fx;RL.fy=fy;
-  const occ=[[68,128,168,236],[200,212,238,256],[45,221,57,253],[250,200,272,214],[100,237,136,255]];
+  const occ=[[68,128,168,236],[204,219,234,254],[45,221,57,253],[248,208,276,253],[100,237,136,255]];
   const inOcc=(x,y)=>occ.some(o=>x>=o[0]&&x<=o[2]&&y>=o[1]&&y<=o[3]);
   const night=isNight();const rad=26+16*S.life;
   // soft shadows: the flame is a small area light (5 samples), visibility computed on a coarse grid and interpolated
@@ -54,12 +54,12 @@ function renderRoom(t,out){
 }
 function toD(out,amt){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(bay(x,y)>=amt)continue;const j=(y*W+x)*3,l=(out[j]*.3+out[j+1]*.55+out[j+2]*.15)/255;
   const on=l*1.35>bay(x,y)*0.999+0.12;out[j]=on?238:22;out[j+1]=on?226:18;out[j+2]=on?198:26;}}
-const RFOCUS={pc:{x:118,y:178,r:64},clock:{x:219,y:235,r:34},candle:{x:188,y:228,r:30},window:{x:120,y:58,r:46},board:{x:270,y:105,r:42},hourglass:{x:51,y:237,r:24},apps:{x:30,y:110,r:30}};
+const RFOCUS={pc:{x:118,y:178,r:64},clock:{x:219,y:237,r:30},candle:{x:188,y:228,r:30},window:{x:120,y:58,r:46},board:{x:270,y:105,r:42},hourglass:{x:51,y:237,r:24},apps:{x:30,y:110,r:30}};
 function hitRoom(wx,y){
   const R=(a,b,c,d)=>wx>=a&&wx<=c&&y>=b&&y<=d;
   if(R(6,236,46,256)||R(6,284,58,318))return 'music';
   if(R(68,128,168,256))return 'pc';
-  if(Math.hypot(wx-219,y-235)<22||R(198,208,240,219))return 'clock';
+  if(R(200,215,238,256))return 'clock';
   if(R(176,190,200,260))return 'candle';
   if(R(84,20,156,98))return 'window';
   if(R(246,60,294,150))return 'board';

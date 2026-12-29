@@ -58,15 +58,16 @@ function buildRoom(life){
   const top=Math.round(253-56*life);ROOM.candleTop=top;
   r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);r.ocol(182,top,253,1);r.ocol(194,top,253,-1);r.orow(182,194,top,1);
   r.rect(185,top,186,top+6,14);r.rect(191,top,192,top+12,14);
-  // alarm clock with real time
-  r.ell(198,210,208,219,16);r.ell(230,210,240,219,16);r.rect(217,211,221,216,16);
-  r.ell(200,216,238,254,16);r.ell(205,221,233,249,17);r.line(203,252,200,257,16);r.line(235,252,238,257,16);
-  for(let a=0;a<12;a++){const t=a/12*2*Math.PI;r.set(219+Math.round(12*Math.sin(t)),235-Math.round(12*Math.cos(t)),null,-2);}
+  // alarm clock, same Braun-style clock as the close-up: square black body, black face, white hands
+  r.box(204,222,234,252,31);r.orow(204,234,222,2);r.rect(207,225,231,249,18);r.rect(206,252,232,254,42);r.box(224,219,232,222,42);
+  for(let a=0;a<12;a++){const t=a/12*2*Math.PI;r.set(219+Math.round(10*Math.sin(t)),237-Math.round(10*Math.cos(t)),41,a%3?0:1);}
   const d=new Date(),hh=(d.getHours()%12+d.getMinutes()/60)/12*2*Math.PI,mm=d.getMinutes()/60*2*Math.PI;
-  r.line(219,235,219+6*Math.sin(hh),235-6*Math.cos(hh),18);r.line(219,235,219+10*Math.sin(mm),235-10*Math.cos(mm),18);
-  // lamp (off) + phone
-  r.ell(252,248,270,254,42);r.line(261,248,261,214,42);for(let y=200;y<=214;y++){const w=4+Math.round((y-200)*0.6);r.rect(261-w,y,261+w,y,42);}
-  r.box(274,241,298,253,16);r.rect(272,236,300,240,31);r.ell(280,243,292,252,17);
+  r.line(219,237,219+5*Math.sin(hh),237-5*Math.cos(hh),41);r.line(219,237,219+8*Math.sin(mm),237-8*Math.cos(mm),41);r.set(219,237,6,0);
+  // potted plant (pothos in a terracotta pot), leaves trailing over the rim
+  for(let y=236;y<=253;y++){const w=Math.round(9-(y-236)*0.18);r.rect(262-w,y,262+w,y,37);}r.box(251,233,273,237,37);r.orow(251,273,233,1);
+  const LV=[[262,222,7],[254,226,6],[270,225,6],[258,214,5],[267,215,5],[250,218,4],[274,218,4],[262,206,4],[246,230,4],[278,232,4],[281,241,3],[244,240,3],[283,249,3]];
+  for(const [lx,ly,lr] of LV){r.ell(lx-lr,ly-lr*0.7,lx+lr,ly+lr*0.7,lr>4?22:7);r.line(lx,ly,262,234,22);}
+  r.line(278,232,281,241,22);r.line(281,241,283,249,22);r.line(246,230,244,240,22);
   // desk
   r.rect(0,253,RW_-1,276,8);for(let y=257;y<276;y+=5)r.orow(0,RW_-1,y,(y%2)?1:0);r.orow(0,RW_-1,253,-1);
   r.rect(0,277,RW_-1,H-1,9);r.orow(0,RW_-1,277,2);
