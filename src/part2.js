@@ -1,4 +1,4 @@
-const VOL=(()=>{try{const m=location.search.match(/volumi=(piatti|rilievo|avanti)/);return m?m[1]:'avanti';}catch(e){return 'avanti';}})();
+const VOL=(()=>{try{const m=location.search.match(/volumi=(piatti|rilievo|avanti|davanti)/);return m?m[1]:'avanti';}catch(e){return 'avanti';}})();
 const PIANTA=(()=>{try{const m=location.search.match(/pianta=(vecchia|viva|media|folta)/);return m?m[1]:'viva';}catch(e){return 'viva';}})();
 // ---------- old OS (palette C) ----------
 const PW={desk:[34,88,90],face:[178,168,146],hi:[232,222,196],sh:[106,96,82],dk:[30,24,26],t1:[44,44,96],t2:[92,84,130],tt:[240,230,206],tx:[34,28,30],ic1:[226,186,80],ic2:[96,150,80],ic3:[196,70,52],ic4:[70,110,160]};
@@ -133,8 +133,8 @@ function buildRoom(life){
   cable([[86,264],[78,262],[68,260],[63,257],[63,254],[65,252],[67,251]]);
   cable([[40,251],[48,256],[60,268],[70,280],[75,289],[76,297]]);
   // re-draw desk-standing objects over the desk top edge
-  if(VOL==='piatti'){r.box(8,243,42,253,43);r.rect(12,240,38,242,30);}r.ell(175,253,201,260,15);r.ell(178,254,198,258,48,false);r.orow(176,200,260,-2);r.rect(182,top,194,255,14);if(ROOM.pcst==='attuale')r.box(90,250,146,255,10);else if(ROOM.pcst==='b')r.ell(86,244,150,254,10);if(VOL==='piatti'){r.box(45,250,57,253,19);r.rect(206,252,232,254,42);}if(ROOM.pcst==='a'){r.rect(68,250,168,256,10);r.ocol(68,250,256,1);r.ocol(168,250,256,-2);r.orow(68,168,256,-2);r.orow(66,170,257,-2);r.orow(68,168,258,-1);}if(VOL==='piatti')r.rect(238,250,250,253,35);
-  if(VOL!=='piatti')deskObjects3D(r,VOL==='avanti'?6:0,life);
+  if(VOL==='piatti'){r.box(8,243,42,253,43);r.rect(12,240,38,242,30);}r.ell(175,253,201,260,15);r.ell(178,254,198,258,48,false);r.orow(176,200,260,-2);r.rect(182,top,194,255,14);if(VOL!=='piatti'){r.ocol(182,top,255,1);r.ocol(183,top,255,1);r.ocol(193,top,255,-1);r.ocol(194,top,255,-2);r.ell(182,top-2,194,top+2,14);r.orow(184,192,top-2,2);r.ell(185,top-1,191,top+1,14,false);r.orow(186,190,top,-1);for(let x=183;x<=193;x++)r.set(x,255,null,-1);}if(ROOM.pcst==='attuale')r.box(90,250,146,255,10);else if(ROOM.pcst==='b')r.ell(86,244,150,254,10);if(VOL==='piatti'){r.box(45,250,57,253,19);r.rect(206,252,232,254,42);}if(ROOM.pcst==='a'){r.rect(68,250,168,256,10);r.ocol(68,250,256,1);r.ocol(168,250,256,-2);r.orow(68,168,256,-2);r.orow(66,170,257,-2);r.orow(68,168,258,-1);}if(VOL==='piatti')r.rect(238,250,250,253,35);
+  if(VOL!=='piatti')deskObjects3D(r,VOL==='avanti'?3:VOL==='davanti'?6:0,life);
   // keyboard (beige, early-Mac style) lying on the desk, slight perspective, thin front face; grey keys in rows
   for(let y=264;y<=280;y++){const k=(y-264)/16;r.rect(Math.round(74-k*3),y,Math.round(158+k*3),y,10);}r.orow(74,158,264,1);r.rect(71,281,161,283,10);r.orow(71,161,283,-2);r.orow(71,161,281,-1);r.orow(66,166,284,-1);
   for(let row=0;row<4;row++){const y=266+row*3,k=(y-264)/16,x0=Math.round(77-k*3),x1=Math.round(155+k*3);for(let x=x0;x<=x1-3;x+=4){if(row===3&&x>x0+20&&x<x1-24)continue;r.rect(x,y,x+2,y+1,13);r.set(x,y,null,1);}}
@@ -158,20 +158,20 @@ function deskObjects3D(r,dy,life){ROOM.vdy=dy;
   R.rect(9,242,42,248,43);R.orow(10,41,242,2);R.ocol(9,243,248,1);for(let y=242;y<=248;y++)R.set(42,y,43,-1);
   R.ell(13,242,37,248,30,false);R.orow(15,35,242,2);R.ell(23,244,27,246,39,false);R.set(24,244,null,2);
   // hourglass: two round wooden caps (ellipses, top face lit) and the glass between them
-  shadow(44,58,253);R.ell(44,249,58,254,19);R.ell(45,249,57,252,19,false);R.orow(46,56,249,2);R.ell(44,221,58,226,19);R.ell(45,220,57,223,19,false);R.orow(46,56,220,2);
+  shadow(44,58,254);R.ell(44,248,58,255,19);R.ell(45,248,57,251,19,false);R.orow(46,56,248,2);R.orow(46,56,254,-2);R.ell(44,221,58,226,19);R.ell(45,220,57,223,19,false);R.orow(46,56,220,2);
   for(let y=226;y<=249;y++){const w=Math.round(Math.abs(y-237)/12*4)+1;R.rect(51-w,y,51+w,y,47);R.set(51-w,y,null,1);R.set(51+w,y,null,-1);}
-  for(let y=242;y<=249;y++){const w=Math.round(Math.abs(y-237)/12*4);R.rect(51-w,y,51+w,y,48);}
+  for(let y=242;y<=249;y++){const w=Math.round(Math.abs(y-237)/12*4);R.rect(51-w,y,51+w,y,48);}for(const [x,y] of [[47,249],[55,249],[46,248],[56,248]])R.set(x,y,19,0);R.ell(46,248,56,251,48,false);
   for(let y=228;y<=231;y++){const w=Math.round(Math.abs(y-237)/12*4)-1;if(w>=0)R.rect(51-w,y,51+w,y,48);}
   for(const x of [45,57])for(let y=226;y<=249;y++)R.set(x,y,42,x===45?1:-1);
   // Braun clock: a cube, top face and a narrow left side (it is right of the centre, so we see its left)
   shadow(202,235,253);R.box(205,224,234,253,31);R.rect(203,222,232,224,31);R.orow(203,232,222,2);R.orow(204,231,223,1);R.rect(203,225,204,252,31);R.ocol(203,225,252,-2);R.ocol(204,225,252,-1);
-  R.rect(208,227,231,250,18);R.box(224,219,231,221,42);R.rect(205,253,234,254,42);
+  R.rect(208,227,231,250,18);R.rect(214,221,221,223,42);R.orow(214,221,221,1);R.orow(214,221,223,-1);R.rect(226,219,228,222,43);R.rect(224,218,230,219,43);R.orow(224,230,218,1);R.rect(205,253,234,254,42);
   for(let a=0;a<12;a++){const t=a/12*2*Math.PI;R.set(219+Math.round(10*Math.sin(t)),238-Math.round(10*Math.cos(t)),41,a%3?0:1);}
   {const d=new Date(),hh=(d.getHours()%12+d.getMinutes()/60)/12*2*Math.PI,mm=d.getMinutes()/60*2*Math.PI;R.line(219,238,219+5*Math.sin(hh),238-5*Math.cos(hh),41);R.line(219,238,219+8*Math.sin(mm),238-8*Math.cos(mm),41);R.set(219,238,6,0);}
   // pen cup: a cylinder, dark round opening on top, markers sticking out, rounded shading on the sides
-  for(const [x,y,c] of [[241,222,16],[244,220,6],[247,223,21],[249,221,22]])R.line(x,y,x,236,c);
+  for(const [x0,y0,x1,c,tip] of [[239,221,241,16,45],[243,217,244,6,18],[246,222,246,21,41],[249,219,248,37,18]]){R.line(x0,y0,x1,236,c);R.line(x0+1,y0,x1+1,236,c);R.set(x0,y0,null,1);R.set(x0+1,y0,null,-1);R.set(x0,y0-1,tip,0);R.set(x0+1,y0-1,tip,-1);}
   shadow(237,251,253);R.rect(238,233,250,253,35);for(let y=233;y<=253;y++){R.set(238,y,null,-1);R.set(239,y,null,0);R.set(249,y,null,-1);R.set(250,y,null,-2);R.set(241,y,null,1);}
-  R.ell(238,230,250,235,35);R.ell(240,231,248,234,18,false);R.orow(240,248,230,2);R.orow(239,249,253,-1);
+  R.ell(238,230,250,235,35);R.ell(240,231,248,234,18,false);R.orow(240,248,230,2);R.set(238,253,null,-2);R.set(250,253,null,-2);R.orow(240,248,254,-1);R.set(238,253,8,0);R.set(250,253,8,0);
   // books and bonsai: the covers show their top faces, the pot its rim and the soil
   shadow(260,308,253);R.box(262,245,306,249,38);R.rect(263,243,305,244,38);R.orow(263,305,243,2);R.rect(263,247,300,247,17);
   R.box(265,250,308,253,4);R.ocol(262,243,249,-1);
