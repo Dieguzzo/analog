@@ -283,7 +283,7 @@ function renderRoom(t,out){
   if(!dead){const ft2=ROOM.candleTop,fx=ROOM.flameX,sway=Math.round(Math.sin(t*3.3)*0.6);
     const fl3=[[0,-9,[255,200,90]],[0,-8,[255,236,160]],[-1,-7,[255,200,90]],[0,-7,[255,250,220]],[1,-7,[255,236,160]],[-1,-6,[255,236,160]],[0,-6,[255,250,220]],[1,-6,[255,236,160]],[-1,-5,[255,200,90]],[0,-5,[255,236,160]],[1,-5,[255,200,90]],[0,-4,[240,140,50]],[1,-4,[240,140,50]],[0,-3,[255,200,90]]];
     const flare=S.flareT&&t-S.flareT<0.6?Math.round(3*Math.sin((t-S.flareT)/0.6*Math.PI)):0;
-    for(const [dx,dy,c] of fl3)P(fx+dx+(dy<-6?sway:0),ft2+dy-(dy<-5?flare:0),c);if(flare)for(let k=0;k<flare;k++)P(fx,ft2-9-k,[255,236,160]);}
+    const fc=flameCut(t);for(const [dx,dy,c] of fl3){if(-dy>fc)continue;P(fx+dx+(dy<-6?sway:0),ft2+dy-(dy<-5?flare:0),c);}if(flare)for(let k=0;k<flare;k++)P(fx,ft2-9-k,[255,236,160]);}
   // pending wax drips, one after the other, on the side of the candle
   if(S.drips>0){if(!S.dripT)S.dripT=t;const p=(t-S.dripT)/1.1;if(p>=1){S.drips--;S.dripT=S.drips>0?t:0;}else{const y=Math.round(ROOM.candleTop+2+p*(250-ROOM.candleTop));P(195,y,[232,222,196]);P(195,y-1,[214,204,180]);}}
   P(ROOM.flameX,ROOM.candleTop-2,[40,30,30]);P(ROOM.flameX,ROOM.candleTop-1,[40,30,30]);
@@ -1117,21 +1117,21 @@ function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
     if(id==='clock'&&!sn.in_clock)return 'Tocca di nuovo la sveglia per prenderla';
     if(id==='board'&&!sn.in_board)return 'Tocca di nuovo la bacheca per leggerla';
     if(id==='hourglass'&&!sn.in_hourglass)return 'Tocca la clessidra per girarla';
-    if(id==='apps'&&!sn.in_apps)return "Tocca una cartuccia per aprire l'app";
-    return sn.back?null:'Tocca la linguetta in alto per tornare';}
+    if(id==='apps'&&!sn.in_apps)return 'Tocca di nuovo la mensola per prendere i floppy';
+    return sn.back?null:'La linguetta a sinistra ti riporta indietro';}
   if(v==='music'){if(MS.win)return null;
     if(MS.mode==='drag')return 'Lascialo sopra il lettore';
     if(MS.mode==='open'&&MS.disc){const d=MS.dust[MS.disc.a]??dustDefault();if(d>0&&!sn.blow)return 'Soffia sul CD o toccalo per pulirlo';return sn.disc?null:'Trascina il CD nel lettore';}
     if(MS.front!==null)return sn.front?null:'Tocca per aprirla, tieni premuto per i dettagli';
     if(!sn.pile)return 'Scorri in su sulla pila per sfogliare';if(!sn.front)return 'Tocca il CD in cima per sceglierlo';
     if(MS.inDisc!==null&&!sn.btn)return 'Sotto il lettore, play, espelli e avanti';
-    return sn.back?null:'Tocca la linguetta in alto per tornare';}
-  if(v==='clock'){if(CK.ringT!==null&&t-CK.ringT<1.6)return 'Tocca il pulsante in alto per fermarla';
-    if(!sn.clock)return CK.style==='C'?'Gira la chiave in alto, trascinala di lato':'Trascina la chiave in giù per caricarla';if(!sn.alarm)return "Trascina il pallino giallo sull'ora";if(!sn.toggle)return "Tocca l'interruttore per accenderla o spegnerla";
-    return sn.back?null:'Tocca la linguetta in alto per tornare';}
-  if(v==='board')return !sn.board?"Tocca un'offerta per comprarla":(sn.back?null:'Tocca la linguetta in alto per tornare');
+    return sn.back?null:'La linguetta a sinistra ti riporta indietro';}
+  if(v==='clock'){if(CK.ringT!==null&&t-CK.ringT<1.6)return 'Tocca in alto per fermarla';
+    if(!sn.clock)return CK.style==='C'?'Gira la chiave in alto':'Tira giù la chiave per caricarla';if(!sn.alarm)return "Porta il pallino verde sull'ora";if(!sn.toggle)return "L'interruttore la accende";
+    return sn.back?null:'La linguetta a sinistra ti riporta indietro';}
+  if(v==='board')return !sn.board?"Tocca un'offerta per comprarla":(sn.back?null:'La linguetta a sinistra ti riporta indietro');
   if(v==='pc'){if(S.pc==='off')return 'Premi il tasto di accensione';if(S.pc==='boot')return null;if(PCV.app||PCV.start)return null;if(PCV.popup)return 'Rinnova o rimanda';
-    if(!sn.pcapp)return "Tocca un'app per aprirla";if(!sn.start)return 'Da Start puoi spegnerlo';return sn.back?null:'Tocca la linguetta in alto per tornare';}
+    if(!sn.pcapp)return "Tocca un'app per aprirla";if(!sn.start)return 'Da Start puoi spegnerlo';return sn.back?null:'La linguetta a sinistra ti riporta indietro';}
   return null;}
 function wrap7(txt,w){const out=[];let line='';for(const word of txt.split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)>w&&line){out.push(line);line=word;}else line=tr;}if(line)out.push(line);return out;}
 function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t;}if(!TH.txt)return;
@@ -1335,7 +1335,7 @@ function tapRoom(wx,y){if(S.knock&&!S.knock.done&&y>340){S.knock.done=true;answe
   if(id&&RFOCUS[id]){UI.seen.focus=true;S.focus=Object.assign({id},RFOCUS[id]);S.focusT=0;S.camTarget=clamp(S.focus.x-W/2,0,RW_-W);}}
 function tapMusic(x,y,t){
   // Discman controls first (big hit areas: Fitts)
-  if(MS.mode!=='drag'&&y>=126&&y<=144&&x>=40&&x<=92){const i=x<58?0:x<74?1:2;UI.btn={i,t};SFX.click();UI.seen.btn=true;
+  if(MS.mode!=='drag'&&y>=120&&y<=152&&x>=34&&x<=98){const i=x<58?0:x<74?1:2;UI.btn={i,t};SFX.click();UI.seen.btn=true;
     if(i===0){if(MS.inDisc!==null)play(!S.playing);}
     if(i===1){if(MS.inDisc!==null){play(false);SFX.snap();MS.ejectT=t+0.7;MS.inDisc=null;PL.el=0;PL.track=0;}}
     if(i===2){if(MS.inDisc!==null){PL.track=(PL.track+1)%ALB[MS.inDisc].n;PL.el=0;if(S.playing)startMusic();}}
@@ -1405,7 +1405,7 @@ hitBack=(x,y)=>{if(!backVisible())return false;const [x0,y0,x1,y1]=backRect();re
 
 // ---------- who touched last, for hints that come back after a while ----------
 S.lastIn=0;addEventListener('pointerdown',()=>{S.lastIn=performance.now()/1000;},true);
-const idleFor=t=>t-(S.lastIn||0);
+const idleFor=t=>0; // hints never come back by themselves: Settings > Hints shows them again
 
 // ---------- one line of context when you look at something ----------
 const MOONNAME=['luna nuova','luna crescente','primo quarto','luna gibbosa crescente','luna piena','luna gibbosa calante','ultimo quarto','luna calante'];
@@ -1427,7 +1427,7 @@ const mmss=s=>{s=Math.ceil(s);return String(Math.floor(s/60)).padStart(2,'0')+':
 // and when you look at an object the line tells you something true about it
 {const _h=hintText;hintText=function(t){const keep=UI.seen;if(idleFor(t)>12&&!S.trans&&S.view!=='door')UI.seen=new Proxy(keep,{get:(o,k)=>k==='back'||k==='room'||k==='focus'?o[k]:false});
   let r;try{r=_h(t);}finally{UI.seen=keep;}
-  if(r)r=r.replace('la linguetta in alto','la linguetta in basso');
+  if(r)r=r.replace('La linguetta a sinistra ti riporta indietro','La linguetta a sinistra ti riporta indietro');
   if(S.view==='room'&&S.focus&&S.focusT>=1&&!S.trans){const d=describe(S.focus.id);if(d&&(!r||r.indexOf('linguetta')>=0))r=d;}
   if(S.view==='music'&&MS.mode==='open'&&MS.disc&&r&&r.indexOf('Soffia')===0)r='Il CD è impolverato, soffia sul telefono o strofinalo col dito';
   return r;};}
@@ -1436,8 +1436,8 @@ const mmss=s=>{s=Math.ceil(s);return String(Math.floor(s/60)).padStart(2,'0')+':
 function handFx(out,t){if(S.trans||!TH.txt)return;const a=clamp((t-TH.t0-0.8)/0.4,0,1)*0.75;if(a<=0)return;const h=TH.txt,cam=Math.round(S.camX||0);
   const tap=(x,y)=>{const p=(t%1.4)/1.4;ghost(out,x,y+(p<0.3?2:0),a);if(p<0.45){const s=new RGB(W,H,out),rad=2+p*14;for(let k=0;k<16;k++){const an=k/16*6.283;s.p(x+3+Math.cos(an)*rad,y+Math.sin(an)*rad,[240,232,206]);}}};
   const drag=(x0,y0,x1,y1)=>{const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,x0+(x1-x0)*q,y0+(y1-y0)*q,a*(p<0.85?1:0.3));};
-  if(h.indexOf('linguetta in basso')>=0){const [x0,y0,x1,y1]=backRect();tap((x0+x1)/2-2,(y0+y1)/2-2);return;}
-  if(S.view==='room'){if(S.focus)return;if(h.indexOf('Scorri per guardarti')===0)drag(130,300,60,300);else if(h.indexOf('Tocca un oggetto')===0)tap(118-cam,180);return;}
+  if(h.indexOf('linguetta a sinistra')>=0){const [x0,y0,x1,y1]=backRect();tap((x0+x1)/2-2,(y0+y1)/2-2);return;}
+  if(S.view==='room'){if(S.focus)return;if(h.indexOf('Scorri per guardarti')===0)drag(130,232,60,232);else if(h.indexOf('Tocca un oggetto')===0)tap(118-cam,180);return;}
   if(S.view==='music'){if(h.indexOf('impolverato')>=0){const p=(t%1.2)/1.2;ghost(out,86+Math.sin(p*12.6)*8,254,a);}
     else if(h.indexOf('Sotto il lettore')===0)tap(48,134);
     else if(h.indexOf('Trascina il CD')===0&&UI.seen.disc)drag(90,262,DM.cx,DM.cy+4);return;}
@@ -1491,7 +1491,7 @@ VIEWS.hourglass=(t,o)=>renderHourglass(t,o);
 {const _tr=tapRoom;tapRoom=function(wx,y){if(S.focus&&S.focus.id==='hourglass'&&hitRoom(wx,y)==='hourglass'){UI.seen.in_hourglass=true;goView('hourglass');return;}_tr(wx,y);};}
 {const _gb=goBack;goBack=function(){if(S.view==='hourglass'&&!S.trans){UI.seen.back=true;goRoom(false);return;}_gb();};}
 {const _ht=hintText;hintText=function(t){if(S.view==='hourglass'&&!S.trans){if(!UI.seen.hgmin&&HGL.t0===null)return 'Scegli i minuti qui sotto';if(!UI.seen.hgflip)return 'Tocca la clessidra o gira il telefono per girarla';
-    if(HGL.t0!==null&&!HGL.done)return 'Ora puoi tornare, il tempo scorre lo stesso';return idleFor(t)>12?'Tocca la linguetta in basso per tornare':null;}return _ht(t);};}
+    if(HGL.t0!==null&&!HGL.done)return 'Ora puoi tornare, il tempo scorre lo stesso';return idleFor(t)>12?'La linguetta a sinistra ti riporta indietro':null;}return _ht(t);};}
 
 // ---------- the shop: it must read as a shop, not as a to-do list ----------
 {const _rb=renderBoard;renderBoard=function(t,out){_rb(t,out);const s=new RGB(W,H,out);
@@ -1499,7 +1499,7 @@ VIEWS.hourglass=(t,o)=>renderHourglass(t,o);
   let tot=0;OFFERS.forEach(o=>{if(PREM[o.k]&&(!PREM.all||o.k==='all'))tot+=parseFloat(o.p.replace(',','.'));});const rt='Paghi '+tot.toFixed(2).replace('.',',')+' euro al mese';
   s.dim(30,5,152,32,0.5);s.fill(28,2,150,29,[150,36,30]);s.fill(28,2,150,3,[196,70,56]);s.fill(28,28,150,29,[96,20,18]);for(const x of [36,142])s.fill(x,0,x,2,[60,50,40]);
   s.txt7(89-tw7("Il negozio dell'attrito")/2,6,"Il negozio dell'attrito",[255,236,200]);s.txt7(89-tw7(rt)/2,17,rt,tot>0?[255,220,120]:[230,190,170]);};}
-{const _ht=hintText;hintText=function(t){const r=_ht(t);if(S.view==='board'&&!S.trans&&!UI.seen.board)return 'Qui compri più o meno attrito, tocca un cartellino';return r;};}
+{const _ht=hintText;hintText=function(t){const r=_ht(t);if(S.view==='board'&&!S.trans&&!UI.seen.board)return 'Tocca un cartellino per comprarlo';return r;};}
 
 // =====================================================================
 // part 12. The computer: Start with the search at the thumb, settings, the update window
@@ -1564,12 +1564,12 @@ var SETROWS=()=>[
   ...(ANDROID?[{k:'phone',l:'Impostazioni del telefono',v:''},{k:'home',l:'Cambia schermata Home',v:''}]:[]),
   {k:'upd',l:'Cerca aggiornamenti',v:''}];
 function drawSettings(s,t){const x0=6,y0=22,x1=173,y1=368;win(s,x0,y0,x1,y1,'Impostazioni');s.bevel(x0+3,y0+16,x1-3,y1-3,true);s.fill(x0+4,y0+17,x1-4,y1-4,PW.hi);
-  SETROWS().forEach((r,i)=>{const y=y0+24+i*30;s.txt7(x0+10,y+6,r.l,PW.tx);if(r.sw!==undefined)toggle(s,x1-36,y+4,r.sw);else if(r.v)s.txt7(x1-12-tw7(r.v),y+6,r.v,[44,44,96]);else for(let k=0;k<4;k++){s.p(x1-16+k,y+6+k,[44,44,96]);s.p(x1-16+k,y+12-k,[44,44,96]);s.p(x1-15+k,y+6+k,[44,44,96]);s.p(x1-15+k,y+12-k,[44,44,96]);}for(let x=x0+8;x<x1-8;x+=2)s.p(x,y+24,PW.face);});
+  SETROWS().forEach((r,i)=>{const y=y0+24+i*SRH();s.txt7(x0+10,y+6,r.l,PW.tx);if(r.sw!==undefined)toggle(s,x1-36,y+4,r.sw);else if(r.v)s.txt7(x1-12-tw7(r.v),y+6,r.v,[44,44,96]);else for(let k=0;k<4;k++){s.p(x1-16+k,y+6+k,[44,44,96]);s.p(x1-16+k,y+12-k,[44,44,96]);s.p(x1-15+k,y+6+k,[44,44,96]);s.p(x1-15+k,y+12-k,[44,44,96]);}for(let x=x0+8;x<x1-8;x+=2)s.p(x,y+SRH()-6,PW.face);});
   const v=APPVER();s.txt7(90-tw7(v)/2,y1-16,v,[110,100,86]);
   const note=PCV.setNote&&t-PCV.setNote.t<3?PCV.setNote.txt:null;if(note){s.dim(20,y1-46,160,y1-28,0.4);s.txt7(90-tw7(note)/2,y1-41,note,[250,244,226]);}}
 const METEOS=['vero','sereno','pioggia','temporale','neve','nebbia'];
 function tapSettings(x,y,t){const x0=6,y0=22,x1=173,y1=368;if(hitClose(x,y,x1-2,y0+2)||y<y0||y>y1){PCV.settings=false;SFX.click();return;}
-  const i=Math.floor((y-y0-24)/30),r=SETROWS()[i];if(!r||y<y0+24)return;SFX.click();buzz(8);
+  const i=Math.floor((y-y0-24)/SRH()),r=SETROWS()[i];if(!r||y<y0+24)return;SFX.click();buzz(8);
   const reload=txt=>{PCV.setNote={txt,t};setTimeout(()=>{try{location.reload();}catch(e){}},700);};
   if(r.k==='sound'){SET.sound=!SET.sound;setLS('sound',SET.sound?1:0);unlockAudio();applySound();}
   if(r.k==='calm'){SET.calm=!SET.calm;setLS('calm',SET.calm?1:0);}
@@ -1643,7 +1643,7 @@ window.analogTrackEnd=()=>{const R=curReal();if(!R||RP.track!==PL.track||RP.albu
 setInterval(()=>{if(ANDROID&&RP.album!==-1&&(MS.inDisc===null||!S.playing)){try{if(MS.inDisc===null){AnalogAndroid.mStop();RP.album=-1;}}catch(e){}}},400);
 // Settings: choose the CDs
 {const _rows=SETROWS;SETROWS=function(){const r=_rows();if(ANDROID)r.splice(5,0,{k:'cd',l:'Scegli i CD',v:''});return r;};}
-{const _ts=tapSettings;tapSettings=function(x,y,t){const x0=6,y0=22,i=Math.floor((y-y0-24)/30),r=SETROWS()[i];
+{const _ts=tapSettings;tapSettings=function(x,y,t){const x0=6,y0=22,i=Math.floor((y-y0-24)/SRH()),r=SETROWS()[i];
   if(r&&r.k==='cd'&&y>=y0+24){SFX.click();try{if(!AnalogAndroid.hasMusic())AnalogAndroid.askMusic();else AnalogAndroid.pickAlbums();}catch(e){}return;}_ts(x,y,t);};}
 
 // =====================================================================
@@ -1796,7 +1796,7 @@ function drawFloppyOverlay(t,out){if(!FL.open&&!FL.ins)return;const s=new RGB(W,
   if(!FL.drag)FL.dx*=0.72;s.dim(0,0,W-1,H-1,0.35);
   const f=flCur(),x0=30+Math.round(FL.dx),y0=70;drawFloppy(s,x0,y0,1,f,FCOL[flIdx()%6]);roomTint(out,x0,y0,x0+120,y0+124);
   // a soft shadow under it, and the others still on the shelf behind (the room shows them)
-  const cnt=FL.list.filter(Boolean).length+' su '+n+' floppy';s.txt7(90-tw7(cnt)/2,50,cnt,[226,214,190]);
+  const used=FL.list.filter(Boolean).length,cnt=used===n?'Tutti pieni':used===0?'Tutti vuoti':used+' pieni, '+(n-used)+(n-used===1?' vuoto':' vuoti');s.txt7(90-tw7(cnt)/2,50,cnt,[226,214,190]);
   for(let i=0;i<n;i++)s.fill(90-n*5+i*10,62,95-n*5+i*10,64,i===flIdx()?[240,230,206]:[110,100,86]);
   if(FL.fmt){const p=clamp((t-FL.fmt.t0)/1.4,0,1);for(let a=0;a<p*360;a+=4){const r=a*Math.PI/180;s.fill(Math.round(90+Math.sin(r)*20),Math.round(132-Math.cos(r)*20),Math.round(91+Math.sin(r)*20),Math.round(133-Math.cos(r)*20),[255,120,90]);}
     if(p>=1){FL.list[flIdx()]=null;flSave();FL.fmt=null;SFX.snap();buzz([60,40,60]);UI.seen.formatted=true;}}
@@ -1905,13 +1905,10 @@ SFX.drawerWood=function(){if(!AC)return;nz(0.45,260,700,0.08,0.8);nz(0.05,180,11
 {const _ht=hintText;hintText=function(t){if(S.view==='music'&&!S.trans&&!MS.win&&!drawerOpen())return 'Tira la maniglia per aprire il cassetto';return _ht(t);};}
 {const _hf=handFx;handFx=function(out,t){if(S.view==='music'&&!drawerOpen()&&TH.txt&&TH.txt.indexOf('maniglia')>=0){const p=(t%1.8)/1.8,q=ease(Math.min(1,p*1.3));ghost(out,88,EDGE+10+q*60,0.75*(p<0.85?1:0.3));return;}_hf(out,t);};}
 
-// ---------- back, at the bottom left, written like the hints: the same dark band, the same cream letters ----------
-function backRect(){const mb=S.view==='pc'&&S.pc==='on'?17:0;return [3,H-mb-18,52,H-mb-6];}
-backTab=function(){};
-hitBack=(x,y)=>{if(!backVisible())return false;const [x0,y0,x1,y1]=backRect();return x<=x1+8&&y>=y0-10&&y<=y1+6;};
+// ---------- back stays the side tab (part11); hints alone at the bottom, centred ----------
 const BK={a:0};
 function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t;}
-  BK.a+=((backVisible()?1:0)-BK.a)*0.25;
+  BK.a=0;
   const a=TH.txt?clamp((t-TH.t0-0.5)/0.5,0,1):0;if(a<=0&&BK.a<0.02)return;
   const mb=S.view==='pc'&&S.pc==='on'?17:0,lines=a>0?wrap7(TH.txt,150):[],row=BK.a>0.02?14:0,y0=H-mb-row-lines.length*11-(row?3:7);
   const top=lines.length?y0-12:H-mb-30,st=Math.max(a,BK.a)*0.85;
@@ -1942,4 +1939,129 @@ function questionFx(out,t){if(S.view!=='room'||S.life>0||!S.deadT)return;smokeFx
     if(n>=0&&n<l.length&&Math.floor(t*3)%2)s.fill(x+tw7(show)+1,y,x+tw7(show)+4,y+6,c);n-=l.length;});
   if(done){const q=p0-QUESTION.join('').length/16;if(q>1.5){const a=fade*clamp((q-1.5)/0.8,0,1)*(0.55+0.45*Math.cos((q-1.5)*2.2)),c2=[214,180,96],l='Candela nuova, 2,99 al mese';
     glyphs7(l,(px,py)=>{const j=(py*W+px)*3;out[j]=out[j]*(1-a)+c2[0]*a;out[j+1]=out[j+1]*(1-a)+c2[1]*a;out[j+2]=out[j+2]*(1-a)+c2[2]*a;},Math.round(90-tw7(l)/2),340);S.deadReady=true;}}}
+
+// ---------- hints are seen once: the app remembers them (Settings > Hints shows them again) ----------
+{let saved={};try{saved=JSON.parse(LS('seen','{}'))||{};}catch(e){}Object.assign(UI.seen,saved);
+  let tm=null;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem('analog.seen',JSON.stringify(UI.seen));}catch(e){}},300);};
+  UI.seen=new Proxy(UI.seen,{set(o,k,v){const ch=o[k]!==v;o[k]=v;if(ch)save();return true;}});}
+function resetHints(){for(const k in UI.seen)UI.seen[k]=false;try{localStorage.removeItem('analog.seen');}catch(e){}}
+function SRH(){return SETROWS().length>9?26:30;}
+{const _rows=SETROWS;SETROWS=function(){const r=_rows(),i=r.findIndex(o=>o.k==='upd');r.splice(i<0?r.length:i,0,{k:'hints',l:'Suggerimenti',v:'Rivedili'});return r;};}
+{const _ts=tapSettings;tapSettings=function(x,y,t){const x0=6,y0=22,i=Math.floor((y-y0-24)/SRH()),r=SETROWS()[i];
+  if(r&&r.k==='hints'&&y>=y0+24){SFX.click();resetHints();PCV.setNote={txt:'Te li rifaccio vedere',t};return;}_ts(x,y,t);};}
+
+// ---------- one hand at a time: the old ghost layer only where nothing else shows the gesture ----------
+hints=function(out,t){const a=0.75;
+  if(S.view==='room'&&S.focus&&S.focus.id==='pc'&&S.focusT>0.8&&S.pc==='off'&&!UI.seen.power){ghost(out,148-Math.round(S.camX),229,a);}
+  if(S.view!=='music'||(typeof drawerOpen==='function'&&!drawerOpen()))return;
+  if(MS.mode==='pile'&&MS.front===null&&!UI.seen.pile){const p=(t%1.6)/1.6;ghost(out,96,320-ease(Math.min(1,p*1.4))*50,a*(p<0.85?1:0.3));}
+  else if(MS.mode==='pile'&&MS.front===null&&UI.seen.pile&&!UI.seen.front){const p=(t%1.4)/1.4;ghost(out,100,256+(p<0.3?2:0),a);}
+  if(MS.front!==null&&!MS.win&&!MS.press&&!UI.seen.press){ghost(out,104,258,a);}
+  if(MS.mode==='open'&&MS.disc&&!UI.seen.disc){const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,96+(DM.cx-90)*q,262+(DM.cy-258)*q,a*(p<0.85?1:0.3));}};
+
+// ---------- the candle: one a day, it burns while you use the phone, and it is remembered ----------
+// One candle = about 3 hours of screen time plus the rituals. A new one is lit every morning (from 5:00).
+// In the dark everything still works; an extra candle can be bought. Habits make the same ritual cost more, and reset each day.
+const DAYKEY=()=>{const d=new Date(Date.now()-5*3600*1000);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+{let c=null;try{c=JSON.parse(LS('candle','null'));}catch(e){}
+  if(c&&c.day===DAYKEY()){S.life=clamp(+c.life||0,0,1);if(c.habit)Object.assign(HABIT,c.habit);if(S.life<=0){S.deadT=performance.now()/1000-60;S.qGone=true;}}
+  else{S.life=1;S.morning=true;}
+  prepRoom(true);}
+function saveCandle(){try{localStorage.setItem('analog.candle',JSON.stringify({day:DAYKEY(),life:+S.life.toFixed(4),habit:HABIT}));}catch(e){}}
+setInterval(saveCandle,5000);addEventListener('pagehide',saveCandle);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCandle();else if(DAYKEY()!==(()=>{try{return JSON.parse(LS('candle','{}')).day;}catch(e){return '';}})()){newDayCandle();}});
+function newDayCandle(){for(const k in HABIT)delete HABIT[k];S.life=1;S.deadT=0;S.qGone=false;S.morning=true;prepRoom(true);saveCandle();}
+setInterval(()=>{try{if(JSON.parse(LS('candle','{}')).day!==DAYKEY())newDayCandle();}catch(e){}},60000);
+// the idle burn of the frame loop (0.0004/s, about 40 minutes) becomes about 3 hours: give back the difference every frame
+{let lt=performance.now()/1000;const _u=uiTick;uiTick=function(t){_u(t);const dt=Math.min(0.25,Math.max(0,t-lt));lt=t;if(S.life>0&&S.life<1)S.life=Math.min(1,S.life+dt*(0.0004-1/(3*3600)));};}
+// rituals: cheaper, so a day of normal use fits in a candle, but the habit still adds up
+ritual=function(k){HABIT[k]=(HABIT[k]||0)+1;const cost=0.012+0.003*Math.min(HABIT[k],8);
+  const before=S.life;S.life=Math.max(0,S.life-cost);S.drips=(S.drips||0)+1;S.flareT=performance.now()/1000;SFX.drip();
+  if(Math.round(before*56)!==Math.round(S.life*56))prepRoom();if(S.life<=0&&before>0)S.deadT=performance.now()/1000;};
+// the morning candle is lit in front of you
+{const _rr=VIEWS.room;VIEWS.room=(t,o)=>{_rr(t,o);if(S.morning&&S.view==='room'&&!S.trans){S.morning=false;S.flareT=t;try{if(AC)tone(520,780,0.25,0.03,'sine');}catch(e){}}};}
+// low candle: under 20% the flame gets short and gutters, so the dark does not come by surprise
+function flameFlicker(t){const base=0.93+0.04*Math.sin(t*7.1)+0.03*Math.sin(t*13.3+1.7);if(S.life>=0.2)return base;const k=1-S.life/0.2,dip=Math.sin(t*9.3)*Math.sin(t*3.7+1)>0.55?0.35*k:0;return base*(1-0.35*k)-dip;}
+function flameCut(t){if(S.life>=0.2)return 99;const k=1-S.life/0.2;return Math.round(9-k*5-(Math.sin(t*9.3)*Math.sin(t*3.7+1)>0.55?2:0));}
+
+// ---------- purchases are kept for a month, then they lapse and must be bought again ----------
+{let p={};try{p=JSON.parse(LS('prem','{}'))||{};}catch(e){}const now=Date.now(),MONTH=30*24*3600*1000;
+  for(const k in p){if(now-p[k]<MONTH&&k!=='candle'){PREM[k]=true;try{applyPremium(k);}catch(e){}}}}
+{const _bu=boardUp;boardUp=function(x,y,t,tap){_bu(x,y,t,tap);if(!tap)return;const o={};for(const k in PREM)if(PREM[k]&&k!=='candle')o[k]=(()=>{try{return JSON.parse(LS('prem','{}'))[k];}catch(e){return 0;}})()||Date.now();
+  try{localStorage.setItem('analog.prem',JSON.stringify(o));}catch(e){}if(PREM.candle){PREM.candle=false;saveCandle();}};}
+
+// ---------- the board is in the same room: lit by the candle from the lower left, dark when it is out ----------
+{const _rb=renderBoard;renderBoard=function(t,out){_rb(t,out);const lit=S.life>0?flameFlicker(t):0,LV=[0.30,0.46,0.62,0.80,0.98];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot(x+30,(y-430)*0.85),L=0.16+lit*Math.max(0,1-d/470)*1.05;
+    const k=LV[clamp(Math.floor(L*4.2+bay(x,y)-0.3),0,4)],j=(y*W+x)*3;out[j]*=k*1.04;out[j+1]*=k*0.95;out[j+2]*=k*0.8;}};}
+
+// =====================================================================
+// part 21. Discs: dust you can see and wipe off with the finger, a dirty disc the Discman refuses,
+// the drawer as a real box with four sides, taps that are never lost during the flip
+// =====================================================================
+askMic=async function(){};   // blowing into the microphone was not reliable: the finger does it
+function discCached(r,ang,label,dust){const key=r+'_'+Math.round(ang*8)%50+'_'+label;if(!MB.disc[key])MB.disc[key]=discSprite(r,Math.round(ang*8)/8,label,0);return MB.disc[key];}
+const DUST={m:{},R:51,S:103,save:(()=>{try{return JSON.parse(LS('dust','{}'))||{};}catch(e){return {};}})()};
+function dustTarget(a){if(prem('dust'))return 0;const sv=DUST.save[a];let c=prem('dustauth')?0.8:0.5;if(sv){c=sv.c;if(sv.day!==DAYKEY())c=Math.min(prem('dustauth')?0.8:0.6,c+0.15);}return c;}
+function dustMask(a){if(DUST.m[a])return DUST.m[a];const R=DUST.R,S=DUST.S,m=new Float32Array(S*S),rng=mulberry(31+a*7),G=7,g=[];
+  for(let i=0;i<(G+1)*(G+1);i++)g.push(rng());
+  const vn=(u,v)=>{const x=u*G,y=v*G,i=Math.min(G-1,Math.floor(x)),j=Math.min(G-1,Math.floor(y)),fx=x-i,fy=y-j,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),A=g[j*(G+1)+i],B=g[j*(G+1)+i+1],C=g[(j+1)*(G+1)+i],D=g[(j+1)*(G+1)+i+1];return A+(B-A)*sx+(C-A)*sy+(A-B-C+D)*sx*sy;};
+  const inDisc=(x,y)=>{const d=Math.hypot(x-R,y-R);return d<=R-1&&d>=R*0.22;};
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(inDisc(x,y))m[y*S+x]=clamp(vn(x/S,y/S)*1.5-0.35,0,0.85);
+  for(let i=0;i<90;i++){const x=Math.floor(rng()*S),y=Math.floor(rng()*S);if(inDisc(x,y)){m[y*S+x]=1;if(rng()<0.4&&inDisc(x+1,y))m[y*S+x+1]=1;}}
+  {const cx=R+(rng()-0.5)*50,cy=R+(rng()-0.5)*50;for(let r=3;r<=13;r+=2)for(let k=0;k<64;k++){const an=k/64*6.283,x=Math.round(cx+Math.cos(an)*r*1.2),y=Math.round(cy+Math.sin(an)*r);if(inDisc(x,y)&&(k+r)%5)m[y*S+x]=Math.max(m[y*S+x],0.75);}}
+  {let x=R+(rng()-0.5)*60,y=R+(rng()-0.5)*60,an=rng()*6.28;for(let k=0;k<46;k++){an+=(rng()-0.5)*0.5;x+=Math.cos(an);y+=Math.sin(an);const X=Math.round(x),Y=Math.round(y);if(inDisc(X,Y))m[Y*S+X]=1;}}
+  let sum=0,n=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(inDisc(x,y)){sum+=m[y*S+x];n++;}
+  const tg=dustTarget(a),k=sum>0?tg/(sum/n):0;for(let i=0;i<m.length;i++)m[i]=m[i]>=1&&tg>0.05?1:clamp(m[i]*k,0,1);
+  DUST.m[a]=m;MS.dust[a]=dustCov(a)*14;return m;}
+function dustCov(a){const m=DUST.m[a];if(!m)return dustTarget(a);let s=0,n=0;const R=DUST.R,S=DUST.S;for(let y=0;y<S;y+=2)for(let x=0;x<S;x+=2){const d=Math.hypot(x-R,y-R);if(d<=R-1&&d>=R*0.22){s+=m[y*S+x];n++;}}return n?s/n:0;}
+function dustSave(a){DUST.save[a]={c:+dustCov(a).toFixed(3),day:DAYKEY()};try{localStorage.setItem('analog.dust',JSON.stringify(DUST.save));}catch(e){}}
+function drawDust(out,a,cx,cy){const m=dustMask(a),R=DUST.R,S=DUST.S;for(let y=0;y<S;y++)for(let x=0;x<S;x++){const v=m[y*S+x];if(v<0.03)continue;const X=Math.round(cx-R+x),Y=Math.round(cy-R+y);if(X<0||Y<0||X>=W||Y>=H)continue;
+  if(v<1&&bay(X,Y)>v*0.95)continue;const j=(Y*W+X)*3,c=v>=1?[92,84,76]:v>0.7?[132,124,112]:[170,162,148];out[j]=out[j]*0.25+c[0]*0.75;out[j+1]=out[j+1]*0.25+c[1]*0.75;out[j+2]=out[j+2]*0.25+c[2]*0.75;}}
+SFX.rub=function(k){if(!AC)return;nz(0.07,1800+Math.random()*900,2600,0.035+0.05*k,2.5);};
+SFX.clean=function(){if(!AC)return;tone(1320,1980,0.22,0.03,'sine');tone(1980,2640,0.25,0.02,'sine',AC.currentTime+0.09);buzz(14);};
+function wipeAt(a,x0,y0,x1,y1){const m=dustMask(a),R=DUST.R,S=DUST.S,steps=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/2));let got=0;
+  for(let s=0;s<=steps;s++){const fx=x0+(x1-x0)*s/steps-90+R,fy=y0+(y1-y0)*s/steps-258+R;for(let y=Math.floor(fy-8);y<=fy+8;y++)for(let x=Math.floor(fx-8);x<=fx+8;x++){if(x<0||y<0||x>=S||y>=S)continue;const d=Math.hypot(x-fx,y-fy);if(d>8)continue;const i=y*S+x,v=m[i];if(v<=0)continue;const nv=Math.max(0,v-0.22*(1-d/8)-(v>=1?0.15:0));got+=v-nv;m[i]=nv;}}
+  return got;}
+// touching the disc: rubbing cleans it, pulling it up takes it out of the case
+cv.addEventListener('pointerdown',e=>{if(S.view!=='music'||S.trans||MS.win)return;const [x,y]=toInt(e);
+  if(MS.mode==='flip'){MS.order.push(MS.order.shift());MS.mode='pile';}
+  if(MS.mode==='open'&&MS.disc&&Math.hypot(x-90,y-258)<52)MS.rub={x0:x,y0:y,lx:x,ly:y,lift:false,acc:0,lt:0};},true);
+cv.addEventListener('pointermove',e=>{const R=MS.rub;if(!R||R.lift||S.view!=='music')return;const [x,y]=toInt(e);
+  if(MS.mode==='drag'){MS.mode='open';if(MS.disc)MS.disc.drag=false;}
+  if(y<R.y0-30&&y<204){R.lift=true;if(MS.disc){MS.mode='drag';MS.disc.drag=true;MS.disc.x=x;MS.disc.y=y;}return;}
+  const a=MS.open;if(a!==null&&dustCov(a)>0){const got=wipeAt(a,R.lx,R.ly,x,y);R.acc+=got;const t=performance.now()/1000;if(got>0.4&&t-R.lt>0.07){R.lt=t;SFX.rub(Math.min(1,got/6));}
+    if(dustCov(a)<0.06){const m=DUST.m[a];m.fill(0);MS.cleanT=t;SFX.clean();UI.seen.blow=true;}MS.dust[a]=dustCov(a)*14;}
+  R.lx=x;R.ly=y;},true);
+cv.addEventListener('pointerup',e=>{if(S.view!=='music')return;const R=MS.rub;MS.rub=null;const [x,y]=toInt(e),t=performance.now()/1000;
+  if(R&&!R.lift){if(MS.mode==='drag'){MS.mode='open';if(MS.disc)MS.disc.drag=false;}if(MS.open!==null)dustSave(MS.open);if(P)P.moved=true;return;}
+  // a dirty disc in the Discman: it reads ERR, skips and you get it back
+  if(MS.mode==='drag'&&MS.disc&&Math.hypot(x-DM.cx,y-DM.cy)<50&&dustCov(MS.disc.a)>0.1){MS.mode='open';MS.disc.drag=false;MS.errT=t;
+    if(AC){for(let i=0;i<3;i++)nz(0.05,1500,700,0.22,2,AC.currentTime+0.35+i*0.22);}buzz([20,60,20,60,20]);}},true);
+{const _rm=renderMusic;renderMusic=function(t,out){if(MS.rub&&!MS.rub.lift&&MS.mode==='drag'){MS.mode='open';if(MS.disc)MS.disc.drag=false;}
+  _rm(t,out);const s=new RGB(W,H,out),o=MS.drawer;
+  if(o>0.02)drawerBox(out,s,EDGE+Math.round(o*DRW.span));
+  if(drawerOpen()&&MS.open!==null&&MS.disc&&!MS.disc.drag&&(MS.mode==='open'))drawDust(out,MS.open,90,258);
+  if(MS.disc&&MS.disc.drag&&MS.mode==='drag')drawDust(out,MS.disc.a,MS.disc.x,MS.disc.y);
+  if(MS.cleanT&&t-MS.cleanT<0.7&&MS.mode==='open'){const p=(t-MS.cleanT)/0.7,R=51;for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const d=Math.hypot(x,y);if(d>R-1||d<R*0.22)continue;const b=x+y-(-2*R+4*R*p);if(Math.abs(b)<5&&bay(x+90,y+258)<0.8){const j=((258+y)*W+90+x)*3;out[j]=255;out[j+1]=252;out[j+2]=240;}}}
+  if(MS.errT&&t-MS.errT<2.4){s.fill(108,128,146,137,[24,36,26]);if(Math.floor(t*4)%2)s.txt(114,131,'ERR',[255,130,90]);}
+  if(!(o>0.02))underDesk(out,s,t);};}
+// the drawer, seen from above while it slides out: two side walls with a lit top edge and an inner face, the dark under the desk around it
+function drawerBox(out,s,fy){const top=EDGE;for(let y=top;y<fy;y++){const k=clamp((y-top)/Math.max(1,fy-top),0,1),inner=2+Math.round(k*3);
+    for(let x=0;x<W;x++){const j=(y*W+x)*3;
+      if(x<DX0-6||x>DX1+6){const v=bay(x,y)*4;out[j]=18+v;out[j+1]=13+v;out[j+2]=12+v;continue;}
+      if(x<=DX0-4||x>=DX1+4){const c=(y&7)===0?[128,88,54]:[150,104,66];out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];continue;}
+      if(x<=DX0-4+inner){const g=0.55+0.45*(x-(DX0-4))/inner;out[j]=70*g;out[j+1]=46*g;out[j+2]=30*g;continue;}
+      if(x>=DX1+4-inner){const g=0.45+0.3*((DX1+4)-x)/inner;out[j]=86*g;out[j+1]=56*g;out[j+2]=36*g;continue;}}}
+  for(let x=DX0-5;x<=DX1+5;x++)for(let y=top;y<top+3;y++){const j=(y*W+x)*3;out[j]*=0.4;out[j+1]*=0.4;out[j+2]*=0.4;}}
+// with the drawer shut: the floor under the desk, the two legs and the crossbar, faintly lit
+function underDesk(out,s,t){const fy=EDGE+DRW.front+1,lit=S.life>0?flameFlicker(t):0.35;
+  for(let y=fy;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;let c,L;
+    if(y>=322){const d=y-322,row=Math.floor(Math.sqrt(d*6));const edge=Math.floor(Math.sqrt((d+1)*6))!==row;c=edge?[44,30,20]:(row%2?[84,58,38]:[92,64,42]);L=0.35+0.4*lit*(1-d/90);}
+    else{c=[30,22,18];L=0.6+0.25*lit*(1-(y-fy)/170);}
+    if((x>=6&&x<=12)||(x>=168&&x<=174)){if(y<330){c=[96,64,40];if(x===6||x===168)c=[130,90,56];if(x===12||x===174)c=[58,38,26];L=0.45+0.35*lit;}}
+    if(y>=294&&y<=298&&x>12&&x<168){c=y===294?[120,84,52]:[78,52,34];L=0.4+0.3*lit;}
+    const v=(bay(x,y)-0.5)*0.22,k=clamp(L+v,0.08,1.2);out[j]=c[0]*k;out[j+1]=c[1]*k;out[j+2]=c[2]*k;}}
+// texts
+{const _ht=hintText;hintText=function(t){if(S.view==='music'&&!S.trans&&MS.errT&&t-MS.errT<4)return 'Il disco salta, è sporco. Puliscilo col dito';
+  const r=_ht(t);if(r&&r.indexOf('Soffia')===0)return 'Strofina il CD col dito per pulirlo';if(r&&r.indexOf('impolverato')>=0)return 'Il CD è impolverato, strofinalo col dito';return r;};}
 </script></body></html>

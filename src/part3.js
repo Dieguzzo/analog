@@ -38,7 +38,7 @@ function renderRoom(t,out){
   if(!dead){const ft2=ROOM.candleTop,fx=ROOM.flameX,sway=Math.round(Math.sin(t*3.3)*0.6);
     const fl3=[[0,-9,[255,200,90]],[0,-8,[255,236,160]],[-1,-7,[255,200,90]],[0,-7,[255,250,220]],[1,-7,[255,236,160]],[-1,-6,[255,236,160]],[0,-6,[255,250,220]],[1,-6,[255,236,160]],[-1,-5,[255,200,90]],[0,-5,[255,236,160]],[1,-5,[255,200,90]],[0,-4,[240,140,50]],[1,-4,[240,140,50]],[0,-3,[255,200,90]]];
     const flare=S.flareT&&t-S.flareT<0.6?Math.round(3*Math.sin((t-S.flareT)/0.6*Math.PI)):0;
-    for(const [dx,dy,c] of fl3)P(fx+dx+(dy<-6?sway:0),ft2+dy-(dy<-5?flare:0),c);if(flare)for(let k=0;k<flare;k++)P(fx,ft2-9-k,[255,236,160]);}
+    const fc=flameCut(t);for(const [dx,dy,c] of fl3){if(-dy>fc)continue;P(fx+dx+(dy<-6?sway:0),ft2+dy-(dy<-5?flare:0),c);}if(flare)for(let k=0;k<flare;k++)P(fx,ft2-9-k,[255,236,160]);}
   // pending wax drips, one after the other, on the side of the candle
   if(S.drips>0){if(!S.dripT)S.dripT=t;const p=(t-S.dripT)/1.1;if(p>=1){S.drips--;S.dripT=S.drips>0?t:0;}else{const y=Math.round(ROOM.candleTop+2+p*(250-ROOM.candleTop));P(195,y,[232,222,196]);P(195,y-1,[214,204,180]);}}
   P(ROOM.flameX,ROOM.candleTop-2,[40,30,30]);P(ROOM.flameX,ROOM.candleTop-1,[40,30,30]);

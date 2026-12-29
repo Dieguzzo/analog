@@ -14,7 +14,7 @@ function drawFloppyOverlay(t,out){if(!FL.open&&!FL.ins)return;const s=new RGB(W,
   if(!FL.drag)FL.dx*=0.72;s.dim(0,0,W-1,H-1,0.35);
   const f=flCur(),x0=30+Math.round(FL.dx),y0=70;drawFloppy(s,x0,y0,1,f,FCOL[flIdx()%6]);roomTint(out,x0,y0,x0+120,y0+124);
   // a soft shadow under it, and the others still on the shelf behind (the room shows them)
-  const cnt=FL.list.filter(Boolean).length+' su '+n+' floppy';s.txt7(90-tw7(cnt)/2,50,cnt,[226,214,190]);
+  const used=FL.list.filter(Boolean).length,cnt=used===n?'Tutti pieni':used===0?'Tutti vuoti':used+' pieni, '+(n-used)+(n-used===1?' vuoto':' vuoti');s.txt7(90-tw7(cnt)/2,50,cnt,[226,214,190]);
   for(let i=0;i<n;i++)s.fill(90-n*5+i*10,62,95-n*5+i*10,64,i===flIdx()?[240,230,206]:[110,100,86]);
   if(FL.fmt){const p=clamp((t-FL.fmt.t0)/1.4,0,1);for(let a=0;a<p*360;a+=4){const r=a*Math.PI/180;s.fill(Math.round(90+Math.sin(r)*20),Math.round(132-Math.cos(r)*20),Math.round(91+Math.sin(r)*20),Math.round(133-Math.cos(r)*20),[255,120,90]);}
     if(p>=1){FL.list[flIdx()]=null;flSave();FL.fmt=null;SFX.snap();buzz([60,40,60]);UI.seen.formatted=true;}}

@@ -95,7 +95,7 @@ function tapRoom(wx,y){if(S.knock&&!S.knock.done&&y>340){S.knock.done=true;answe
   if(id&&RFOCUS[id]){UI.seen.focus=true;S.focus=Object.assign({id},RFOCUS[id]);S.focusT=0;S.camTarget=clamp(S.focus.x-W/2,0,RW_-W);}}
 function tapMusic(x,y,t){
   // Discman controls first (big hit areas: Fitts)
-  if(MS.mode!=='drag'&&y>=126&&y<=144&&x>=40&&x<=92){const i=x<58?0:x<74?1:2;UI.btn={i,t};SFX.click();UI.seen.btn=true;
+  if(MS.mode!=='drag'&&y>=120&&y<=152&&x>=34&&x<=98){const i=x<58?0:x<74?1:2;UI.btn={i,t};SFX.click();UI.seen.btn=true;
     if(i===0){if(MS.inDisc!==null)play(!S.playing);}
     if(i===1){if(MS.inDisc!==null){play(false);SFX.snap();MS.ejectT=t+0.7;MS.inDisc=null;PL.el=0;PL.track=0;}}
     if(i===2){if(MS.inDisc!==null){PL.track=(PL.track+1)%ALB[MS.inDisc].n;PL.el=0;if(S.playing)startMusic();}}

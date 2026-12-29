@@ -1,11 +1,8 @@
 
-// ---------- back, at the bottom left, written like the hints: the same dark band, the same cream letters ----------
-function backRect(){const mb=S.view==='pc'&&S.pc==='on'?17:0;return [3,H-mb-18,52,H-mb-6];}
-backTab=function(){};
-hitBack=(x,y)=>{if(!backVisible())return false;const [x0,y0,x1,y1]=backRect();return x<=x1+8&&y>=y0-10&&y<=y1+6;};
+// ---------- back stays the side tab (part11); hints alone at the bottom, centred ----------
 const BK={a:0};
 function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t;}
-  BK.a+=((backVisible()?1:0)-BK.a)*0.25;
+  BK.a=0;
   const a=TH.txt?clamp((t-TH.t0-0.5)/0.5,0,1):0;if(a<=0&&BK.a<0.02)return;
   const mb=S.view==='pc'&&S.pc==='on'?17:0,lines=a>0?wrap7(TH.txt,150):[],row=BK.a>0.02?14:0,y0=H-mb-row-lines.length*11-(row?3:7);
   const top=lines.length?y0-12:H-mb-30,st=Math.max(a,BK.a)*0.85;

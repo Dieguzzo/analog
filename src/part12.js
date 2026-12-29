@@ -62,12 +62,12 @@ var SETROWS=()=>[
   ...(ANDROID?[{k:'phone',l:'Impostazioni del telefono',v:''},{k:'home',l:'Cambia schermata Home',v:''}]:[]),
   {k:'upd',l:'Cerca aggiornamenti',v:''}];
 function drawSettings(s,t){const x0=6,y0=22,x1=173,y1=368;win(s,x0,y0,x1,y1,'Impostazioni');s.bevel(x0+3,y0+16,x1-3,y1-3,true);s.fill(x0+4,y0+17,x1-4,y1-4,PW.hi);
-  SETROWS().forEach((r,i)=>{const y=y0+24+i*30;s.txt7(x0+10,y+6,r.l,PW.tx);if(r.sw!==undefined)toggle(s,x1-36,y+4,r.sw);else if(r.v)s.txt7(x1-12-tw7(r.v),y+6,r.v,[44,44,96]);else for(let k=0;k<4;k++){s.p(x1-16+k,y+6+k,[44,44,96]);s.p(x1-16+k,y+12-k,[44,44,96]);s.p(x1-15+k,y+6+k,[44,44,96]);s.p(x1-15+k,y+12-k,[44,44,96]);}for(let x=x0+8;x<x1-8;x+=2)s.p(x,y+24,PW.face);});
+  SETROWS().forEach((r,i)=>{const y=y0+24+i*SRH();s.txt7(x0+10,y+6,r.l,PW.tx);if(r.sw!==undefined)toggle(s,x1-36,y+4,r.sw);else if(r.v)s.txt7(x1-12-tw7(r.v),y+6,r.v,[44,44,96]);else for(let k=0;k<4;k++){s.p(x1-16+k,y+6+k,[44,44,96]);s.p(x1-16+k,y+12-k,[44,44,96]);s.p(x1-15+k,y+6+k,[44,44,96]);s.p(x1-15+k,y+12-k,[44,44,96]);}for(let x=x0+8;x<x1-8;x+=2)s.p(x,y+SRH()-6,PW.face);});
   const v=APPVER();s.txt7(90-tw7(v)/2,y1-16,v,[110,100,86]);
   const note=PCV.setNote&&t-PCV.setNote.t<3?PCV.setNote.txt:null;if(note){s.dim(20,y1-46,160,y1-28,0.4);s.txt7(90-tw7(note)/2,y1-41,note,[250,244,226]);}}
 const METEOS=['vero','sereno','pioggia','temporale','neve','nebbia'];
 function tapSettings(x,y,t){const x0=6,y0=22,x1=173,y1=368;if(hitClose(x,y,x1-2,y0+2)||y<y0||y>y1){PCV.settings=false;SFX.click();return;}
-  const i=Math.floor((y-y0-24)/30),r=SETROWS()[i];if(!r||y<y0+24)return;SFX.click();buzz(8);
+  const i=Math.floor((y-y0-24)/SRH()),r=SETROWS()[i];if(!r||y<y0+24)return;SFX.click();buzz(8);
   const reload=txt=>{PCV.setNote={txt,t};setTimeout(()=>{try{location.reload();}catch(e){}},700);};
   if(r.k==='sound'){SET.sound=!SET.sound;setLS('sound',SET.sound?1:0);unlockAudio();applySound();}
   if(r.k==='calm'){SET.calm=!SET.calm;setLS('calm',SET.calm?1:0);}

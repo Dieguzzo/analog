@@ -55,21 +55,21 @@ function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
     if(id==='clock'&&!sn.in_clock)return 'Tocca di nuovo la sveglia per prenderla';
     if(id==='board'&&!sn.in_board)return 'Tocca di nuovo la bacheca per leggerla';
     if(id==='hourglass'&&!sn.in_hourglass)return 'Tocca la clessidra per girarla';
-    if(id==='apps'&&!sn.in_apps)return "Tocca una cartuccia per aprire l'app";
-    return sn.back?null:'Tocca la linguetta in alto per tornare';}
+    if(id==='apps'&&!sn.in_apps)return 'Tocca di nuovo la mensola per prendere i floppy';
+    return sn.back?null:'La linguetta a sinistra ti riporta indietro';}
   if(v==='music'){if(MS.win)return null;
     if(MS.mode==='drag')return 'Lascialo sopra il lettore';
     if(MS.mode==='open'&&MS.disc){const d=MS.dust[MS.disc.a]??dustDefault();if(d>0&&!sn.blow)return 'Soffia sul CD o toccalo per pulirlo';return sn.disc?null:'Trascina il CD nel lettore';}
     if(MS.front!==null)return sn.front?null:'Tocca per aprirla, tieni premuto per i dettagli';
     if(!sn.pile)return 'Scorri in su sulla pila per sfogliare';if(!sn.front)return 'Tocca il CD in cima per sceglierlo';
     if(MS.inDisc!==null&&!sn.btn)return 'Sotto il lettore, play, espelli e avanti';
-    return sn.back?null:'Tocca la linguetta in alto per tornare';}
-  if(v==='clock'){if(CK.ringT!==null&&t-CK.ringT<1.6)return 'Tocca il pulsante in alto per fermarla';
-    if(!sn.clock)return CK.style==='C'?'Gira la chiave in alto, trascinala di lato':'Trascina la chiave in giù per caricarla';if(!sn.alarm)return "Trascina il pallino giallo sull'ora";if(!sn.toggle)return "Tocca l'interruttore per accenderla o spegnerla";
-    return sn.back?null:'Tocca la linguetta in alto per tornare';}
-  if(v==='board')return !sn.board?"Tocca un'offerta per comprarla":(sn.back?null:'Tocca la linguetta in alto per tornare');
+    return sn.back?null:'La linguetta a sinistra ti riporta indietro';}
+  if(v==='clock'){if(CK.ringT!==null&&t-CK.ringT<1.6)return 'Tocca in alto per fermarla';
+    if(!sn.clock)return CK.style==='C'?'Gira la chiave in alto':'Tira giù la chiave per caricarla';if(!sn.alarm)return "Porta il pallino verde sull'ora";if(!sn.toggle)return "L'interruttore la accende";
+    return sn.back?null:'La linguetta a sinistra ti riporta indietro';}
+  if(v==='board')return !sn.board?"Tocca un'offerta per comprarla":(sn.back?null:'La linguetta a sinistra ti riporta indietro');
   if(v==='pc'){if(S.pc==='off')return 'Premi il tasto di accensione';if(S.pc==='boot')return null;if(PCV.app||PCV.start)return null;if(PCV.popup)return 'Rinnova o rimanda';
-    if(!sn.pcapp)return "Tocca un'app per aprirla";if(!sn.start)return 'Da Start puoi spegnerlo';return sn.back?null:'Tocca la linguetta in alto per tornare';}
+    if(!sn.pcapp)return "Tocca un'app per aprirla";if(!sn.start)return 'Da Start puoi spegnerlo';return sn.back?null:'La linguetta a sinistra ti riporta indietro';}
   return null;}
 function wrap7(txt,w){const out=[];let line='';for(const word of txt.split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)>w&&line){out.push(line);line=word;}else line=tr;}if(line)out.push(line);return out;}
 function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t;}if(!TH.txt)return;

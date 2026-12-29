@@ -35,5 +35,5 @@ window.analogTrackEnd=()=>{const R=curReal();if(!R||RP.track!==PL.track||RP.albu
 setInterval(()=>{if(ANDROID&&RP.album!==-1&&(MS.inDisc===null||!S.playing)){try{if(MS.inDisc===null){AnalogAndroid.mStop();RP.album=-1;}}catch(e){}}},400);
 // Settings: choose the CDs
 {const _rows=SETROWS;SETROWS=function(){const r=_rows();if(ANDROID)r.splice(5,0,{k:'cd',l:'Scegli i CD',v:''});return r;};}
-{const _ts=tapSettings;tapSettings=function(x,y,t){const x0=6,y0=22,i=Math.floor((y-y0-24)/30),r=SETROWS()[i];
+{const _ts=tapSettings;tapSettings=function(x,y,t){const x0=6,y0=22,i=Math.floor((y-y0-24)/SRH()),r=SETROWS()[i];
   if(r&&r.k==='cd'&&y>=y0+24){SFX.click();try{if(!AnalogAndroid.hasMusic())AnalogAndroid.askMusic();else AnalogAndroid.pickAlbums();}catch(e){}return;}_ts(x,y,t);};}
