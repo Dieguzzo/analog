@@ -89,13 +89,12 @@ function buildRoom(life){
   r.box(70,0,192,146,19);r.rect(76,0,186,140,isNight()?24:21);r.rect(129,0,132,140,19);r.rect(76,66,186,69,19);r.box(66,142,196,149,3);r.orow(66,196,142,1);
   // curtain on the right, half drawn, in front of the frame (nothing crosses it)
   for(let x=180;x<=204;x++){const fold=Math.sin((x-180)*0.75);const bot=134-Math.round((x-180)*0.4);r.rect(x,0,x,bot,5);for(let y=0;y<=bot;y++)r.set(x,y,null,fold>0.35?1:fold<-0.35?-1:0);}
-  r.rect(180,112,200,116,46);
   // calendar
   r.box(210,98,242,142,17);r.rect(211,99,241,106,16);{const d=new Date().getDate()-1,cx=213+(d%7)*4,cy=112+Math.floor(d/7)*6;r.ell(cx-2,cy-2,cx+3,cy+3,16,false);r.ell(cx-1,cy-1,cx+2,cy+2,17,false);}
   for(let gx=213;gx<240;gx+=4)for(let gy=112;gy<140;gy+=6)r.set(gx,gy,18,0);
   // two LP sleeves leaning on the wall, real size (31 cm), going behind the monitor, in shadow
   r.box(30,176,108,252,31);r.rect(32,178,106,250,42);r.ell(44,186,96,240,45);r.ell(66,209,74,217,36,false);
-  r.box(4,182,80,252,4);r.orow(4,80,182,1);r.ell(58,186,86,214,31);r.rect(4,182,58,252,4);r.ell(14,196,48,232,46,false);r.ell(28,210,34,216,4,false);
+  r.box(-14,182,66,252,4);r.orow(0,66,182,1);r.ell(44,186,72,214,31);r.rect(0,182,44,252,4);r.ell(-2,196,32,232,46,false);r.ell(12,210,18,216,4,false);
   // shelf with 3 apps
   const more=typeof prem==='function'&&prem('apps');r.box(2,118,76,123,3);r.orow(2,76,118,1);r.box(20,104,32,117,37);r.box(35,107,47,117,38);r.box(50,101,62,117,6);
   if(more){r.box(64,113,76,117,5);r.box(64,108,76,112,7);r.box(65,103,75,107,4);}
@@ -109,10 +108,23 @@ function buildRoom(life){
   // Premium board
   r.box(246,60,294,150,46);r.box(251,66,272,92,17);r.rect(254,70,268,72,16);r.rect(254,76,264,77,18);r.box(276,70,290,98,36);r.rect(279,88,287,92,16);r.box(255,100,287,122,23);r.rect(258,104,276,106,16);r.box(262,128,290,144,17);r.rect(265,132,280,133,18);
   for(const [x,y] of [[261,67],[283,71],[271,101],[276,129]])r.set(x,y,16,0);
-  // PC
-  r.box(68,128,168,236,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);
-  for(let x=86;x<142;x+=4)r.rect(x,222,x+1,230,11);r.box(147,221,156,230,10,true);
-  if(typeof prem==='function'&&prem('mamma')){r.box(72,132,94,152,36);for(const [a,b,y] of [[75,90,137],[75,86,141],[75,91,145]])r.line(a,y,b,y+1,18);}r.box(100,237,136,250,10);r.box(90,250,146,255,10);
+  // PC (style chosen with ?pc=, see the comparison sheet)
+  const PCST=(()=>{try{const m=location.search.match(/pc=(attuale|a|b|c)/);return m?m[1]:'attuale';}catch(e){return 'attuale';}})();ROOM.pcst=PCST;
+  if(PCST==='a'){ // compact all-in-one: screen on top, floppy slot and vents below, small feet, no neck
+    r.box(68,128,168,250,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);r.orow(70,166,218,-1);r.orow(70,166,219,1);
+    for(let x=78;x<104;x+=3)r.rect(x,226,x+1,244,11);r.rect(118,232,152,234,45);r.orow(118,152,235,1);r.box(147,221,156,230,10,true);r.rect(72,251,78,253,11);r.rect(158,251,164,253,11);}
+  else if(PCST==='b'){ // CRT on a tilt-and-swivel base: a separate round foot under the body, a shadow gap between them
+    r.box(66,126,170,236,31);r.box(68,128,168,234,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);
+    for(let x=86;x<142;x+=4)r.rect(x,221,x+1,229,11);r.box(147,220,156,229,10,true);
+    r.rect(96,235,140,237,45);r.ell(100,236,136,246,10);r.ell(86,244,150,254,10);}
+  else if(PCST==='c'){ // CRT standing on a horizontal desktop case: floppy, CD drive, power, LEDs on the case
+    r.box(70,128,166,220,10);r.rect(76,134,160,214,11);r.rect(79,139,158,211,12);r.rect(102,221,134,224,10);r.rect(104,221,104,224,11);
+    r.box(58,225,178,253,10);r.orow(58,178,239,-1);r.rect(66,230,104,233,45);r.orow(66,104,234,1);r.box(66,242,104,248,10,true);r.rect(150,230,166,248,11);r.box(150,230,166,236,10,true);r.rect(110,244,113,245,22);r.rect(118,244,121,245,16);}
+  else { // current: CRT body, neck with its own shading, foot
+    r.box(68,128,168,236,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);
+    for(let x=86;x<142;x+=4)r.rect(x,222,x+1,230,11);r.box(147,221,156,230,10,true);
+    r.box(100,237,136,250,10);r.orow(100,136,237,-2);r.box(90,250,146,255,10);}
+  if(typeof prem==='function'&&prem('mamma')){r.box(72,132,94,152,36);for(const [a,b,y] of [[75,90,137],[75,86,141],[75,91,145]])r.line(a,y,b,y+1,18);}
   r.box(64,124,82,142,36);for(const y of [129,132,135,138])r.orow(67,78-(y%3),y,-1);r.box(156,182,172,198,48);for(const y of [187,190,193])r.orow(159,168,y,-1);
   r.rect(72,262,162,272,13);r.orow(72,162,272,-2);for(let row=0;row<3;row++)for(let x=74+row;x<160;x+=4){r.set(x,264+row*3,null,1);r.set(x+1,264+row*3,null,1);}
 
@@ -133,26 +145,25 @@ function buildRoom(life){
   const d=new Date(),hh=(d.getHours()%12+d.getMinutes()/60)/12*2*Math.PI,mm=d.getMinutes()/60*2*Math.PI;
   r.line(219,237,219+5*Math.sin(hh),237-5*Math.cos(hh),41);r.line(219,237,219+8*Math.sin(mm),237-8*Math.cos(mm),41);r.set(219,237,6,0);
   // two books, the bonsai stands on them
-  r.box(262,245,298,249,38);r.orow(262,298,245,1);r.rect(263,247,297,247,17);r.box(265,250,296,253,4);r.orow(265,296,250,1);
+  r.box(262,245,306,249,38);r.orow(262,300,245,1);r.rect(263,247,300,247,17);r.box(265,250,308,253,4);r.orow(265,300,250,1);
   // bonsai (informal upright juniper): oval unglazed pot with feet, tapering S-shaped trunk, layered foliage pads (dark undersides, light tops)
   r.box(268,237,294,244,46);r.orow(268,294,237,1);r.rect(270,236,292,236,22);r.rect(271,244,273,244,19);r.rect(289,244,291,244,19);
-  for(const [x0,y0,x1,y1,w] of [[278,236,275,228,5],[275,228,280,220,4],[280,220,285,213,3],[285,213,282,206,2],[282,206,280,199,2],[276,226,268,222,1],[283,216,292,213,1],[281,209,272,206,1]])for(let k=0;k<w;k++)r.line(x0+k,y0,x1+k,y1,k===0?19:9);
+  for(const [x0,y0,x1,y1,w] of [[277,236,274,228,7],[274,228,279,220,6],[279,220,284,213,5],[284,213,281,206,4],[281,206,280,199,3],[276,226,268,222,1],[283,216,292,213,1],[281,209,272,206,1]])for(let k=0;k<w;k++)r.line(x0+k,y0,x1+k,y1,k===0?19:9);
   for(const [cx,cy,rx,ry] of [[267,221,9,3],[293,212,8,3],[271,205,7,3],[281,196,6,4]]){r.ell(cx-rx,cy-ry,cx+rx,cy+ry+1,7,false);r.ell(cx-rx+1,cy-ry-1,cx+rx-1,cy+ry-2,22,false);for(let x=cx-rx+2;x<cx+rx-1;x+=2)r.set(x,cy-ry-1,null,1);r.set(cx-2,cy-ry,36,0);}
   // pen cup with markers, between the clock and the books
-  for(const [x,y,c] of [[240,224,16],[243,222,6],[246,225,21],[248,223,22]])r.line(x,y,x,236,c);r.rect(238,232,250,253,35);r.ocol(238,232,253,1);r.ocol(250,232,253,-1);r.orow(238,250,232,1);
+  for(const [x,y,c] of [[240,224,16],[243,222,6],[246,225,21],[248,223,22]])r.line(x,y,x,236,c);r.line(244,232,242,226,43);r.line(245,232,247,226,43);r.ell(238,219,244,226,16);r.ell(240,221,242,224,0);r.ell(245,219,251,226,16);r.ell(247,221,249,224,0);r.rect(238,232,250,253,35);r.ocol(238,232,253,1);r.ocol(250,232,253,-1);r.orow(238,250,232,1);
   // desk
   r.rect(0,253,RW_-1,276,8);for(let y=257;y<276;y+=5)r.orow(0,RW_-1,y,(y%2)?1:0);r.orow(0,RW_-1,253,-1);
   r.rect(0,277,RW_-1,283,9);r.orow(0,RW_-1,277,2);r.orow(0,RW_-1,283,-2);
   for(let x=0;x<RW_;x+=8){r.rect(x,284,x+3,361,1);r.rect(x+4,284,x+7,361,2);}r.rect(0,362,RW_-1,367,19);r.orow(0,RW_-1,362,1);r.rect(0,368,RW_-1,H-1,44);for(let y=372;y<H;y+=6)r.orow(0,RW_-1,y,-1);
-  r.rect(16,284,19,364,19);r.rect(281,284,284,364,19);r.box(2,284,9,375,9);r.box(291,284,298,375,9);
+  
   // re-draw desk-standing objects over the desk top edge
-  r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);r.box(90,250,146,255,10);r.box(45,250,57,253,19);
-  // mouse on a pad, cable to the PC
-  r.rect(164,260,184,274,24);r.orow(164,184,260,1);r.ell(170,262,178,271,10);r.set(174,263,null,-1);r.line(174,262,172,256,18);r.line(172,256,160,254,18);
-  // 90s Walkman headphones hanging from the desk edge by their cord: cord taut, cups hang below, the band loops underneath
-  r.line(42,250,58,264,18);r.line(58,264,76,281,18);r.line(76,281,77,312,18);r.line(77,312,71,318,18);r.line(77,312,84,319,18);
-  r.ell(67,317,75,329,37);r.ell(80,318,88,330,37);for(let y=318;y<329;y+=2){r.set(69+((y>>1)&1),y,null,1);r.set(82+((y>>1)&1),y,null,1);}
-  for(let a=0;a<=180;a+=3){const an=a*Math.PI/180;r.set(77.5+Math.cos(an)*9,329+Math.sin(an)*10,43,a<90?-1:1);}
+  r.box(8,243,42,253,43);r.rect(12,240,38,242,30);r.ell(176,252,200,259,15);r.rect(182,top,194,253,14);if(ROOM.pcst==='attuale')r.box(90,250,146,255,10);else if(ROOM.pcst==='b')r.ell(86,244,150,254,10);r.box(45,250,57,253,19);
+  // mouse pad lying on the desk (trapezoid = the desk plane), mouse with some height, cable back to the PC
+  for(let y=260;y<=274;y++){const k=(y-260)/14;r.rect(Math.round(204-k*4),y,Math.round(240+k*4),y,24);}r.orow(204,240,260,1);
+  r.ell(214,259,228,270,10);r.ell(215,259,227,264,10,false);r.line(221,259,221,263,11);r.set(218,261,null,1);r.line(221,259,219,255,18);r.line(219,255,166,254,18);
+  // headphones cord on the desk top, the hanging part is drawn live in renderRoom (it swings)
+  r.line(42,250,58,264,18);r.line(58,264,76,281,18);r.line(76,281,76,283,18);
   // CD drawer hanging under the desk top, pulled out a little: you see the CD cases inside
   r.rect(4,284,62,288,45);for(let x=7;x<60;x+=5)r.rect(x,285,x+3,288,[16,21,38,37,5,6][(x/5|0)%6]);r.box(2,289,64,307,9);r.orow(2,64,289,1);r.box(22,296,44,299,15);r.rect(2,308,64,309,45);
   return r;}
@@ -212,7 +223,7 @@ function renderRoom(t,out){
   const os=pcScreen(t,F&&F.id==='pc'&&ft>0.6);const dimS=(F&&F.id!=='pc'&&ft>0)?(1-0.55*ft):1;
   for(let y=0;y<73;y++)for(let x=0;x<79;x++){const j=(y*79+x)*3;const v=(S.pc==='off'?1:(y&1?0.9:1)*(1-0.35*(((x-39.5)/39.5)**2+((y-36.5)/36.5)**2)/2))*dimS;
     P(79+x,139+y,[os.d[j]*v,os.d[j+1]*v,os.d[j+2]*v]);}
-  chairFx(out,t,cam,fl);
+  phonesFx(out,t,cam,fl);chairFx(out,t,cam,fl);
   if(dead)toD(out,1);
 }
 function toD(out,amt){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(bay(x,y)>=amt)continue;const j=(y*W+x)*3,l=(out[j]*.3+out[j+1]*.55+out[j+2]*.15)/255;
@@ -250,6 +261,18 @@ function chairFx(out,t,cam,fl){const k=1.35,cx=Math.round((122-cam)*k-12),top=33
     const edge=(y===top||(y<top+12&&dx>=46-12+r-1));let c=[22,18,20];if((x+y)%4===0)c=[30,24,26];if(edge)c=[70+60*lit,46+34*lit,30+16*lit];else if(y<top+3)c=[40,30,28];
     const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}
   for(let y=top+18;y<H;y+=10)for(let x=cx-38;x<=cx+38;x+=2){if(x<0||x>=W)continue;const j=(y*W+x)*3;out[j]=16;out[j+1]=13;out[j+2]=15;}}
+
+// the headphones hang straight from the desk edge by their cord and turn slowly on themselves (vertical axis): the light slides over the pads
+const PH={};
+function phonesFx(out,t,cam,fl){const lit=S.life>0?fl:0,phi=0.45*Math.sin(t*0.55)+(S.tilt||0)*0.5,c=Math.cos(phi),sn=Math.sin(phi);
+  const px=76-cam,py=284,L=24;const P=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||x>=W||y<0||y>=H)return;const j=(y*W+x)*3;out[j]=col[0];out[j+1]=col[1];out[j+2]=col[2];};
+  const cord=[26,22,22],band=[120+40*lit,118+40*lit,112+30*lit],cup=[30,26,26];for(let k=0;k<=L;k++)P(px,py+k,cord);
+  const cups=[-1,1].map(side=>({side,x:px+side*9*c,depth:side*sn})).sort((a,b)=>a.depth-b.depth);
+  for(let a=0;a<=180;a+=2){const an=a*Math.PI/180;P(px+Math.cos(an)*12*c,py+L+20+Math.sin(an)*12,band);}
+  for(const q of cups){for(let k=0;k<=8;k++)P(px+(q.x-px)*k/8,py+L+k*0.6,cord);
+    const w=Math.max(2,Math.round(6*(0.55+0.45*Math.abs(c)))),lf=0.75+0.35*(q.depth+1)/2*(0.6+0.4*lit);
+    for(let dy=-9;dy<=9;dy++)for(let dx=-w;dx<=w;dx++){const d=(dx/w)**2+(dy/9)**2;if(d>1)continue;const side=(dx*q.side*c<0)?0.8:1;const base=(dx+dy)&1?[150,64,34]:[118,48,26];P(q.x+dx,py+L+12+dy,base.map(v=>Math.min(255,v*lf*side+20*lit)));}
+    const ex=q.x-q.side*Math.round(w*0.55);for(let dy=-4;dy<=4;dy++){P(ex,py+L+12+dy,cup);}}}
 // ---------- albums (invented) ----------
 const ALB=[
  {t:"MARE D'INVERNO",t7:"Mare d'inverno",a7:'I Pomeriggi',a:'I POMERIGGI',y:1996,n:11,min:43,col:38,f:(u,v)=>{let c=v<.55?[250-80*v,150-40*v,110+60*v]:[40,60+40*(v-.55),90+50*(v-.55)];const d=Math.hypot(u-.6,v-.5);if(d<.14&&v<.55)c=[255,230,170];if(v>.55&&Math.abs(u-.6)<.08*(1-(v-.55)*2)&&((v*60)|0)%2)c=[230,170,120];return c;}},
@@ -398,16 +421,16 @@ function discmanUI(out,t,lidOpen){const s=new RGB(W,H,out),ic=[206,200,186],hl=[
     s.txt(110,131,S.playing||Math.floor(t*2)%2?tr+' '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):tr+' ',hl);}
   else if(MS.inDisc===null){s.txt(112,131,'NO CD',[90,130,90]);}}
 // ---------- PC close-up view ----------
-const PCS={x0:18,y0:62,w:145,h:161};
+const PCS={x0:24,y0:59,w:134,h:122};
 var PCV={app:null,popup:true,zT:null,start:false};
 const APPTXT={MESSAGGI:['Nessun messaggio nuovo','Ultimo, ieri alle 22:14'],MAPPE:['Dove vuoi andare?','Il percorso si stampa'],FOTO:['1.204 foto','Le ultime sono di ieri'],MAIL:['3 messaggi non letti','1 dalla segreteria'],TELEFONO:['Chiamate recenti','2 senza risposta'],METEO:['Sereno, 12 gradi','Domani nuvoloso']};
 let MPC=null;
-function prepPC(){const r=new M(W,H);
+function prepPC(){const r=new M(W,H); // the same monitor as in the room, 1.7 times bigger
   for(let x=0;x<W;x+=8){r.rect(x,0,x+3,262,1);r.rect(x+4,0,x+7,262,2);}
   r.rect(0,263,W-1,H-1,8);r.orow(0,W-1,263,-1);for(let y=268;y<H;y+=6)r.orow(0,W-1,y,1);
-  r.box(4,44,176,256,10);r.rect(12,52,168,230,11);r.rect(PCS.x0,PCS.y0,PCS.x0+PCS.w-1,PCS.y0+PCS.h-1,12);
-  for(let x=24;x<130;x+=5)r.rect(x,238,x+1,250,11);r.box(146,236,164,248,10,true);
-  r.box(60,256,120,264,10);
+  r.box(5,40,175,224,10);r.rect(18,53,162,186,11);r.rect(PCS.x0,PCS.y0,PCS.x0+PCS.w-1,PCS.y0+PCS.h-1,12);
+  for(let x=36;x<132;x+=7)r.rect(x,200,x+2,213,11);r.box(138,198,154,213,10,true);
+  r.rect(59,222,121,247,10);r.ocol(59,225,247,1);r.ocol(121,225,247,-1);r.box(42,247,138,256,10);
   r.rect(8,276,172,316,13);r.orow(8,172,316,-2);for(let row=0;row<4;row++)for(let x=12+row*2;x<166;x+=7){r.rect(x,280+row*9,x+5,285+row*9,13);r.orow(x,x+5,280+row*9,1);r.orow(x,x+5,285+row*9,-1);}
   const out=new Float32Array(W*H*3);litInto(r,[[200,180,1.0,80],[90,140,0.55,70]],0.08,out);MPC={map:r,base:out};}
 function tbar7(s,x0,y0,x1,title){for(let x=x0;x<=x1;x++){const t=(x-x0)/Math.max(1,x1-x0);const c=PW.t1.map((v,i)=>v*(1-t)+PW.t2[i]*t);for(let y=y0;y<=y0+10;y++)s.p(x,y,c);}
@@ -434,11 +457,11 @@ function drawOSBig(t){const s=new RGB(PCS.w,PCS.h);
   return s;}
 function hgBig(s,x,y){HG.forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='#')s.p(x+i,y+j,PW.tx);}));}
 function renderPC(t,out){if(S.pc==='on'){renderPCFull(t,out);return;}if(!MPC)prepPC();out.set(MPC.base);const scr=drawOSBig(t),o=new RGB(W,H,out);
-  for(let y=0;y<PCS.h;y++)for(let x=0;x<PCS.w;x++){const j=(y*PCS.w+x)*3;const v=S.pc==='off'?1:(y&1?0.92:1)*(1-0.3*(((x-72)/72)**2+((y-80)/80)**2)/2);o.p(PCS.x0+x,PCS.y0+y,[scr.d[j]*v,scr.d[j+1]*v,scr.d[j+2]*v]);}
-  const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);o.fill(153,240,157,244,c);
-  if(S.pc==='off'&&!UI.seen.power){ghost(out,150,246,0.75);}}
+  for(let y=0;y<PCS.h;y++)for(let x=0;x<PCS.w;x++){const j=(y*PCS.w+x)*3;const v=S.pc==='off'?1:(y&1?0.92:1)*(1-0.3*(((x-67)/67)**2+((y-61)/61)**2)/2);o.p(PCS.x0+x,PCS.y0+y,[scr.d[j]*v,scr.d[j+1]*v,scr.d[j+2]*v]);}
+  const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);o.fill(143,203,148,208,c);
+  if(S.pc==='off'&&!UI.seen.power){ghost(out,144,206,0.75);}}
 function tapPC(x,y,t){if(S.pc==='on'){tapPCFull(x,y,t);return;}
-  if(x>=140&&x<=170&&y>=230&&y<=254){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';PCV.app=null;}return;}
+  if(x>=130&&x<=162&&y>=190&&y<=222){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';PCV.app=null;}return;}
   if(S.pc!=='on')return;const sx=x-PCS.x0,sy=y-PCS.y0;
   if(PCV.app){const p=t-PCV.app.t0;if(p>=2.4&&sx>=124&&sx<=136&&sy>=14&&sy<=28)PCV.app=null;return;}
   if(PCV.popup){if(sy>=96&&sy<=118){if(sx>=30&&sx<=82){renew();PCV.popup=false;}else if(sx>=80&&sx<=130)PCV.popup=false;}return;}
@@ -468,7 +491,7 @@ function logoBlit(s,cx,cy,col,t,lit,k,lcol){const L=new RGB(48,16),KEY=[1,2,3];L
   const x0=Math.round(cx-24*k),y0=Math.round(cy-10*k);for(let y=0;y<16;y++)for(let x=0;x<48;x++){const j=(y*48+x)*3;if(L.d[j]===1&&L.d[j+1]===2&&L.d[j+2]===3)continue;s.fill(x0+x*k,y0+y*k,x0+x*k+k-1,y0+y*k+k-1,[L.d[j],L.d[j+1],L.d[j+2]]);}}
 const PORTA=(()=>{try{const m=location.search.match(/porta=(dentro|fuori)/);return m?m[1]:'fuori';}catch(e){return 'fuori';}})();
 const TARGA=(()=>{try{const m=location.search.match(/targa=(scura|ottone|incisa|cartellino)/);return m?m[1]:'incisa';}catch(e){return 'incisa';}})();
-const LOGO_C=[90,87],INTRO=5.0,ENTRY=(()=>{try{const m=location.search.match(/ingresso=(porta|spiraglio|spioncino|1bit)/);return m?m[1]:'spiraglio';}catch(e){return 'spiraglio';}})(); // centre of the logo on the plate
+const LOGO_C=[90,87],INTRO=5.0,ENTRY=(()=>{try{const m=location.search.match(/ingresso=(prospettiva|porta|spiraglio|spioncino|1bit)/);return m?m[1]:'prospettiva';}catch(e){return 'prospettiva';}})(); // centre of the logo on the plate
 // the person behind the door is drawn like a photo (soft light, real proportions) and then given the same pixel treatment as the album covers
 const PEEPC={};
 function peepColor(v,x,y){const lamp=Math.max(0,1-Math.hypot(x-90,y-14)/150);let c;
@@ -526,7 +549,7 @@ function peepScene(v){loadPhoto(v);const useP=PEEPMODE==='foto'&&v.photo&&PIMG[v
     for(let y=0;y<180;y++)for(let x=0;x<180;x++){const i2=y*180+x;let c=C[i2];const e=(x<179&&Math.abs(L[i2]-L[i2+1])>60)||(y<179&&Math.abs(L[i2]-L[i2+180])>60);if(e)c=[28,22,20];S2.p(x,y,nearest(c[0],c[1],c[2]));}}
   else for(let y=0;y<180;y++)for(let x=0;x<180;x++){const c=peepColor(v,x,y),b=(bay(x,y)-0.5)*34;S2.p(x,y,nearest(c[0]+b,c[1]+b,c[2]+b));}
   return PEEPC[key]=S2;}
-function renderPeep(t,out,s){s.dim(0,0,W-1,H-1,0.15);const v=VISIT[DOOR.pi%VISIT.length],sc=peepScene(v),R=78,CX=90,CY=176;
+function renderPeep(t,out,s){s.dim(0,0,W-1,H-1,0.15);const v=DOOR.override||VISIT[DOOR.pi%VISIT.length],sc=peepScene(v),R=78,CX=90,CY=176;
   for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const r=Math.hypot(x,y)/R;if(r>1)continue;const f=0.5+0.5*r*r,sx=Math.round(90+x/R*90*f),sy=Math.round(90+y/R*90*f);
     let c=[0,0,0];if(sx>=0&&sx<180&&sy>=0&&sy<180){const j=(sy*180+sx)*3;c=[sc.d[j],sc.d[j+1],sc.d[j+2]];}const vg=r>0.82?Math.max(0,1-(r-0.82)/0.18):1;
     s.p(CX+x,CY+y,[c[0]*vg,c[1]*vg,c[2]*vg]);}
@@ -536,12 +559,22 @@ function renderPeep(t,out,s){s.dim(0,0,W-1,H-1,0.15);const v=VISIT[DOOR.pi%VISIT
   const cy0=CY+R-12;s.dim(24,cy0+2,158,cy0+40,0.4);s.fill(22,cy0,156,cy0+38,[236,230,214]);s.fill(22,cy0,156,cy0,[255,250,236]);
   s.fill(28,cy0+6,39,cy0+17,v.app==='Telefono'?[196,70,52]:[96,150,80]);s.fill(31,cy0+9,36,cy0+13,[240,236,220]);
   s.txt7(44,cy0+5,v.who,PW.tx);s.txt7(44,cy0+17,v.app+' · '+v.time,[130,120,104]);s.txt7(28,cy0+27,v.msg,PW.tx);
-  for(let i=0;i<VISIT.length;i++)s.fill(84+i*8,cy0+46,87+i*8,cy0+49,i===DOOR.pi%VISIT.length?[240,230,206]:[110,100,86]);}
+  if(!DOOR.override)for(let i=0;i<VISIT.length;i++)s.fill(84+i*8,cy0+46,87+i*8,cy0+49,i===DOOR.pi%VISIT.length?[240,230,206]:[110,100,86]);}
 function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
-  if(DOOR.openT!==null){const mode=PORTA==='dentro'?'girati':ENTRY,dur=mode==='porta'?0.9:mode==='girati'?1.1:1.5,p=clamp((t-DOOR.openT)/dur,0,1);renderRoom(t,out);const keep=new Float32Array(out);out.set(MDOOR.base);doorLogo(s,t);
+  if(DOOR.openT!==null){const mode=doorKind()==='dentro'?'girati':ENTRY,dur=mode==='porta'?0.9:mode==='girati'?1.1:mode==='prospettiva'?1.7:1.5,p=clamp((t-DOOR.openT)/dur,0,1);renderRoom(t,out);const keep=new Float32Array(out);out.set(MDOOR.base);doorLogo(s,t);
     const put=(x,y,src)=>{const j=(y*W+x)*3;out[j]=src[j];out[j+1]=src[j+1];out[j+2]=src[j+2];};
     if(mode==='porta'){for(let y=38;y<=377;y++)for(let x=18;x<=162;x++)put(x,y,keep);
       const w=Math.max(1,Math.round(144*Math.cos(p*Math.PI/2)));for(let y=38;y<=377;y++)for(let x=0;x<w;x++){const sx=18+Math.floor(x/w*144),j=(y*W+sx)*3,k=(y*W+18+x)*3,sh=0.75+0.25*(1-p);out[k]=MDOOR.base[j]*sh;out[k+1]=MDOOR.base[j+1]*sh;out[k+2]=MDOOR.base[j+2]*sh;}}
+    else if(mode==='prospettiva'){ // the door swings away in perspective, candle light spills out, then you walk through the doorway
+      const ph=clamp(p/0.5,0,1),th=ease(ph)*1.35,C=new Float32Array(out),yc=200;
+      for(let y=38;y<=377;y++)for(let x=18;x<=162;x++){const sx=clamp(Math.floor((x-18)/144*180),0,W-1),sy=clamp(Math.floor((y-38)/339*390),0,H-1),j=(sy*W+sx)*3,k=(y*W+x)*3;C[k]=keep[j];C[k+1]=keep[j+1];C[k+2]=keep[j+2];}
+      const xe=18+144*Math.cos(th),f=1-0.22*Math.sin(th),sh=1-0.45*Math.sin(th);
+      for(let x=18;x<=Math.max(18,Math.round(xe));x++){const u=(x-18)/Math.max(1,xe-18),sx=Math.round(18+u*144),yt=38+((yc-(yc-38)*f)-38)*u,yb=377+((yc+(377-yc)*f)-377)*u;
+        for(let y=Math.round(yt);y<=Math.round(yb);y++){const sy=Math.round(38+(y-yt)/(yb-yt)*339),j=(sy*W+clamp(sx,0,W-1))*3,k=(y*W+x)*3;const edge=x>=Math.round(xe)-1;C[k]=MDOOR.base[j]*sh*(edge?0.5:1);C[k+1]=MDOOR.base[j+1]*sh*(edge?0.5:1);C[k+2]=MDOOR.base[j+2]*sh*(edge?0.5:1);}}
+      for(let y=378;y<H;y++)for(let x=0;x<W;x++){const k=clamp(1-Math.abs(x-(18+xe)/2)/90-(y-378)/16,0,1)*Math.sin(th)*0.7;if(bay(x,y)<k){const j=(y*W+x)*3;C[j]=Math.min(255,C[j]*1.7+40);C[j+1]=Math.min(255,C[j+1]*1.5+26);C[j+2]=C[j+2]*1.1+6;}}
+      if(p<0.5){out.set(C);}
+      else{const q=ease((p-0.5)/0.5),zx=1+q*0.25,zy=1+q*0.15,dc=207.5+(195-207.5)*q;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const sx=clamp(Math.round(90+(x-90)/zx),0,W-1),sy=clamp(Math.round(207.5+(y-dc)/zy),0,H-1),j=(sy*W+sx)*3,k=(y*W+x)*3;
+          const fin=bay(x,y)<(q-0.75)*4;const src=fin?keep:C,jj=fin?k:j;out[k]=src[jj];out[k+1]=src[jj+1];out[k+2]=src[jj+2];}}}
     else if(mode==='girati'){ // you turn your back to the door: the view pans to the desk, a dithered shadow marks the turn
       const door=new Float32Array(out),off=ease(p)*W;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=x+off,src=dx<W?door:keep,sx=clamp(Math.floor(dx<W?dx:dx-W),0,W-1),j=(y*W+sx)*3,k=(y*W+x)*3;
         const sh=Math.abs(dx-W)<18&&bay(x,y)<0.7*(1-Math.abs(dx-W)/18)?0.25:1;out[k]=src[j]*sh;out[k+1]=src[j+1]*sh;out[k+2]=src[j+2]*sh;}}
@@ -563,7 +596,7 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
   out.set(MDOOR.base);
   // intro: black, the candle of the logo lights up and reveals the door, then it goes out and the name stays on the plate
   if(ip<INTRO){const fx=LOGO_C[0]-48+(Math.floor(24-logoW()/2)+txtTrim({p(){}},0,0,'Ana',[0,0,0]))*2,fy=LOGO_C[1]-12;
-    const lit=ip>0.6&&ip<3.9,rad=ip<1.9?0:ease((ip-1.9)/2.4)*420;
+    doorHW(s,t);const lit=ip>0.6&&ip<3.9,rad=ip<1.9?0:ease((ip-1.9)/2.4)*420;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(rad<=0){out[j]=6;out[j+1]=5;out[j+2]=7;continue;}const d=Math.hypot(x-fx,y-fy)/rad,k=clamp(1.15-d,0,1);
       if(bay(x,y)>=k){out[j]=6;out[j+1]=5;out[j+2]=7;}else if(lit){const w=0.75+0.4*k;out[j]=Math.min(255,out[j]*w);out[j+1]=Math.min(255,out[j+1]*w*0.94);out[j+2]=out[j+2]*w*0.82;}}
     // the name lights up white first, then settles to cream when the flame goes out
@@ -576,20 +609,21 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
     return;}
   doorLogo(s,t);
   const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');txt7big(s,90-tw7(hm),6,hm,[240,230,206],2);
-  if(PORTA==='fuori'){ // you are outside, coming home: a letterbox instead of the peephole, letters are the notifications
-    s.fill(62,244,118,264,RW[15][2]);s.fill(63,245,117,263,RW[15][4]);s.fill(63,245,117,245,RW[15][5]);s.fill(70,252,110,256,[20,14,12]);
-    if(!DOOR.mail){[[74,88,[236,230,214]],[92,106,[240,214,196]]].forEach(([a,b,c],k)=>{const up=k===0?Math.round(1+Math.sin(t*2)):1;s.fill(a,252-3-up,b,253,c);s.fill(a,252-3-up,b,252-3-up,[255,250,240]);});}
-    const a=DOOR.ang*Math.PI/180;thickLine(s,134,199,134+22*Math.cos(a),199+22*Math.sin(a),RW[15][4],3);s.fill(132,197,136,201,RW[15][5]);
+  if(doorKind()==='fuori'){ // you are outside, coming home: a letterbox instead of the peephole, letters are the notifications
+    doorHW(s,t);
     if(DOOR.mail)renderMail(t,out,s);
     if(!UI.seen.door&&!DOOR.mail&&UI.seen.mail){const p=(t%1.8)/1.8;ghost(out,144,200+ease(Math.min(1,p*1.3))*18,0.75);}
     if(!UI.seen.mail&&!DOOR.mail){ghost(out,92,258+((t%1.4)<0.3?2:0),0.75);}
     return;}
-  // you are inside: someone is outside, warm light pulsing through the peephole
-  if(!DOOR.peep){const pu=0.5+0.5*Math.sin(t*3);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(x*x+y*y<=4)s.p(90+x,118+y,[120+120*pu,110+100*pu,80+60*pu]);}
-  // deadbolt instead of the handle: lock the door to shut the others out, then turn to your desk
-  {const bx=Math.round(132-DOOR.bolt*14);s.fill(126,190,154,210,RW[15][2]);s.fill(127,191,153,209,RW[15][4]);s.fill(bx-6,197,bx+12,203,RW[15][5]);s.fill(bx-6,197,bx+12,197,[255,240,190]);s.fill(bx+8,194,bx+12,206,RW[15][3]);
-   if(!UI.seen.door&&!DOOR.peep&&UI.seen.peep){const p=(t%1.8)/1.8;ghost(out,146-ease(Math.min(1,p*1.3))*20,198,0.75);}}
+  doorHW(s,t);
+  {if(!UI.seen.door&&!DOOR.peep&&UI.seen.peep){const p=(t%1.8)/1.8;ghost(out,146-ease(Math.min(1,p*1.3))*20,198,0.75);}}
   if(DOOR.peep)renderPeep(t,out,s);}
+function doorKind(){return DOOR.inside?'dentro':PORTA;}
+function doorHW(s,t){if(doorKind()==='fuori'){s.fill(62,244,118,264,RW[15][2]);s.fill(63,245,117,263,RW[15][4]);s.fill(63,245,117,245,RW[15][5]);s.fill(70,252,110,256,[20,14,12]);
+    if(!DOOR.mail){[[74,88,[236,230,214]],[92,106,[240,214,196]]].forEach(([a,b,c],k)=>{const up=k===0?Math.round(1+Math.sin(t*2)):1;s.fill(a,252-3-up,b,253,c);s.fill(a,252-3-up,b,252-3-up,[255,250,240]);});}
+    const a=DOOR.ang*Math.PI/180;thickLine(s,134,199,134+22*Math.cos(a),199+22*Math.sin(a),RW[15][4],3);s.fill(132,197,136,201,RW[15][5]);return;}
+  if(!DOOR.peep){const pu=0.5+0.5*Math.sin(t*3);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(x*x+y*y<=4)s.p(90+x,118+y,[120+120*pu,110+100*pu,80+60*pu]);}
+  const bx=Math.round(132-DOOR.bolt*14);s.fill(126,190,154,210,RW[15][2]);s.fill(127,191,153,209,RW[15][4]);s.fill(bx-6,197,bx+12,203,RW[15][5]);s.fill(bx-6,197,bx+12,197,[255,240,190]);s.fill(bx+8,194,bx+12,206,RW[15][3]);}
 function renderMail(t,out,s){s.dim(0,0,W-1,H-1,0.3);const v=VISIT[DOOR.pi%VISIT.length],x0=16,y0=120,x1=164,y1=250;
   if(v.photo&&PIMG[v.who]){ // postcard: the profile photo is the stamp
     s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.fill(x0,y0,x1,y1,[238,230,210]);for(let x=x0+4;x<x1-4;x+=2)s.p(x,y0+70,[200,190,170]);s.fill(96,y0+8,97,y1-8,[200,190,170]);
@@ -603,17 +637,18 @@ function renderMail(t,out,s){s.dim(0,0,W-1,H-1,0.3);const v=VISIT[DOOR.pi%VISIT.
     [['Ha telefonato',true],['Richiamerà',false],['Richiamalo',false]].forEach(([l,on],k)=>{const yy=y0+82+k*14;s.fill(x0+8,yy,x0+15,yy+7,[120,50,64]);s.fill(x0+9,yy+1,x0+14,yy+6,on?[40,30,34]:[244,200,206]);s.txt7(x0+22,yy,l,[40,30,34]);});}
   for(let i=0;i<VISIT.length;i++)s.fill(84+i*8,y1+10,87+i*8,y1+13,i===DOOR.pi%VISIT.length?[240,230,206]:[110,100,86]);}
 function doorDown(x,y,t){DOOR.eat=false;if(S.introT!==undefined&&t-S.introT<INTRO){S.introT=t-INTRO;}
-  if(DOOR.peep){if(Math.hypot(x-90,y-176)<84||y>200&&y<260){DOOR.pi++;UI.seen.peepnext=true;SFX.click();}else DOOR.peep=false;DOOR.eat=true;return true;}
+  if(DOOR.peep){if(DOOR.override){DOOR.peep=false;DOOR.override=null;DOOR.inside=false;S.knock.done=true;DOOR.eat=true;startTrans('room');return true;}
+    if(Math.hypot(x-90,y-176)<84||y>200&&y<260){DOOR.pi++;UI.seen.peepnext=true;SFX.click();}else DOOR.peep=false;DOOR.eat=true;return true;}
   if(DOOR.mail){if(x>=16&&x<=164&&y>=120&&y<=250){DOOR.pi++;UI.seen.peepnext=true;SFX.tear();}else DOOR.mail=false;DOOR.eat=true;return true;}
-  if(PORTA==='dentro'&&x>=110&&x<=166&&y>=180&&y<=220){DOOR.drag={x0:x,b0:DOOR.bolt};return true;}
-  if(PORTA==='fuori'&&x>=118&&x<=166&&y>=182&&y<=224){DOOR.drag={y0:y};return true;}return false;}
-function doorMove(x,y){if(!DOOR.drag)return;if(PORTA==='dentro'){DOOR.bolt=clamp(DOOR.drag.b0+(DOOR.drag.x0-x)/20,0,1);}else DOOR.ang=clamp((y-DOOR.drag.y0)*2.2,0,55);}
+  if(doorKind()==='dentro'&&x>=110&&x<=166&&y>=180&&y<=220){DOOR.drag={x0:x,b0:DOOR.bolt};return true;}
+  if(doorKind()==='fuori'&&x>=118&&x<=166&&y>=182&&y<=224){DOOR.drag={y0:y};return true;}return false;}
+function doorMove(x,y){if(!DOOR.drag)return;if(doorKind()==='dentro'){DOOR.bolt=clamp(DOOR.drag.b0+(DOOR.drag.x0-x)/20,0,1);}else DOOR.ang=clamp((y-DOOR.drag.y0)*2.2,0,55);}
 function doorUp(x,y,t,tap){if(DOOR.drag){DOOR.drag=null;
-    if(PORTA==='dentro'){if(DOOR.bolt>0.75){DOOR.bolt=1;DOOR.openT=t;UI.seen.door=true;SFX.snap();}else DOOR.bolt=0;return;}
+    if(doorKind()==='dentro'){if(DOOR.bolt>0.75){DOOR.bolt=1;DOOR.openT=t;UI.seen.door=true;SFX.snap();}else DOOR.bolt=0;return;}
     if(DOOR.ang>35){DOOR.openT=t;UI.seen.door=true;SFX.door();}else DOOR.ang=0;return;}
   if(!tap||DOOR.eat)return;
-  if(PORTA==='dentro'&&Math.hypot(x-90,y-118)<14){DOOR.peep=true;UI.seen.peep=true;SFX.click();return;}
-  if(PORTA==='fuori'&&x>=60&&x<=120&&y>=236&&y<=270){DOOR.mail=true;UI.seen.mail=true;SFX.tear();return;}}
+  if(doorKind()==='dentro'&&Math.hypot(x-90,y-118)<14){DOOR.peep=true;UI.seen.peep=true;SFX.click();return;}
+  if(doorKind()==='fuori'&&x>=60&&x<=120&&y>=236&&y<=270){DOOR.mail=true;UI.seen.mail=true;SFX.tear();return;}}
 // ---------- 4. the alarm clock up close ----------
 var CK={alarm:7.5,active:true,spring:0.6,ringT:null,drag:null,keyA:0,rangToday:null,style:(()=>{try{const m=location.search.match(/sveglia=([abc])/i);return m?m[1].toUpperCase():'C';}catch(e){return 'A';}})()};
 let MCLK=null;
@@ -837,8 +872,8 @@ function tapPCFull(x,y,t){if((t-(PCV.zT||t))<0.45)return;
 // ---------- text hints: one short line at the bottom that breathes, only until you have done it ----------
 const TH={txt:null,t0:0};
 function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
-  if(v==='door'){if(S.introT!==undefined&&t-S.introT<INTRO)return null;if(PORTA==='fuori'){if(DOOR.mail)return sn.peepnext?'Tocca fuori per chiudere':'Tocca per la prossima';if(!sn.mail)return 'Hai posta, tocca la buca delle lettere';return sn.door?null:'Trascina la maniglia in giù per entrare';}if(DOOR.peep)return sn.peepnext?'Tocca fuori per chiudere':'Tocca per vedere chi altro c\'è';if(!sn.peep)return 'Qualcuno è alla porta, tocca lo spioncino';return sn.door?null:'Chiudi il chiavistello, trascinalo a sinistra';}
-  if(v==='room'){if(S.life<=0)return null;
+  if(v==='door'){if(S.introT!==undefined&&t-S.introT<INTRO)return null;if(DOOR.openT!==null)return null;if(PORTA==='fuori'){if(DOOR.mail)return sn.peepnext?'Tocca fuori per chiudere':'Tocca per la prossima';if(!sn.mail)return 'Hai posta, tocca la buca delle lettere';return sn.door?null:'Trascina la maniglia in giù per entrare';}if(DOOR.peep&&DOOR.override)return 'Tocca per tornare alla scrivania';if(DOOR.peep)return sn.peepnext?'Tocca fuori per chiudere':'Tocca per vedere chi altro c\'è';if(!sn.peep)return 'Qualcuno è alla porta, tocca lo spioncino';return sn.door?null:'Chiudi il chiavistello, trascinalo a sinistra';}
+  if(v==='room'){if(S.life<=0)return null;if(S.knock&&!S.knock.done)return 'Bussano alla porta, tocca qui per guardare';
     if(!S.focus){if(!sn.room)return 'Scorri per guardarti intorno';if(!sn.focus)return 'Tocca un oggetto per avvicinarti';return null;}
     if(S.focusT<1)return null;const id=S.focus.id;
     if(id==='pc'){if(S.pc==='off')return 'Premi il tasto di accensione';if(S.pc==='boot')return 'Aspetta, si sta accendendo';if(!sn.in_pc)return 'Tocca lo schermo per usarlo';}
@@ -864,11 +899,17 @@ function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
 function wrap7(txt,w){const out=[];let line='';for(const word of txt.split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)>w&&line){out.push(line);line=word;}else line=tr;}if(line)out.push(line);return out;}
 function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t;}if(!TH.txt)return;
   const a=clamp((t-TH.t0-0.5)/0.5,0,1);if(a<=0)return;const breath=0.6+0.4*(0.5+0.5*Math.cos((t-TH.t0-0.5)*2.2));
-  const mb=S.view==='pc'&&S.pc==='on'?17:0,lines=wrap7(TH.txt,160),y0=H-mb-lines.length*11-7;
+  const mb=S.view==='pc'&&S.pc==='on'?17:0,knockShake=S.view==='room'&&S.knock&&!S.knock.done&&((t-S.knock.t0)%2.6)<0.6?1:0,lines=wrap7(TH.txt,160),y0=H-mb-lines.length*11-7;
   for(let y=y0-12;y<H-mb;y++){const k=clamp((y-(y0-12))/14,0,1)*0.85*a;for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.22;out[j+1]*=0.22;out[j+2]*=0.22;}}
   const al=a*breath,c=[246,236,210];
   lines.forEach((l,i)=>{const lx=Math.round(90-tw7(l)/2),ly=y0+i*11;glyphs7(l,(px,py)=>{if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+c[0]*al;out[j+1]=out[j+1]*(1-al)+c[1]*al;out[j+2]=out[j+2]*(1-al)+c[2]*al;},lx,ly);});}
-function uiTick(t){if(S.view!=='pc'){PCV.zT=null;PCV.start=false;}}
+function uiTick(t){if(S.view!=='pc'){PCV.zT=null;PCV.start=false;}
+  // someone knocks at the door: the first time after half a minute in the room, then again every few minutes
+  if(S.view==='room'&&!S.trans&&S.life>0){if(S.roomSince===undefined)S.roomSince=t;
+    if(!S.knock&&t-S.roomSince>30){S.knock={t0:t,done:false};}
+    if(S.knock&&!S.knock.done){const k=t-S.knock.t0;for(const at of [0,2.6,5.2])if(k>=at&&!(S.knock['s'+at])){S.knock['s'+at]=true;knockSound();buzz([30,90,30,90,30]);}if(k>14){S.knock.done=true;}}}}
+function knockSound(){if(!AC)return;for(let i=0;i<3;i++){const w=AC.currentTime+i*0.2;nz(0.09,160,90,0.5,1.2,w);tone(110,70,0.1,0.12,'sine',w);}}
+function answerKnock(){DOOR.inside=true;DOOR.peep=true;DOOR.override=Object.assign({},VISIT[0],{app:'Telefono',msg:'Ti sta chiamando',time:'ora'});UI.seen.knock=true;startTrans('door');}
 
 // ---------- logo: Analog with the l as a lit candle (same drawing as Diego's chosen sketch) ----------
 function txtTrim(s,x,y,str,c){for(const ch of str){const g=F7[ch]||F7['?'];let wm=0;for(let j=0;j<9;j++)for(let i=0;i<g[j].length;i++)if(g[j][i]==='#'){s.p(x+i,y+j,c);wm=Math.max(wm,i+1);}x+=(wm||3)+1;}return x;}
@@ -958,7 +999,7 @@ cv.addEventListener('pointerup',e=>{if(!P)return;const [x,y]=toInt(e);const t=pe
     else if(tap)tapMusic(x,y,t);
     MS.press=null;}
   P=null;});
-function tapRoom(wx,y){if(S.life<=0&&S.deadReady){S.deadReady=false;S.deadT=0;goView('board');return;}if(S.life<=0)return;const id=hitRoom(wx,y);
+function tapRoom(wx,y){if(S.knock&&!S.knock.done&&y>340){S.knock.done=true;answerKnock();return;}if(S.life<=0&&S.deadReady){S.deadReady=false;S.deadT=0;goView('board');return;}if(S.life<=0)return;const id=hitRoom(wx,y);
   if(S.focus){const t=performance.now()/1000;
     if(S.focus.id==='pc'&&wx>=142&&wx<=162&&y>=214&&y<=236){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';}return;}
     if(S.focus.id==='pc'&&wx>=79&&wx<=158&&y>=139&&y<=211){UI.seen.in_pc=true;goPC();return;}

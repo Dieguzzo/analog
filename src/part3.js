@@ -50,7 +50,7 @@ function renderRoom(t,out){
   const os=pcScreen(t,F&&F.id==='pc'&&ft>0.6);const dimS=(F&&F.id!=='pc'&&ft>0)?(1-0.55*ft):1;
   for(let y=0;y<73;y++)for(let x=0;x<79;x++){const j=(y*79+x)*3;const v=(S.pc==='off'?1:(y&1?0.9:1)*(1-0.35*(((x-39.5)/39.5)**2+((y-36.5)/36.5)**2)/2))*dimS;
     P(79+x,139+y,[os.d[j]*v,os.d[j+1]*v,os.d[j+2]*v]);}
-  chairFx(out,t,cam,fl);
+  phonesFx(out,t,cam,fl);chairFx(out,t,cam,fl);
   if(dead)toD(out,1);
 }
 function toD(out,amt){for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(bay(x,y)>=amt)continue;const j=(y*W+x)*3,l=(out[j]*.3+out[j+1]*.55+out[j+2]*.15)/255;
@@ -88,3 +88,15 @@ function chairFx(out,t,cam,fl){const k=1.35,cx=Math.round((122-cam)*k-12),top=33
     const edge=(y===top||(y<top+12&&dx>=46-12+r-1));let c=[22,18,20];if((x+y)%4===0)c=[30,24,26];if(edge)c=[70+60*lit,46+34*lit,30+16*lit];else if(y<top+3)c=[40,30,28];
     const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}
   for(let y=top+18;y<H;y+=10)for(let x=cx-38;x<=cx+38;x+=2){if(x<0||x>=W)continue;const j=(y*W+x)*3;out[j]=16;out[j+1]=13;out[j+2]=15;}}
+
+// the headphones hang straight from the desk edge by their cord and turn slowly on themselves (vertical axis): the light slides over the pads
+const PH={};
+function phonesFx(out,t,cam,fl){const lit=S.life>0?fl:0,phi=0.45*Math.sin(t*0.55)+(S.tilt||0)*0.5,c=Math.cos(phi),sn=Math.sin(phi);
+  const px=76-cam,py=284,L=24;const P=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||x>=W||y<0||y>=H)return;const j=(y*W+x)*3;out[j]=col[0];out[j+1]=col[1];out[j+2]=col[2];};
+  const cord=[26,22,22],band=[120+40*lit,118+40*lit,112+30*lit],cup=[30,26,26];for(let k=0;k<=L;k++)P(px,py+k,cord);
+  const cups=[-1,1].map(side=>({side,x:px+side*9*c,depth:side*sn})).sort((a,b)=>a.depth-b.depth);
+  for(let a=0;a<=180;a+=2){const an=a*Math.PI/180;P(px+Math.cos(an)*12*c,py+L+20+Math.sin(an)*12,band);}
+  for(const q of cups){for(let k=0;k<=8;k++)P(px+(q.x-px)*k/8,py+L+k*0.6,cord);
+    const w=Math.max(2,Math.round(6*(0.55+0.45*Math.abs(c)))),lf=0.75+0.35*(q.depth+1)/2*(0.6+0.4*lit);
+    for(let dy=-9;dy<=9;dy++)for(let dx=-w;dx<=w;dx++){const d=(dx/w)**2+(dy/9)**2;if(d>1)continue;const side=(dx*q.side*c<0)?0.8:1;const base=(dx+dy)&1?[150,64,34]:[118,48,26];P(q.x+dx,py+L+12+dy,base.map(v=>Math.min(255,v*lf*side+20*lit)));}
+    const ex=q.x-q.side*Math.round(w*0.55);for(let dy=-4;dy<=4;dy++){P(ex,py+L+12+dy,cup);}}}

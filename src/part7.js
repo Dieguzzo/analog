@@ -1,14 +1,14 @@
 // ---------- PC close-up view ----------
-const PCS={x0:18,y0:62,w:145,h:161};
+const PCS={x0:24,y0:59,w:134,h:122};
 var PCV={app:null,popup:true,zT:null,start:false};
 const APPTXT={MESSAGGI:['Nessun messaggio nuovo','Ultimo, ieri alle 22:14'],MAPPE:['Dove vuoi andare?','Il percorso si stampa'],FOTO:['1.204 foto','Le ultime sono di ieri'],MAIL:['3 messaggi non letti','1 dalla segreteria'],TELEFONO:['Chiamate recenti','2 senza risposta'],METEO:['Sereno, 12 gradi','Domani nuvoloso']};
 let MPC=null;
-function prepPC(){const r=new M(W,H);
+function prepPC(){const r=new M(W,H); // the same monitor as in the room, 1.7 times bigger
   for(let x=0;x<W;x+=8){r.rect(x,0,x+3,262,1);r.rect(x+4,0,x+7,262,2);}
   r.rect(0,263,W-1,H-1,8);r.orow(0,W-1,263,-1);for(let y=268;y<H;y+=6)r.orow(0,W-1,y,1);
-  r.box(4,44,176,256,10);r.rect(12,52,168,230,11);r.rect(PCS.x0,PCS.y0,PCS.x0+PCS.w-1,PCS.y0+PCS.h-1,12);
-  for(let x=24;x<130;x+=5)r.rect(x,238,x+1,250,11);r.box(146,236,164,248,10,true);
-  r.box(60,256,120,264,10);
+  r.box(5,40,175,224,10);r.rect(18,53,162,186,11);r.rect(PCS.x0,PCS.y0,PCS.x0+PCS.w-1,PCS.y0+PCS.h-1,12);
+  for(let x=36;x<132;x+=7)r.rect(x,200,x+2,213,11);r.box(138,198,154,213,10,true);
+  r.rect(59,222,121,247,10);r.ocol(59,225,247,1);r.ocol(121,225,247,-1);r.box(42,247,138,256,10);
   r.rect(8,276,172,316,13);r.orow(8,172,316,-2);for(let row=0;row<4;row++)for(let x=12+row*2;x<166;x+=7){r.rect(x,280+row*9,x+5,285+row*9,13);r.orow(x,x+5,280+row*9,1);r.orow(x,x+5,285+row*9,-1);}
   const out=new Float32Array(W*H*3);litInto(r,[[200,180,1.0,80],[90,140,0.55,70]],0.08,out);MPC={map:r,base:out};}
 function tbar7(s,x0,y0,x1,title){for(let x=x0;x<=x1;x++){const t=(x-x0)/Math.max(1,x1-x0);const c=PW.t1.map((v,i)=>v*(1-t)+PW.t2[i]*t);for(let y=y0;y<=y0+10;y++)s.p(x,y,c);}
@@ -35,11 +35,11 @@ function drawOSBig(t){const s=new RGB(PCS.w,PCS.h);
   return s;}
 function hgBig(s,x,y){HG.forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='#')s.p(x+i,y+j,PW.tx);}));}
 function renderPC(t,out){if(S.pc==='on'){renderPCFull(t,out);return;}if(!MPC)prepPC();out.set(MPC.base);const scr=drawOSBig(t),o=new RGB(W,H,out);
-  for(let y=0;y<PCS.h;y++)for(let x=0;x<PCS.w;x++){const j=(y*PCS.w+x)*3;const v=S.pc==='off'?1:(y&1?0.92:1)*(1-0.3*(((x-72)/72)**2+((y-80)/80)**2)/2);o.p(PCS.x0+x,PCS.y0+y,[scr.d[j]*v,scr.d[j+1]*v,scr.d[j+2]*v]);}
-  const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);o.fill(153,240,157,244,c);
-  if(S.pc==='off'&&!UI.seen.power){ghost(out,150,246,0.75);}}
+  for(let y=0;y<PCS.h;y++)for(let x=0;x<PCS.w;x++){const j=(y*PCS.w+x)*3;const v=S.pc==='off'?1:(y&1?0.92:1)*(1-0.3*(((x-67)/67)**2+((y-61)/61)**2)/2);o.p(PCS.x0+x,PCS.y0+y,[scr.d[j]*v,scr.d[j+1]*v,scr.d[j+2]*v]);}
+  const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);o.fill(143,203,148,208,c);
+  if(S.pc==='off'&&!UI.seen.power){ghost(out,144,206,0.75);}}
 function tapPC(x,y,t){if(S.pc==='on'){tapPCFull(x,y,t);return;}
-  if(x>=140&&x<=170&&y>=230&&y<=254){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';PCV.app=null;}return;}
+  if(x>=130&&x<=162&&y>=190&&y<=222){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';PCV.app=null;}return;}
   if(S.pc!=='on')return;const sx=x-PCS.x0,sy=y-PCS.y0;
   if(PCV.app){const p=t-PCV.app.t0;if(p>=2.4&&sx>=124&&sx<=136&&sy>=14&&sy<=28)PCV.app=null;return;}
   if(PCV.popup){if(sy>=96&&sy<=118){if(sx>=30&&sx<=82){renew();PCV.popup=false;}else if(sx>=80&&sx<=130)PCV.popup=false;}return;}

@@ -40,8 +40,8 @@ function tapPCFull(x,y,t){if((t-(PCV.zT||t))<0.45)return;
 // ---------- text hints: one short line at the bottom that breathes, only until you have done it ----------
 const TH={txt:null,t0:0};
 function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
-  if(v==='door'){if(S.introT!==undefined&&t-S.introT<INTRO)return null;if(PORTA==='fuori'){if(DOOR.mail)return sn.peepnext?'Tocca fuori per chiudere':'Tocca per la prossima';if(!sn.mail)return 'Hai posta, tocca la buca delle lettere';return sn.door?null:'Trascina la maniglia in giù per entrare';}if(DOOR.peep)return sn.peepnext?'Tocca fuori per chiudere':'Tocca per vedere chi altro c\'è';if(!sn.peep)return 'Qualcuno è alla porta, tocca lo spioncino';return sn.door?null:'Chiudi il chiavistello, trascinalo a sinistra';}
-  if(v==='room'){if(S.life<=0)return null;
+  if(v==='door'){if(S.introT!==undefined&&t-S.introT<INTRO)return null;if(DOOR.openT!==null)return null;if(PORTA==='fuori'){if(DOOR.mail)return sn.peepnext?'Tocca fuori per chiudere':'Tocca per la prossima';if(!sn.mail)return 'Hai posta, tocca la buca delle lettere';return sn.door?null:'Trascina la maniglia in giù per entrare';}if(DOOR.peep&&DOOR.override)return 'Tocca per tornare alla scrivania';if(DOOR.peep)return sn.peepnext?'Tocca fuori per chiudere':'Tocca per vedere chi altro c\'è';if(!sn.peep)return 'Qualcuno è alla porta, tocca lo spioncino';return sn.door?null:'Chiudi il chiavistello, trascinalo a sinistra';}
+  if(v==='room'){if(S.life<=0)return null;if(S.knock&&!S.knock.done)return 'Bussano alla porta, tocca qui per guardare';
     if(!S.focus){if(!sn.room)return 'Scorri per guardarti intorno';if(!sn.focus)return 'Tocca un oggetto per avvicinarti';return null;}
     if(S.focusT<1)return null;const id=S.focus.id;
     if(id==='pc'){if(S.pc==='off')return 'Premi il tasto di accensione';if(S.pc==='boot')return 'Aspetta, si sta accendendo';if(!sn.in_pc)return 'Tocca lo schermo per usarlo';}
@@ -67,11 +67,17 @@ function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
 function wrap7(txt,w){const out=[];let line='';for(const word of txt.split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)>w&&line){out.push(line);line=word;}else line=tr;}if(line)out.push(line);return out;}
 function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t;}if(!TH.txt)return;
   const a=clamp((t-TH.t0-0.5)/0.5,0,1);if(a<=0)return;const breath=0.6+0.4*(0.5+0.5*Math.cos((t-TH.t0-0.5)*2.2));
-  const mb=S.view==='pc'&&S.pc==='on'?17:0,lines=wrap7(TH.txt,160),y0=H-mb-lines.length*11-7;
+  const mb=S.view==='pc'&&S.pc==='on'?17:0,knockShake=S.view==='room'&&S.knock&&!S.knock.done&&((t-S.knock.t0)%2.6)<0.6?1:0,lines=wrap7(TH.txt,160),y0=H-mb-lines.length*11-7;
   for(let y=y0-12;y<H-mb;y++){const k=clamp((y-(y0-12))/14,0,1)*0.85*a;for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.22;out[j+1]*=0.22;out[j+2]*=0.22;}}
   const al=a*breath,c=[246,236,210];
   lines.forEach((l,i)=>{const lx=Math.round(90-tw7(l)/2),ly=y0+i*11;glyphs7(l,(px,py)=>{if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+c[0]*al;out[j+1]=out[j+1]*(1-al)+c[1]*al;out[j+2]=out[j+2]*(1-al)+c[2]*al;},lx,ly);});}
-function uiTick(t){if(S.view!=='pc'){PCV.zT=null;PCV.start=false;}}
+function uiTick(t){if(S.view!=='pc'){PCV.zT=null;PCV.start=false;}
+  // someone knocks at the door: the first time after half a minute in the room, then again every few minutes
+  if(S.view==='room'&&!S.trans&&S.life>0){if(S.roomSince===undefined)S.roomSince=t;
+    if(!S.knock&&t-S.roomSince>30){S.knock={t0:t,done:false};}
+    if(S.knock&&!S.knock.done){const k=t-S.knock.t0;for(const at of [0,2.6,5.2])if(k>=at&&!(S.knock['s'+at])){S.knock['s'+at]=true;knockSound();buzz([30,90,30,90,30]);}if(k>14){S.knock.done=true;}}}}
+function knockSound(){if(!AC)return;for(let i=0;i<3;i++){const w=AC.currentTime+i*0.2;nz(0.09,160,90,0.5,1.2,w);tone(110,70,0.1,0.12,'sine',w);}}
+function answerKnock(){DOOR.inside=true;DOOR.peep=true;DOOR.override=Object.assign({},VISIT[0],{app:'Telefono',msg:'Ti sta chiamando',time:'ora'});UI.seen.knock=true;startTrans('door');}
 
 // ---------- logo: Analog with the l as a lit candle (same drawing as Diego's chosen sketch) ----------
 function txtTrim(s,x,y,str,c){for(const ch of str){const g=F7[ch]||F7['?'];let wm=0;for(let j=0;j<9;j++)for(let i=0;i<g[j].length;i++)if(g[j][i]==='#'){s.p(x+i,y+j,c);wm=Math.max(wm,i+1);}x+=(wm||3)+1;}return x;}

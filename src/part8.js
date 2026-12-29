@@ -23,7 +23,7 @@ function logoBlit(s,cx,cy,col,t,lit,k,lcol){const L=new RGB(48,16),KEY=[1,2,3];L
   const x0=Math.round(cx-24*k),y0=Math.round(cy-10*k);for(let y=0;y<16;y++)for(let x=0;x<48;x++){const j=(y*48+x)*3;if(L.d[j]===1&&L.d[j+1]===2&&L.d[j+2]===3)continue;s.fill(x0+x*k,y0+y*k,x0+x*k+k-1,y0+y*k+k-1,[L.d[j],L.d[j+1],L.d[j+2]]);}}
 const PORTA=(()=>{try{const m=location.search.match(/porta=(dentro|fuori)/);return m?m[1]:'fuori';}catch(e){return 'fuori';}})();
 const TARGA=(()=>{try{const m=location.search.match(/targa=(scura|ottone|incisa|cartellino)/);return m?m[1]:'incisa';}catch(e){return 'incisa';}})();
-const LOGO_C=[90,87],INTRO=5.0,ENTRY=(()=>{try{const m=location.search.match(/ingresso=(porta|spiraglio|spioncino|1bit)/);return m?m[1]:'spiraglio';}catch(e){return 'spiraglio';}})(); // centre of the logo on the plate
+const LOGO_C=[90,87],INTRO=5.0,ENTRY=(()=>{try{const m=location.search.match(/ingresso=(prospettiva|porta|spiraglio|spioncino|1bit)/);return m?m[1]:'prospettiva';}catch(e){return 'prospettiva';}})(); // centre of the logo on the plate
 // the person behind the door is drawn like a photo (soft light, real proportions) and then given the same pixel treatment as the album covers
 const PEEPC={};
 function peepColor(v,x,y){const lamp=Math.max(0,1-Math.hypot(x-90,y-14)/150);let c;
@@ -81,7 +81,7 @@ function peepScene(v){loadPhoto(v);const useP=PEEPMODE==='foto'&&v.photo&&PIMG[v
     for(let y=0;y<180;y++)for(let x=0;x<180;x++){const i2=y*180+x;let c=C[i2];const e=(x<179&&Math.abs(L[i2]-L[i2+1])>60)||(y<179&&Math.abs(L[i2]-L[i2+180])>60);if(e)c=[28,22,20];S2.p(x,y,nearest(c[0],c[1],c[2]));}}
   else for(let y=0;y<180;y++)for(let x=0;x<180;x++){const c=peepColor(v,x,y),b=(bay(x,y)-0.5)*34;S2.p(x,y,nearest(c[0]+b,c[1]+b,c[2]+b));}
   return PEEPC[key]=S2;}
-function renderPeep(t,out,s){s.dim(0,0,W-1,H-1,0.15);const v=VISIT[DOOR.pi%VISIT.length],sc=peepScene(v),R=78,CX=90,CY=176;
+function renderPeep(t,out,s){s.dim(0,0,W-1,H-1,0.15);const v=DOOR.override||VISIT[DOOR.pi%VISIT.length],sc=peepScene(v),R=78,CX=90,CY=176;
   for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const r=Math.hypot(x,y)/R;if(r>1)continue;const f=0.5+0.5*r*r,sx=Math.round(90+x/R*90*f),sy=Math.round(90+y/R*90*f);
     let c=[0,0,0];if(sx>=0&&sx<180&&sy>=0&&sy<180){const j=(sy*180+sx)*3;c=[sc.d[j],sc.d[j+1],sc.d[j+2]];}const vg=r>0.82?Math.max(0,1-(r-0.82)/0.18):1;
     s.p(CX+x,CY+y,[c[0]*vg,c[1]*vg,c[2]*vg]);}
@@ -91,12 +91,22 @@ function renderPeep(t,out,s){s.dim(0,0,W-1,H-1,0.15);const v=VISIT[DOOR.pi%VISIT
   const cy0=CY+R-12;s.dim(24,cy0+2,158,cy0+40,0.4);s.fill(22,cy0,156,cy0+38,[236,230,214]);s.fill(22,cy0,156,cy0,[255,250,236]);
   s.fill(28,cy0+6,39,cy0+17,v.app==='Telefono'?[196,70,52]:[96,150,80]);s.fill(31,cy0+9,36,cy0+13,[240,236,220]);
   s.txt7(44,cy0+5,v.who,PW.tx);s.txt7(44,cy0+17,v.app+' · '+v.time,[130,120,104]);s.txt7(28,cy0+27,v.msg,PW.tx);
-  for(let i=0;i<VISIT.length;i++)s.fill(84+i*8,cy0+46,87+i*8,cy0+49,i===DOOR.pi%VISIT.length?[240,230,206]:[110,100,86]);}
+  if(!DOOR.override)for(let i=0;i<VISIT.length;i++)s.fill(84+i*8,cy0+46,87+i*8,cy0+49,i===DOOR.pi%VISIT.length?[240,230,206]:[110,100,86]);}
 function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
-  if(DOOR.openT!==null){const mode=PORTA==='dentro'?'girati':ENTRY,dur=mode==='porta'?0.9:mode==='girati'?1.1:1.5,p=clamp((t-DOOR.openT)/dur,0,1);renderRoom(t,out);const keep=new Float32Array(out);out.set(MDOOR.base);doorLogo(s,t);
+  if(DOOR.openT!==null){const mode=doorKind()==='dentro'?'girati':ENTRY,dur=mode==='porta'?0.9:mode==='girati'?1.1:mode==='prospettiva'?1.7:1.5,p=clamp((t-DOOR.openT)/dur,0,1);renderRoom(t,out);const keep=new Float32Array(out);out.set(MDOOR.base);doorLogo(s,t);
     const put=(x,y,src)=>{const j=(y*W+x)*3;out[j]=src[j];out[j+1]=src[j+1];out[j+2]=src[j+2];};
     if(mode==='porta'){for(let y=38;y<=377;y++)for(let x=18;x<=162;x++)put(x,y,keep);
       const w=Math.max(1,Math.round(144*Math.cos(p*Math.PI/2)));for(let y=38;y<=377;y++)for(let x=0;x<w;x++){const sx=18+Math.floor(x/w*144),j=(y*W+sx)*3,k=(y*W+18+x)*3,sh=0.75+0.25*(1-p);out[k]=MDOOR.base[j]*sh;out[k+1]=MDOOR.base[j+1]*sh;out[k+2]=MDOOR.base[j+2]*sh;}}
+    else if(mode==='prospettiva'){ // the door swings away in perspective, candle light spills out, then you walk through the doorway
+      const ph=clamp(p/0.5,0,1),th=ease(ph)*1.35,C=new Float32Array(out),yc=200;
+      for(let y=38;y<=377;y++)for(let x=18;x<=162;x++){const sx=clamp(Math.floor((x-18)/144*180),0,W-1),sy=clamp(Math.floor((y-38)/339*390),0,H-1),j=(sy*W+sx)*3,k=(y*W+x)*3;C[k]=keep[j];C[k+1]=keep[j+1];C[k+2]=keep[j+2];}
+      const xe=18+144*Math.cos(th),f=1-0.22*Math.sin(th),sh=1-0.45*Math.sin(th);
+      for(let x=18;x<=Math.max(18,Math.round(xe));x++){const u=(x-18)/Math.max(1,xe-18),sx=Math.round(18+u*144),yt=38+((yc-(yc-38)*f)-38)*u,yb=377+((yc+(377-yc)*f)-377)*u;
+        for(let y=Math.round(yt);y<=Math.round(yb);y++){const sy=Math.round(38+(y-yt)/(yb-yt)*339),j=(sy*W+clamp(sx,0,W-1))*3,k=(y*W+x)*3;const edge=x>=Math.round(xe)-1;C[k]=MDOOR.base[j]*sh*(edge?0.5:1);C[k+1]=MDOOR.base[j+1]*sh*(edge?0.5:1);C[k+2]=MDOOR.base[j+2]*sh*(edge?0.5:1);}}
+      for(let y=378;y<H;y++)for(let x=0;x<W;x++){const k=clamp(1-Math.abs(x-(18+xe)/2)/90-(y-378)/16,0,1)*Math.sin(th)*0.7;if(bay(x,y)<k){const j=(y*W+x)*3;C[j]=Math.min(255,C[j]*1.7+40);C[j+1]=Math.min(255,C[j+1]*1.5+26);C[j+2]=C[j+2]*1.1+6;}}
+      if(p<0.5){out.set(C);}
+      else{const q=ease((p-0.5)/0.5),zx=1+q*0.25,zy=1+q*0.15,dc=207.5+(195-207.5)*q;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const sx=clamp(Math.round(90+(x-90)/zx),0,W-1),sy=clamp(Math.round(207.5+(y-dc)/zy),0,H-1),j=(sy*W+sx)*3,k=(y*W+x)*3;
+          const fin=bay(x,y)<(q-0.75)*4;const src=fin?keep:C,jj=fin?k:j;out[k]=src[jj];out[k+1]=src[jj+1];out[k+2]=src[jj+2];}}}
     else if(mode==='girati'){ // you turn your back to the door: the view pans to the desk, a dithered shadow marks the turn
       const door=new Float32Array(out),off=ease(p)*W;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=x+off,src=dx<W?door:keep,sx=clamp(Math.floor(dx<W?dx:dx-W),0,W-1),j=(y*W+sx)*3,k=(y*W+x)*3;
         const sh=Math.abs(dx-W)<18&&bay(x,y)<0.7*(1-Math.abs(dx-W)/18)?0.25:1;out[k]=src[j]*sh;out[k+1]=src[j+1]*sh;out[k+2]=src[j+2]*sh;}}
@@ -118,7 +128,7 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
   out.set(MDOOR.base);
   // intro: black, the candle of the logo lights up and reveals the door, then it goes out and the name stays on the plate
   if(ip<INTRO){const fx=LOGO_C[0]-48+(Math.floor(24-logoW()/2)+txtTrim({p(){}},0,0,'Ana',[0,0,0]))*2,fy=LOGO_C[1]-12;
-    const lit=ip>0.6&&ip<3.9,rad=ip<1.9?0:ease((ip-1.9)/2.4)*420;
+    doorHW(s,t);const lit=ip>0.6&&ip<3.9,rad=ip<1.9?0:ease((ip-1.9)/2.4)*420;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(rad<=0){out[j]=6;out[j+1]=5;out[j+2]=7;continue;}const d=Math.hypot(x-fx,y-fy)/rad,k=clamp(1.15-d,0,1);
       if(bay(x,y)>=k){out[j]=6;out[j+1]=5;out[j+2]=7;}else if(lit){const w=0.75+0.4*k;out[j]=Math.min(255,out[j]*w);out[j+1]=Math.min(255,out[j+1]*w*0.94);out[j+2]=out[j+2]*w*0.82;}}
     // the name lights up white first, then settles to cream when the flame goes out
@@ -131,20 +141,21 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
     return;}
   doorLogo(s,t);
   const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');txt7big(s,90-tw7(hm),6,hm,[240,230,206],2);
-  if(PORTA==='fuori'){ // you are outside, coming home: a letterbox instead of the peephole, letters are the notifications
-    s.fill(62,244,118,264,RW[15][2]);s.fill(63,245,117,263,RW[15][4]);s.fill(63,245,117,245,RW[15][5]);s.fill(70,252,110,256,[20,14,12]);
-    if(!DOOR.mail){[[74,88,[236,230,214]],[92,106,[240,214,196]]].forEach(([a,b,c],k)=>{const up=k===0?Math.round(1+Math.sin(t*2)):1;s.fill(a,252-3-up,b,253,c);s.fill(a,252-3-up,b,252-3-up,[255,250,240]);});}
-    const a=DOOR.ang*Math.PI/180;thickLine(s,134,199,134+22*Math.cos(a),199+22*Math.sin(a),RW[15][4],3);s.fill(132,197,136,201,RW[15][5]);
+  if(doorKind()==='fuori'){ // you are outside, coming home: a letterbox instead of the peephole, letters are the notifications
+    doorHW(s,t);
     if(DOOR.mail)renderMail(t,out,s);
     if(!UI.seen.door&&!DOOR.mail&&UI.seen.mail){const p=(t%1.8)/1.8;ghost(out,144,200+ease(Math.min(1,p*1.3))*18,0.75);}
     if(!UI.seen.mail&&!DOOR.mail){ghost(out,92,258+((t%1.4)<0.3?2:0),0.75);}
     return;}
-  // you are inside: someone is outside, warm light pulsing through the peephole
-  if(!DOOR.peep){const pu=0.5+0.5*Math.sin(t*3);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(x*x+y*y<=4)s.p(90+x,118+y,[120+120*pu,110+100*pu,80+60*pu]);}
-  // deadbolt instead of the handle: lock the door to shut the others out, then turn to your desk
-  {const bx=Math.round(132-DOOR.bolt*14);s.fill(126,190,154,210,RW[15][2]);s.fill(127,191,153,209,RW[15][4]);s.fill(bx-6,197,bx+12,203,RW[15][5]);s.fill(bx-6,197,bx+12,197,[255,240,190]);s.fill(bx+8,194,bx+12,206,RW[15][3]);
-   if(!UI.seen.door&&!DOOR.peep&&UI.seen.peep){const p=(t%1.8)/1.8;ghost(out,146-ease(Math.min(1,p*1.3))*20,198,0.75);}}
+  doorHW(s,t);
+  {if(!UI.seen.door&&!DOOR.peep&&UI.seen.peep){const p=(t%1.8)/1.8;ghost(out,146-ease(Math.min(1,p*1.3))*20,198,0.75);}}
   if(DOOR.peep)renderPeep(t,out,s);}
+function doorKind(){return DOOR.inside?'dentro':PORTA;}
+function doorHW(s,t){if(doorKind()==='fuori'){s.fill(62,244,118,264,RW[15][2]);s.fill(63,245,117,263,RW[15][4]);s.fill(63,245,117,245,RW[15][5]);s.fill(70,252,110,256,[20,14,12]);
+    if(!DOOR.mail){[[74,88,[236,230,214]],[92,106,[240,214,196]]].forEach(([a,b,c],k)=>{const up=k===0?Math.round(1+Math.sin(t*2)):1;s.fill(a,252-3-up,b,253,c);s.fill(a,252-3-up,b,252-3-up,[255,250,240]);});}
+    const a=DOOR.ang*Math.PI/180;thickLine(s,134,199,134+22*Math.cos(a),199+22*Math.sin(a),RW[15][4],3);s.fill(132,197,136,201,RW[15][5]);return;}
+  if(!DOOR.peep){const pu=0.5+0.5*Math.sin(t*3);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(x*x+y*y<=4)s.p(90+x,118+y,[120+120*pu,110+100*pu,80+60*pu]);}
+  const bx=Math.round(132-DOOR.bolt*14);s.fill(126,190,154,210,RW[15][2]);s.fill(127,191,153,209,RW[15][4]);s.fill(bx-6,197,bx+12,203,RW[15][5]);s.fill(bx-6,197,bx+12,197,[255,240,190]);s.fill(bx+8,194,bx+12,206,RW[15][3]);}
 function renderMail(t,out,s){s.dim(0,0,W-1,H-1,0.3);const v=VISIT[DOOR.pi%VISIT.length],x0=16,y0=120,x1=164,y1=250;
   if(v.photo&&PIMG[v.who]){ // postcard: the profile photo is the stamp
     s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.fill(x0,y0,x1,y1,[238,230,210]);for(let x=x0+4;x<x1-4;x+=2)s.p(x,y0+70,[200,190,170]);s.fill(96,y0+8,97,y1-8,[200,190,170]);
@@ -158,17 +169,18 @@ function renderMail(t,out,s){s.dim(0,0,W-1,H-1,0.3);const v=VISIT[DOOR.pi%VISIT.
     [['Ha telefonato',true],['Richiamerà',false],['Richiamalo',false]].forEach(([l,on],k)=>{const yy=y0+82+k*14;s.fill(x0+8,yy,x0+15,yy+7,[120,50,64]);s.fill(x0+9,yy+1,x0+14,yy+6,on?[40,30,34]:[244,200,206]);s.txt7(x0+22,yy,l,[40,30,34]);});}
   for(let i=0;i<VISIT.length;i++)s.fill(84+i*8,y1+10,87+i*8,y1+13,i===DOOR.pi%VISIT.length?[240,230,206]:[110,100,86]);}
 function doorDown(x,y,t){DOOR.eat=false;if(S.introT!==undefined&&t-S.introT<INTRO){S.introT=t-INTRO;}
-  if(DOOR.peep){if(Math.hypot(x-90,y-176)<84||y>200&&y<260){DOOR.pi++;UI.seen.peepnext=true;SFX.click();}else DOOR.peep=false;DOOR.eat=true;return true;}
+  if(DOOR.peep){if(DOOR.override){DOOR.peep=false;DOOR.override=null;DOOR.inside=false;S.knock.done=true;DOOR.eat=true;startTrans('room');return true;}
+    if(Math.hypot(x-90,y-176)<84||y>200&&y<260){DOOR.pi++;UI.seen.peepnext=true;SFX.click();}else DOOR.peep=false;DOOR.eat=true;return true;}
   if(DOOR.mail){if(x>=16&&x<=164&&y>=120&&y<=250){DOOR.pi++;UI.seen.peepnext=true;SFX.tear();}else DOOR.mail=false;DOOR.eat=true;return true;}
-  if(PORTA==='dentro'&&x>=110&&x<=166&&y>=180&&y<=220){DOOR.drag={x0:x,b0:DOOR.bolt};return true;}
-  if(PORTA==='fuori'&&x>=118&&x<=166&&y>=182&&y<=224){DOOR.drag={y0:y};return true;}return false;}
-function doorMove(x,y){if(!DOOR.drag)return;if(PORTA==='dentro'){DOOR.bolt=clamp(DOOR.drag.b0+(DOOR.drag.x0-x)/20,0,1);}else DOOR.ang=clamp((y-DOOR.drag.y0)*2.2,0,55);}
+  if(doorKind()==='dentro'&&x>=110&&x<=166&&y>=180&&y<=220){DOOR.drag={x0:x,b0:DOOR.bolt};return true;}
+  if(doorKind()==='fuori'&&x>=118&&x<=166&&y>=182&&y<=224){DOOR.drag={y0:y};return true;}return false;}
+function doorMove(x,y){if(!DOOR.drag)return;if(doorKind()==='dentro'){DOOR.bolt=clamp(DOOR.drag.b0+(DOOR.drag.x0-x)/20,0,1);}else DOOR.ang=clamp((y-DOOR.drag.y0)*2.2,0,55);}
 function doorUp(x,y,t,tap){if(DOOR.drag){DOOR.drag=null;
-    if(PORTA==='dentro'){if(DOOR.bolt>0.75){DOOR.bolt=1;DOOR.openT=t;UI.seen.door=true;SFX.snap();}else DOOR.bolt=0;return;}
+    if(doorKind()==='dentro'){if(DOOR.bolt>0.75){DOOR.bolt=1;DOOR.openT=t;UI.seen.door=true;SFX.snap();}else DOOR.bolt=0;return;}
     if(DOOR.ang>35){DOOR.openT=t;UI.seen.door=true;SFX.door();}else DOOR.ang=0;return;}
   if(!tap||DOOR.eat)return;
-  if(PORTA==='dentro'&&Math.hypot(x-90,y-118)<14){DOOR.peep=true;UI.seen.peep=true;SFX.click();return;}
-  if(PORTA==='fuori'&&x>=60&&x<=120&&y>=236&&y<=270){DOOR.mail=true;UI.seen.mail=true;SFX.tear();return;}}
+  if(doorKind()==='dentro'&&Math.hypot(x-90,y-118)<14){DOOR.peep=true;UI.seen.peep=true;SFX.click();return;}
+  if(doorKind()==='fuori'&&x>=60&&x<=120&&y>=236&&y<=270){DOOR.mail=true;UI.seen.mail=true;SFX.tear();return;}}
 // ---------- 4. the alarm clock up close ----------
 var CK={alarm:7.5,active:true,spring:0.6,ringT:null,drag:null,keyA:0,rangToday:null,style:(()=>{try{const m=location.search.match(/sveglia=([abc])/i);return m?m[1].toUpperCase():'C';}catch(e){return 'A';}})()};
 let MCLK=null;
