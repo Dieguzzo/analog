@@ -38,7 +38,7 @@ tapRoom=(function(_tr){return function(wx,y){
     if(x>=24&&x<=156&&y>=66&&y<=200){const f=flCur(),i=flIdx();if(!f){FL.ask=true;SFX.click();return;}
       UI.seen.flopen=true;flInsert(f,i,()=>{S.pc='on';PCV.popup=false;PCV.app={n:(f.role||f.l.toUpperCase()),label:f.l,pkg:f.p,cls:f.c,t0:performance.now()/1000};startTrans('pc');});return;}
     FL.open=false;SFX.click();return;}
-  if(S.focus&&S.focus.id==='apps'&&hitRoom(wx,y)==='apps'&&S.life>0){flOpenOverlay();return;}
+  if(S.focus&&S.focus.id==='apps'&&hitRoom(wx,y)==='apps'){flOpenOverlay();return;}
   _tr(wx,y);};})(tapRoom);
 // swipe and hold on the floppy in the room
 cv.addEventListener('pointerdown',e=>{if(S.view==='room'&&FL.open&&!FL.ask&&!FL.ins){const [x,y]=toInt(e);FL.drag=true;if(x>=24&&x<=156&&y>=66&&y<=200&&flCur())FL.fmt={t0:performance.now()/1000};}});

@@ -104,7 +104,7 @@ cv.addEventListener('pointerdown',e=>{if(S.view==='floppy'&&!S.trans){const [x,y
 cv.addEventListener('pointermove',e=>{if(S.view==='floppy'&&!S.trans){const [x,y]=toInt(e);flMove(x,y);}});
 cv.addEventListener('pointerup',e=>{if(S.view==='floppy'&&!S.trans&&P){const [x,y]=toInt(e);const t=performance.now()/1000;if(hitBack(x,y)&&!FL.pick&&!FL.burn)return;flUp(x,y,t,!P.moved&&t-P.t0<0.5);}},true);
 // the shelf: the first tap comes closer, the second opens the box
-{const _tr=tapRoom;tapRoom=function(wx,y){if(S.focus&&S.focus.id==='apps'&&hitRoom(wx,y)==='apps'&&S.life>0){UI.seen.in_apps=true;flLoad();goView('floppy');return;}_tr(wx,y);};}
+{const _tr=tapRoom;tapRoom=function(wx,y){if(S.focus&&S.focus.id==='apps'&&hitRoom(wx,y)==='apps'){UI.seen.in_apps=true;flLoad();goView('floppy');return;}_tr(wx,y);};}
 {const _gb=goBack;goBack=function(){if(S.view==='floppy'&&!S.trans){if(FL.pick){FL.pick=null;return;}if(FL.burn)return;UI.seen.back=true;goRoom(false);return;}_gb();};}
 {const _ht=hintText;hintText=function(t){if(S.view!=='floppy'||S.trans)return _ht(t);const idle=idleFor(t)>12;
   if(FL.pick)return 'Scegli bene, poi per cambiarla dovrai formattarlo';if(FL.burn)return FL.burn.phase==='write'?'Aspetta, non toglierlo':null;

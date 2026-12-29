@@ -81,7 +81,7 @@ cv.addEventListener('pointerup',e=>{if(!P)return;const [x,y]=toInt(e);const t=pe
     else if(tap)tapMusic(x,y,t);
     MS.press=null;}
   P=null;});
-function tapRoom(wx,y){if(S.knock&&!S.knock.done&&y>340){S.knock.done=true;answerKnock();return;}if(S.life<=0&&S.deadReady){S.deadReady=false;S.deadT=0;goView('board');return;}if(S.life<=0)return;const id=hitRoom(wx,y);
+function tapRoom(wx,y){if(S.knock&&!S.knock.done&&y>340){S.knock.done=true;answerKnock();return;}if(S.life<=0&&S.deadReady&&!S.qGone&&y>=272&&y<=360){S.deadReady=false;goView('board');return;}const id=hitRoom(wx,y);if(S.life<=0&&id==='candle'&&!S.focus){SFX.click();goView('board');return;}
   if(S.focus){const t=performance.now()/1000;
     if(S.focus.id==='pc'&&wx>=142&&wx<=162&&y>=214&&y<=236){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';}return;}
     if(S.focus.id==='pc'&&wx>=79&&wx<=158&&y>=139&&y<=211){UI.seen.in_pc=true;goPC();return;}

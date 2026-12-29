@@ -104,7 +104,7 @@ function hgUp(x,y,t,tap){if(!tap)return;
   if(y>=60&&y<=310&&x>=20&&x<=160){hgFlip(t);UI.seen.hgflip=true;}}
 VIEWS.hourglass=(t,o)=>renderHourglass(t,o);
 // tap the hourglass a second time: you pick it up
-{const _tr=tapRoom;tapRoom=function(wx,y){if(S.focus&&S.focus.id==='hourglass'&&hitRoom(wx,y)==='hourglass'&&S.life>0){UI.seen.in_hourglass=true;goView('hourglass');return;}_tr(wx,y);};}
+{const _tr=tapRoom;tapRoom=function(wx,y){if(S.focus&&S.focus.id==='hourglass'&&hitRoom(wx,y)==='hourglass'){UI.seen.in_hourglass=true;goView('hourglass');return;}_tr(wx,y);};}
 {const _gb=goBack;goBack=function(){if(S.view==='hourglass'&&!S.trans){UI.seen.back=true;goRoom(false);return;}_gb();};}
 {const _ht=hintText;hintText=function(t){if(S.view==='hourglass'&&!S.trans){if(!UI.seen.hgmin&&HGL.t0===null)return 'Scegli i minuti qui sotto';if(!UI.seen.hgflip)return 'Tocca la clessidra o gira il telefono per girarla';
     if(HGL.t0!==null&&!HGL.done)return 'Ora puoi tornare, il tempo scorre lo stesso';return idleFor(t)>12?'Tocca la linguetta in basso per tornare':null;}return _ht(t);};}

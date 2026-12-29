@@ -22,7 +22,7 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 
 ### Changed
 - Back is at the bottom left again, written like the hints ("‹ Indietro" on the same dark band); hints sit centred just above it.
-- When the candle goes out you hear a breath, a thread of smoke rises from the wick and the room goes dark: only the window and the computer screen, if it is on, still light things. The question comes after, in the dark.
+- When the candle goes out you hear a breath, a thread of smoke rises from the wick and the room goes dark: only the window and the computer screen, if it is on, still light things. The question comes after, in the dark, stays a few seconds and then leaves you the room: in the dark everything still works (computer, music, floppies, clock). Tap the candle to buy a new one.
 - Softer, plastic sound when you flip the CD cases.
 - Higher contrast for secondary text, "Apri" is the main button of a letter.
 - The back tab is at the bottom left, where the thumb is (on the computer above the clock).

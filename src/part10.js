@@ -48,7 +48,7 @@ function tapPCFull(x,y,t){if((t-(PCV.zT||t))<0.45)return;
 const TH={txt:null,t0:0};
 function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
   if(v==='door'){if(S.introT!==undefined&&t-S.introT<INTRO)return null;if(DOOR.openT!==null)return null;if(PORTA==='fuori'){if(DOOR.mail)return sn.peepnext?'Tocca fuori per chiudere':'Tocca per la prossima';if(!sn.mail)return 'Hai posta, tocca la buca delle lettere';return sn.door?null:'Trascina la maniglia in giù per entrare';}if(DOOR.peep&&DOOR.override)return 'Tocca per tornare alla scrivania';if(DOOR.peep)return sn.peepnext?'Tocca fuori per chiudere':'Tocca per vedere chi altro c\'è';if(!sn.peep)return 'Qualcuno è alla porta, tocca lo spioncino';return sn.door?null:'Chiudi il chiavistello, trascinalo a sinistra';}
-  if(v==='room'){if(S.life<=0)return null;if(S.knock&&!S.knock.done)return 'Bussano alla porta, tocca qui per guardare';
+  if(v==='room'){if(S.life<=0)return S.qGone&&!S.focus?'Al buio funziona tutto. Tocca la candela per comprarne un\'altra':null;if(S.knock&&!S.knock.done)return 'Bussano alla porta, tocca qui per guardare';
     if(!S.focus){if(!sn.room)return 'Scorri per guardarti intorno';if(!sn.focus)return 'Tocca un oggetto per avvicinarti';return null;}
     if(S.focusT<1)return null;const id=S.focus.id;
     if(id==='pc'){if(S.pc==='off')return 'Premi il tasto di accensione';if(S.pc==='boot')return 'Aspetta, si sta accendendo';if(!sn.in_pc)return 'Tocca lo schermo per usarlo';}

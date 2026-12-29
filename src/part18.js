@@ -25,10 +25,14 @@ function smokeFx(out,t){if(S.view!=='room'||S.trans||S.life>0||!S.deadT)return;c
   for(let n=0;n<70;n++){const age=p-n*0.05;if(age<0||age>3.4)continue;const h=age*15,x=Math.round(x0+Math.sin(age*2.3+n*0.13)*(1+h*0.12)+h*0.08),y=Math.round(y0-1-h);
     const a=0.85*(1-age/3.4)*clamp(age*4,0,1);if(x<0||x>=W||y<0||bay(x,y)>a*1.6)continue;const j=(y*W+x)*3;out[j]=out[j]*(1-a)+176*a;out[j+1]=out[j+1]*(1-a)+170*a;out[j+2]=out[j+2]*(1-a)+164*a;}}
 // the question no longer blacks the screen out: it comes in the dark, after the smoke
-function questionFx(out,t){if(S.view!=='room'||S.life>0||!S.deadT)return;smokeFx(out,t);const p0=t-S.deadT-2.6;if(p0<0)return;
-  const bk=clamp(p0/0.8,0,1)*0.8;for(let y=272;y<360;y++){const e=Math.min(y-272,360-y),k=clamp(e/16,0,1)*bk;for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.2;out[j+1]*=0.2;out[j+2]*=0.2;}}
-  const s=new RGB(W,H,out),c=[238,226,198];let n=Math.floor(p0*16),done=true;
+// it shows once, then it leaves you the room: in the dark everything still works
+{const _ul=uiTick;uiTick=function(t){_ul(t);if(S.life>0){S.qGone=false;S.qEnd=0;}};}
+function questionFx(out,t){if(S.view!=='room'||S.life>0||!S.deadT)return;smokeFx(out,t);if(S.qGone)return;const p0=t-S.deadT-2.6;if(p0<0)return;
+  const tot=QUESTION.join('').length/16,fade=S.qEnd&&t>S.qEnd?clamp(1-(t-S.qEnd)/1.2,0,1):1;if(fade<=0){S.qGone=true;S.deadReady=false;return;}
+  if(!S.qEnd&&p0>tot+7)S.qEnd=t;
+  const bk=clamp(p0/0.8,0,1)*0.8*fade;for(let y=272;y<360;y++){const e=Math.min(y-272,360-y),k=clamp(e/16,0,1)*bk;for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.2;out[j+1]*=0.2;out[j+2]*=0.2;}}
+  const s=new RGB(W,H,out),c=[238,226,198].map((v,i)=>v*fade+[12,10,14][i]*(1-fade));let n=Math.floor(p0*16),done=true;
   QUESTION.forEach((l,i)=>{const show=l.slice(0,Math.max(0,n));if(n<l.length)done=false;const y=286+i*14,x=Math.round(90-tw7(l)/2);s.txt7(x,y,show,c);
     if(n>=0&&n<l.length&&Math.floor(t*3)%2)s.fill(x+tw7(show)+1,y,x+tw7(show)+4,y+6,c);n-=l.length;});
-  if(done){const q=p0-QUESTION.join('').length/16;if(q>1.5){const a=clamp((q-1.5)/0.8,0,1)*(0.55+0.45*Math.cos((q-1.5)*2.2)),c2=[214,180,96],l='Candela nuova, 2,99 al mese';
+  if(done){const q=p0-QUESTION.join('').length/16;if(q>1.5){const a=fade*clamp((q-1.5)/0.8,0,1)*(0.55+0.45*Math.cos((q-1.5)*2.2)),c2=[214,180,96],l='Candela nuova, 2,99 al mese';
     glyphs7(l,(px,py)=>{const j=(py*W+px)*3;out[j]=out[j]*(1-a)+c2[0]*a;out[j+1]=out[j+1]*(1-a)+c2[1]*a;out[j+2]=out[j+2]*(1-a)+c2[2]*a;},Math.round(90-tw7(l)/2),340);S.deadReady=true;}}}
