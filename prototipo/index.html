@@ -6,6 +6,7 @@
 #c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #hi{position:fixed;display:none;pointer-events:none}</style></head>
 <body><canvas id="c" width="180" height="390"></canvas><canvas id="hi"></canvas><script>
+const LS=(k,d)=>{try{const v=localStorage.getItem('analog.'+k);return v===null?d:v;}catch(e){return d;}};
 'use strict';
 const W=180,H=390,RW_=300;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -54,7 +55,7 @@ function litInto(map,lights,amb,out,ox=0,oy=0,ow=W){ // out: Float32 RGB with wi
    let lv=Math.floor(L*4.2+map.o[i]*0.9+bay(x+ox,y+oy));lv=clamp(lv,0,5);if(L*4.2<0.25)lv=0;const c=RW[m][lv];out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
 const PROPIC_PAPA="data:image/jpeg;base64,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";
 const VOL=(()=>{try{const m=location.search.match(/volumi=(piatti|rilievo|avanti|davanti)/);return m?m[1]:'avanti';}catch(e){return 'avanti';}})();
-const PIANTA=(()=>{try{const m=location.search.match(/pianta=(vecchia|viva|media|folta)/);return m?m[1]:'viva';}catch(e){return 'viva';}})();
+const PIANTA=(()=>{try{const m=location.search.match(/pianta=(vecchia|viva|media|folta)/);return m?m[1]:LS('pianta','viva');}catch(e){return 'viva';}})();
 // ---------- old OS (palette C) ----------
 const PW={desk:[34,88,90],face:[178,168,146],hi:[232,222,196],sh:[106,96,82],dk:[30,24,26],t1:[44,44,96],t2:[92,84,130],tt:[240,230,206],tx:[34,28,30],ic1:[226,186,80],ic2:[96,150,80],ic3:[196,70,52],ic4:[70,110,160]};
 class RGB{constructor(w,h,b){this.w=w;this.h=h;this.d=b||new Float32Array(w*h*3);}
@@ -400,10 +401,10 @@ function moonFx(P,t,PB){const {x:cx,y:cy,r}=MOON,glass=(X,Y)=>room.m[Y*RW_+X]===
 // real weather (open-meteo, no key): cloud cover moves the cloud amount, rain and snow fall behind the glass, fog veils it. ?meteo=sereno|nuvoloso|pioggia|neve|nebbia to force it
 const WX={code:2,cover:40,thrAdd:0.0,kind:'nuvole',grey:0};
 (function(){const set=(code,cover)=>{WX.code=code;WX.cover=cover;WX.thrAdd=0.2-cover/100*0.32;WX.kind=[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code)?'pioggia':[71,73,75,77,85,86].includes(code)?'neve':[45,48].includes(code)?'nebbia':'nuvole';WX.rain=[51,53,55,56,57].includes(code)?0.25:[61,66,80].includes(code)?0.45:[63,81].includes(code)?0.7:[65,67,82,95,96,99].includes(code)?1:0;WX.storm=code>=95;WX.grey=WX.kind!=='nuvole'?(WX.rain?0.55+WX.rain*0.45:1):Math.max(0,(cover-60)/40)*0.6;try{if(typeof room!=='undefined'&&room)prepRoom(true);}catch(e){}};
-  let force=null;try{const m=location.search.match(/meteo=(sereno|nuvoloso|pioggerella|pioggia|forte|temporale|neve|nebbia)/);force=m&&m[1];}catch(e){}
+  let force=null;try{const m=location.search.match(/meteo=(sereno|nuvoloso|pioggerella|pioggia|forte|temporale|neve|nebbia)/);force=(m&&m[1])||(LS('meteo','vero')!=='vero'?LS('meteo','vero'):null);}catch(e){}
   if(force){set({sereno:0,nuvoloso:3,pioggerella:53,pioggia:63,forte:65,temporale:95,neve:73,nebbia:45}[force],{sereno:5,nuvoloso:85,pioggerella:80,pioggia:95,forte:100,temporale:100,neve:90,nebbia:100}[force]);return;}
   set(2,40);const go=(lat,lon)=>{try{fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=weather_code,cloud_cover,temperature_2m').then(r=>r.json()).then(j=>{if(j&&j.current){WX.temp=j.current.temperature_2m;set(j.current.weather_code,j.current.cloud_cover);}}).catch(()=>{});}catch(e){}};
-  go(45.4642,9.19);try{if(window.AnalogAndroid){const l=AnalogAndroid.lastLocation();if(l){const [la,lo]=l.split(',');go(+la,+lo);}}else if(navigator.geolocation&&location.protocol==='https:')navigator.geolocation.getCurrentPosition(p=>go(p.coords.latitude,p.coords.longitude),()=>{},{timeout:8000,maximumAge:3600000});}catch(e){}})();
+  go(45.4642,9.19);try{if(window.AnalogAndroid){const l=AnalogAndroid.lastLocation();if(l){const [la,lo,city]=l.split(',');if(city)WX.place=city;go(+la,+lo);}}else if(navigator.geolocation&&location.protocol==='https:')navigator.geolocation.getCurrentPosition(p=>go(p.coords.latitude,p.coords.longitude),()=>{},{timeout:8000,maximumAge:3600000});}catch(e){}})();
 // raindrops on the glass, pixel-art style: each drop is a tiny lens, a bright pixel where the light hits (top, toward the moon or sky),
 // a lighter body (it refracts the sky) and a dark rim at the bottom. They grow, sit, and some merge and run down leaving a dotted trail
 const DSH=[[[0,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[0,1],[1,1],[0,2],[1,2]],[[0,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1],[0,2]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,-1],[1,-1],[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[2,1],[0,2],[1,2]]];
@@ -634,8 +635,8 @@ function prepPC(){const r=new M(W,H); // the same monitor as in the room, 1.7 ti
   r.rect(59,222,121,247,10);r.ocol(59,225,247,1);r.ocol(121,225,247,-1);r.box(42,247,138,256,10);}
   r.rect(8,276,172,316,13);r.orow(8,172,316,-2);for(let row=0;row<4;row++)for(let x=12+row*2;x<166;x+=7){r.rect(x,280+row*9,x+5,285+row*9,13);r.orow(x,x+5,280+row*9,1);r.orow(x,x+5,285+row*9,-1);}
   const out=new Float32Array(W*H*3);litInto(r,[[200,180,1.0,80],[90,140,0.55,70]],0.08,out);MPC={map:r,base:out};}
-function tbar7(s,x0,y0,x1,title){for(let x=x0;x<=x1;x++){const t=(x-x0)/Math.max(1,x1-x0);const c=PW.t1.map((v,i)=>v*(1-t)+PW.t2[i]*t);for(let y=y0;y<=y0+10;y++)s.p(x,y,c);}
-  s.txt7(x0+3,y0+2,title,PW.tt);s.bevel(x1-10,y0+1,x1-1,y0+9);for(let i=0;i<5;i++){s.p(x1-8+i,y0+3+i,PW.tx);s.p(x1-4-i,y0+3+i,PW.tx);}}
+function tbar7(s,x0,y0,x1,title){for(let x=x0;x<=x1;x++){const t=(x-x0)/Math.max(1,x1-x0);const c=PW.t1.map((v,i)=>v*(1-t)+PW.t2[i]*t);for(let y=y0;y<=y0+11;y++)s.p(x,y,c);}
+  s.txt7(x0+3,y0+2,title,PW.tt);s.bevel(x1-12,y0+1,x1-1,y0+10);for(let i=0;i<5;i++){s.p(x1-9+i,y0+3+i,PW.tx);s.p(x1-5-i,y0+3+i,PW.tx);s.p(x1-8+i,y0+3+i,PW.tx);s.p(x1-4-i,y0+3+i,PW.tx);}}
 function drawOSBig(t){const s=new RGB(PCS.w,PCS.h);
   if(S.pc==='boot'){const small=pcScreen(t,false),p=bootP(t);if(p<2.2&&S.pc==='boot'){s.fill(0,0,PCS.w-1,PCS.h-1,[8,8,10]);const L=['Analog '+(typeof APPVER==='function'?APPVER():''),'Memoria 640K ... OK','Disco C: ... OK','Avvio Analog OS'],n=Math.min(L.length,Math.floor((p-0.15)/0.45)+1);
       for(let i=0;i<n;i++)s.txt7(6,8+i*12,L[i],[190,190,180]);if(Math.floor(t*3)%2)s.fill(6,8+n*12,10,14+n*12,[190,190,180]);return s;}}
@@ -694,7 +695,7 @@ function doorLogo(s,t){
   else {logoBlit(s,LOGO_C[0],LOGO_C[1]+1,[40,34,34],t,false,1,[40,34,34]);}}
 function logoBlit(s,cx,cy,col,t,lit,k,lcol){const L=new RGB(48,16),KEY=[1,2,3];L.fill(0,0,47,15,KEY);drawLogo(L,Math.floor(24-logoW()/2),7,col,t,lit,lcol);
   const x0=Math.round(cx-24*k),y0=Math.round(cy-10*k);for(let y=0;y<16;y++)for(let x=0;x<48;x++){const j=(y*48+x)*3;if(L.d[j]===1&&L.d[j+1]===2&&L.d[j+2]===3)continue;s.fill(x0+x*k,y0+y*k,x0+x*k+k-1,y0+y*k+k-1,[L.d[j],L.d[j+1],L.d[j+2]]);}}
-const PORTA=(()=>{try{const m=location.search.match(/porta=(dentro|fuori)/);return m?m[1]:'fuori';}catch(e){return 'fuori';}})();
+const PORTA=(()=>{try{const m=location.search.match(/porta=(dentro|fuori)/);return m?m[1]:LS('porta','fuori');}catch(e){return 'fuori';}})();
 const TARGA=(()=>{try{const m=location.search.match(/targa=(scura|ottone|incisa|cartellino)/);return m?m[1]:'incisa';}catch(e){return 'incisa';}})();
 const LOGO_C=[90,87],INTRO=5.0,ENTRY=(()=>{try{const m=location.search.match(/ingresso=(prospettiva|prosp_dither|prosp_buio|prosp_misto|porta|spiraglio|spioncino|1bit)/);return m?m[1]:'prosp_misto';}catch(e){return 'prosp_misto';}})(); // centre of the logo on the plate
 // the person behind the door is drawn like a photo (soft light, real proportions) and then given the same pixel treatment as the album covers
@@ -1073,7 +1074,7 @@ function drawOSFull(t){const s=new RGB(W,H);s.fill(0,0,W-1,H-1,PW.desk);
     if(i<5)for(let x=x0+8;x<x1-8;x+=2)s.p(x,ry+PCF.rowH-2,PW.face);});
   // taskbar
   const ty=PCF.task;s.fill(0,ty,W-1,H-1,PW.face);for(let x=0;x<W;x++)s.p(x,ty,PW.hi);s.bevel(2,ty+2,46,H-2,PCV.start);
-  [[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>s.fill(9+dx*2,ty+12+dy*2,10+dx*2,ty+13+dy*2,c));s.txt7(16,ty+4,'Start',PW.tx);if(UPD.avail&&Math.floor(t*2)%2)s.fill(42,ty+4,44,ty+6,PW.ic3);
+  [[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>{const bx=24-((6+3+tw7('Start'))>>1)+2;s.fill(bx+dx*2,ty+11+dy*2,bx+1+dx*2,ty+12+dy*2,c);});s.txt7(24-((6+3+tw7('Start'))>>1)+9,ty+4,'Start',PW.tx);if(UPD.avail&&Math.floor(t*2)%2)s.fill(42,ty+4,44,ty+6,PW.ic3);
   const d=new Date();s.bevel(W-34,ty+2,W-3,H-2,true);s.txt7(W-30,ty+4,String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),PW.tx);
   // candle level in the tray (show, don't tell)
   s.fill(W-44,ty+5,W-40,ty+12,[120,110,96]);s.fill(W-44,ty+12-Math.round(7*S.life),W-40,ty+12,[236,226,196]);s.p(W-42,ty+3,[255,200,90]);
@@ -1087,6 +1088,8 @@ function drawOSFull(t){const s=new RGB(W,H);s.fill(0,0,W-1,H-1,PW.desk);
     s.fill(px0+10,py0+20,px0+21,py0+31,PW.ic3);s.fill(px0+15,py0+22,px0+16,py0+27,PW.hi);s.fill(px0+15,py0+29,px0+16,py0+30,PW.hi);
     s.txt7(px0+30,py0+20,'Il tuo attrito',PW.tx);s.txt7(px0+30,py0+31,'scade tra '+(S.life<0.3?'1 giorno':'3 giorni'),PW.tx);
     s.bevel(px0+10,py1-26,px0+70,py1-8);s.txt7(px0+40-tw7('Rinnova')/2,py1-21,'Rinnova',PW.tx);s.bevel(px1-70,py1-26,px1-10,py1-8);s.txt7(px1-40-tw7('Più tardi')/2,py1-21,'Più tardi',PW.tx);}
+  if(PCV.settings)drawSettings(s,t);
+  if(PCV.upd)drawUpd(s,t);
   if(PCV.start)drawStart(s,t);
   return s;}
 function renderPCFull(t,out){if(PCV.zT===null)PCV.zT=t;const F=drawOSFull(t).d,p=ease((t-PCV.zT)/0.45);
@@ -1096,7 +1099,9 @@ function renderPCFull(t,out){if(PCV.zT===null)PCV.zT=t;const F=drawOSFull(t).d,p
 function tapPCFull(x,y,t){if((t-(PCV.zT||t))<0.45)return;
   if(PCV.start){tapStart(x,y,t);return;}
   if(y>=PCF.task&&x<=48){PCV.start=true;UI.seen.start=true;SFX.click();if(ANDROID&&(!UPD.lastCheck||t-UPD.lastCheck>60)){UPD.lastCheck=t;try{AnalogAndroid.checkUpdate();}catch(e){}}return;}
-  if(PCV.app){if(t-PCV.app.t0>=2.4&&x>=160&&y>=22&&y<=38){PCV.app=null;SFX.click();}return;}
+  if(PCV.upd){tapUpd(x,y,t);return;}
+  if(PCV.settings){tapSettings(x,y,t);return;}
+  if(PCV.app){if(t-PCV.app.t0>=2.4&&x>=140&&y>=16&&y<=46){PCV.app=null;SFX.click();}return;}
   if(PCV.popup){if(y>=194&&y<=214){if(x>=24&&x<=84){renew();PCV.popup=false;SFX.click();}else if(x>=96&&x<=156){PCV.popup=false;SFX.click();}}return;}
   const [x0,y0,x1,y1]=PCF.win;if(x>=x0&&x<=x1&&y>=PCF.row0&&y<PCF.row0+APPS.length*PCF.rowH){const i=Math.floor((y-PCF.row0)/PCF.rowH);PCV.app={n:APPS[i],t0:t};UI.seen.pcapp=true;SFX.click();}}
 // ---------- text hints: one short line at the bottom that breathes, only until you have done it ----------
@@ -1129,10 +1134,10 @@ function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
 function wrap7(txt,w){const out=[];let line='';for(const word of txt.split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)>w&&line){out.push(line);line=word;}else line=tr;}if(line)out.push(line);return out;}
 function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t;}if(!TH.txt)return;
   const a=clamp((t-TH.t0-0.5)/0.5,0,1);if(a<=0)return;const breath=0.6+0.4*(0.5+0.5*Math.cos((t-TH.t0-0.5)*2.2));
-  const mb=S.view==='pc'&&S.pc==='on'?17:0,knockShake=S.view==='room'&&S.knock&&!S.knock.done&&((t-S.knock.t0)%2.6)<0.6?1:0,lines=wrap7(TH.txt,160),y0=H-mb-lines.length*11-7;
+  const mb=S.view==='pc'&&S.pc==='on'?17:0,knockShake=S.view==='room'&&S.knock&&!S.knock.done&&((t-S.knock.t0)%2.6)<0.6?1:0,lines=wrap7(TH.txt,S.view==='pc'?160:96),y0=H-mb-lines.length*11-7;
   for(let y=y0-12;y<H-mb;y++){const k=clamp((y-(y0-12))/14,0,1)*0.85*a;for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.22;out[j+1]*=0.22;out[j+2]*=0.22;}}
   const al=a*breath,c=[246,236,210];
-  lines.forEach((l,i)=>{const lx=Math.round(90-tw7(l)/2),ly=y0+i*11;glyphs7(l,(px,py)=>{if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+c[0]*al;out[j+1]=out[j+1]*(1-al)+c[1]*al;out[j+2]=out[j+2]*(1-al)+c[2]*al;},lx,ly);});}
+  lines.forEach((l,i)=>{const lx=Math.round((S.view==='pc'?90:100)-tw7(l)/2),ly=y0+i*11;glyphs7(l,(px,py)=>{if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+c[0]*al;out[j+1]=out[j+1]*(1-al)+c[1]*al;out[j+2]=out[j+2]*(1-al)+c[2]*al;},lx,ly);});}
 function uiTick(t){if(S.view!=='pc'){PCV.zT=null;PCV.start=false;}if(!PCV.start||S.view!=='pc')placeQ(false);
   // someone knocks at the door: the first time after half a minute in the room, then again every few minutes
   if(S.view==='room'&&!S.trans&&S.life>0){if(S.roomSince===undefined)S.roomSince=t;
@@ -1210,7 +1215,7 @@ window.analogNotifsChanged=()=>notiRefresh();
 window.analogCall=who=>{const t=performance.now()/1000;S.knock={t0:t,done:false,who:who||'Qualcuno'};if(S.view!=='room'){knockSound();buzz([30,90,30,90,30]);}};
 if(ANDROID){setTimeout(notiRefresh,800);setInterval(notiRefresh,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)notiRefresh();});}
 // text wrapped to a width, in the 7 px font
-function wrap7(str,w,max){const out=[];let line='';for(const word of String(str||'').replace(/\s+/g,' ').split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)<=w)line=tr;else{if(line)out.push(line);line=word;while(tw7(line)>w){let k=line.length-1;while(k>1&&tw7(line.slice(0,k))>w)k--;out.push(line.slice(0,k));line=line.slice(k);}}if(out.length>=max)break;}if(line&&out.length<max)out.push(line);
+function wrap7(str,w,max){max=max||99;const out=[];let line='';for(const word of String(str||'').replace(/\s+/g,' ').split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)<=w)line=tr;else{if(line)out.push(line);line=word;while(tw7(line)>w){let k=line.length-1;while(k>1&&tw7(line.slice(0,k))>w)k--;out.push(line.slice(0,k));line=line.slice(k);}}if(out.length>=max)break;}if(line&&out.length<max)out.push(line);
   if(out.length===max&&tw7(out[max-1])>w-8)out[max-1]=out[max-1].slice(0,-2)+'…';return out;}
 // one letter: white paper, the app as the letterhead, who writes, the text, when; "Apri" at the bottom opens it, a tap elsewhere shows the next
 function drawLetter(s,t){const x0=16,y0=110,x1=164,y1=262;s.dim(x0+3,y0+3,x1+3,y1+3,0.5);
@@ -1256,8 +1261,8 @@ function goBack(){if(S.trans)return;
   if(MS.open!==null){closeCase();return;}
   if(MS.front!==null){MS.front=null;return;}
   UI.seen.back=true;goRoom(false);}
-const backVisible=()=>!S.trans&&S.view!=='door'&&(S.view!=='room'||!!S.focus);
-const hitBack=(x,y)=>backVisible()&&x>=58&&x<=122&&y<=24+SAFE;
+var backVisible=()=>!S.trans&&S.view!=='door'&&(S.view!=='room'||!!S.focus);
+var hitBack=(x,y)=>backVisible()&&x>=58&&x<=122&&y<=24+SAFE;
 // ---------- UI layer: back tab, touch ripple, ghost hand hints, glints ----------
 const UI={rip:[],t0:performance.now()/1000,seen:{room:false,pile:false,front:false,press:false,disc:false,power:false,door:false,clock:false,board:false},btn:null,hintT:{}};
 function backTab(out){const s=new RGB(W,H,out),o=SAFE;s.bevel(70,2+o,110,15+o);const c=PW.tx;for(let i=0;i<4;i++){s.p(90-i,6+o+i,c);s.p(90+i,6+o+i,c);s.p(90-i,7+o+i,c);s.p(90+i,7+o+i,c);}}
@@ -1306,6 +1311,7 @@ cv.addEventListener('pointerup',e=>{if(!P)return;const [x,y]=toInt(e);const t=pe
   else if(S.view==='door'){doorUp(x,y,t,tap);}
   else if(S.view==='clock'&&!S.trans){clockUp(x,y,t,tap);}
   else if(S.view==='board'&&!S.trans){boardUp(x,y,t,tap);}
+  else if(S.view==='hourglass'&&!S.trans){hgUp(x,y,t,tap);}
   else if(S.view==='music'&&!S.trans){
     if(MS.mode==='drag'){if(Math.hypot(x-DM.cx,y-DM.cy)<50){MS.inDisc=MS.disc.a;MS.disc=null;MS.lid=false;PL.track=0;PL.el=0;UI.seen.disc=true;closeCase();SFX.snap();SFX.spin();ritual('cd');play(true);}else if(!P.moved&&!MS.disc.puffed){MS.disc.drag=false;MS.mode='open';askMic();blowDust(t);}else{if(MS.disc){MS.disc.drag=false;MS.mode='open';}}}
     else if(MS.press&&!MS.win&&t-MS.press.t<0.5&&tap){MS.press=null;openCase();UI.seen.front=true;}
@@ -1363,7 +1369,7 @@ function frame(){const t=performance.now()/1000,dt=Math.min(0.05,t-last);last=t;
   const target=(!reduce&&MS.mode!=='drag'&&MS.front===null)?S.tilt*3:0;MS.slide+=(target-MS.slide)*Math.min(1,dt*4);
   checkPress(t);
   if(S.trans)renderTrans(t,BUF);else VIEWS[S.view](t,BUF);
-  flareFx(BUF,t);puffFx(BUF,t);questionFx(BUF,t);glints(BUF,t);hints(BUF,t);if(backVisible())backTab(BUF);hintFx(BUF,t);ripples(BUF,t);uiTick(t);try{ambTick(t);}catch(e){}
+  flareFx(BUF,t);puffFx(BUF,t);questionFx(BUF,t);glints(BUF,t);hints(BUF,t);if(backVisible())backTab(BUF);hintFx(BUF,t);try{handFx(BUF,t);}catch(e){}ripples(BUF,t);uiTick(t);try{ambTick(t);}catch(e){}
   if(S.view!=='music'||!MS.win)hideHi();
   for(let i=0,j=0;i<W*H;i++,j+=3){PX[i*4]=BUF[j];PX[i*4+1]=BUF[j+1];PX[i*4+2]=BUF[j+2];PX[i*4+3]=255;}
   ctx.putImageData(IMG,0,0);requestAnimationFrame(frame);}
@@ -1374,4 +1380,227 @@ function fit(){const k=Math.min(innerHeight/H,innerWidth/W);cv.style.width=(W*k)
 addEventListener("resize",fit);fit();setTimeout(fit,600);setTimeout(fit,2000);
 prepRoom(true);prepMusic();prepSpot();requestAnimationFrame(frame);
 window.__S=S;window.DOOR=DOOR;window.ritual=ritual;window.UI=UI;window.blowDust=blowDust;window.openCase=openCase;window.prepRoom=prepRoom;window.__MS=MS;window.__PL=PL;window.__PCV=PCV;
+
+// =====================================================================
+// part 11. Usability pass after the first real test on the phone
+// settings, back tab at the thumb, hints that come back, context lines,
+// the hourglass up close, the shop, the update window
+// =====================================================================
+
+// ---------- settings, kept on the phone (localStorage) ----------
+const SET={sound:LS('sound','1')==='1',calm:LS('calm','0')==='1'};
+function setLS(k,v){try{localStorage.setItem('analog.'+k,String(v));}catch(e){}}
+function applySound(){try{if(!AC)return;if(SET.sound){if(AC.state==='suspended')AC.resume();}else AC.suspend();}catch(e){}}
+{const _u=unlockAudio;unlockAudio=function(){_u();applySound();};}
+if(!SET.calm&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&LS('calm',null)===null)SET.calm=true;
+
+// ---------- back tab where the thumb is: bottom left (on the computer, above the clock of the taskbar) ----------
+function backRect(){return S.view==='pc'&&S.pc==='on'?[140,352,177,372]:[2,356,38,388];}
+backTab=function(out){const s=new RGB(W,H,out),[x0,y0,x1,y1]=backRect();s.dim(x0+2,y0+2,x1+2,y1+2,0.45);s.bevel(x0,y0,x1,y1);
+  const cx=(x0+x1)>>1,cy=(y0+y1)>>1,c=PW.tx;for(let i=0;i<5;i++){s.p(cx-2+i,cy-i,c);s.p(cx-1+i,cy-i,c);s.p(cx-2+i,cy+i,c);s.p(cx-1+i,cy+i,c);}};
+hitBack=(x,y)=>{if(!backVisible())return false;const [x0,y0,x1,y1]=backRect();return x>=x0-6&&x<=x1+6&&y>=y0-8&&y<=H;};
+
+// ---------- who touched last, for hints that come back after a while ----------
+S.lastIn=0;addEventListener('pointerdown',()=>{S.lastIn=performance.now()/1000;},true);
+const idleFor=t=>t-(S.lastIn||0);
+
+// ---------- one line of context when you look at something ----------
+const MOONNAME=['luna nuova','luna crescente','primo quarto','luna gibbosa crescente','luna piena','luna gibbosa calante','ultimo quarto','luna calante'];
+function weatherLine(){const k=WX.kind,c=WX.cover,r=WX.rain||0;
+  const w=k==='pioggia'?(WX.storm?'Temporale':r<0.3?'Pioggerella':r>0.9?'Pioggia forte':'Pioggia'):k==='neve'?'Neve':k==='nebbia'?'Nebbia':c<25?'Sereno':c<70?'Poco nuvoloso':'Nuvoloso';
+  return w+(WX.temp!==undefined?', '+Math.round(WX.temp)+' gradi':'')+' a '+(WX.place||'Milano');}
+function describe(id){const pct=Math.round(S.life*100);
+  if(id==='window'){const m=isNight()&&WX.grey<0.9?', '+MOONNAME[Math.round(moonPhase()*8)%8]:'';return weatherLine()+m;}
+  if(id==='candle')return S.life>0?'La candela, ne resta il '+pct+'%. Si consuma ogni volta che fai qualcosa':'La candela è finita';
+  if(id==='clock'){const h=Math.floor(CK.alarm),m=Math.round((CK.alarm-h)*60)%60;return CK.active?'Sveglia alle '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'):'Sveglia spenta';}
+  if(id==='pc')return S.pc==='on'?'Il computer, da qui apri le app':'Il computer è spento';
+  if(id==='board')return "Il negozio dell'attrito";
+  if(id==='hourglass'){if(HGL.t0!==null&&!HGL.done){const r=Math.max(0,HGL.dur-(performance.now()/1000-HGL.t0));return 'Mancano '+mmss(r);}return 'Un timer vero, toccala per prenderla';}
+  if(id==='apps')return 'Le cartucce, ognuna apre un\'app';
+  return null;}
+const mmss=s=>{s=Math.ceil(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+
+// hintText again, with three changes: the back tab is at the bottom, after 12 s without touching the next step comes back,
+// and when you look at an object the line tells you something true about it
+{const _h=hintText;hintText=function(t){const keep=UI.seen;if(idleFor(t)>12&&!S.trans&&S.view!=='door')UI.seen=new Proxy(keep,{get:(o,k)=>k==='back'||k==='room'||k==='focus'?o[k]:false});
+  let r;try{r=_h(t);}finally{UI.seen=keep;}
+  if(r)r=r.replace('la linguetta in alto','la linguetta in basso');
+  if(S.view==='room'&&S.focus&&S.focusT>=1&&!S.trans){const d=describe(S.focus.id);if(d&&(!r||r.indexOf('linguetta')>=0))r=d;}
+  if(S.view==='music'&&MS.mode==='open'&&MS.disc&&r&&r.indexOf('Soffia')===0)r='Il CD è impolverato, soffia sul telefono o strofinalo col dito';
+  return r;};}
+
+// the hand shows the gesture of the line that is on screen
+function handFx(out,t){if(S.trans||!TH.txt)return;const a=clamp((t-TH.t0-0.8)/0.4,0,1)*0.75;if(a<=0)return;const h=TH.txt,cam=Math.round(S.camX||0);
+  const tap=(x,y)=>{const p=(t%1.4)/1.4;ghost(out,x,y+(p<0.3?2:0),a);if(p<0.45){const s=new RGB(W,H,out),rad=2+p*14;for(let k=0;k<16;k++){const an=k/16*6.283;s.p(x+3+Math.cos(an)*rad,y+Math.sin(an)*rad,[240,232,206]);}}};
+  const drag=(x0,y0,x1,y1)=>{const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,x0+(x1-x0)*q,y0+(y1-y0)*q,a*(p<0.85?1:0.3));};
+  if(h.indexOf('linguetta in basso')>=0){const [x0,y0,x1,y1]=backRect();tap((x0+x1)/2-2,(y0+y1)/2-2);return;}
+  if(S.view==='room'){if(S.focus)return;if(h.indexOf('Scorri per guardarti')===0)drag(130,300,60,300);else if(h.indexOf('Tocca un oggetto')===0)tap(118-cam,180);return;}
+  if(S.view==='music'){if(h.indexOf('impolverato')>=0){const p=(t%1.2)/1.2;ghost(out,86+Math.sin(p*12.6)*8,254,a);}
+    else if(h.indexOf('Sotto il lettore')===0)tap(48,134);
+    else if(h.indexOf('Trascina il CD')===0&&UI.seen.disc)drag(90,262,DM.cx,DM.cy+4);return;}
+  if(S.view==='pc'&&S.pc==='on'&&!PCV.app&&!PCV.start){if(h.indexOf("Tocca un'app")===0)tap(40,PCF.row0+14);else if(h.indexOf('Da Start')===0)tap(20,378);}
+}
+
+// ---------- the hourglass up close: a real timer ----------
+// choose the minutes, tap it (or turn the phone upside down) to turn it; the sand really falls, the time is written on the glass,
+// at the end the phone vibrates. On Android the system timer is set too, so it rings even with the screen off.
+const HGP=[1,3,5,10,25];HGL.flipT=-9;HGL.from=0;HGL.mins=5;HGL.dur=300;HGL.sys=false;
+function hgProgress(t){if(HGL.t0===null)return 0;return clamp(HGL.from+(t-HGL.t0)/HGL.dur,0,1);}
+function hgFlip(t){const p=HGL.t0===null||HGL.done?1:hgProgress(t);HGL.from=1-p;HGL.t0=t;HGL.done=false;HGL.flipT=t;HGL.sys=false;SFX.tick();buzz(15);ritual('hourglass');
+  if(ANDROID){try{AnalogAndroid.setTimer(Math.round((1-HGL.from)*HGL.dur));HGL.sys=true;}catch(e){}}}
+// keep the room overlay in step: it reads HGL.t0/dur as a plain timer
+{const _o=hourglassOverlay;hourglassOverlay=function(t,P){if(HGL.t0===null)return;const dy=ROOM.vdy||0,save=HGL.t0;HGL.t0=save-HGL.from*HGL.dur;
+  _o(t,(x,y,c)=>P(x,y+dy,c));HGL.t0=save;};}
+{const _ot=orientTick;orientTick=function(beta){const was=SENS.faceDown;const down=Math.abs(beta)>150;
+  if(!down&&was&&performance.now()/1000-SENS.downT>0.4){SENS.faceDown=false;hgFlip(performance.now()/1000);return;}_ot(beta);if(SENS.faceDown!==was&&!down)SENS.faceDown=false;};}
+function hgW(y){ // half width of the glass at height y (bulbs from 84 to 288, neck at 186)
+  const top=Math.max(0,1-((y-132)/50)**2),bot=Math.max(0,1-((y-240)/50)**2);return Math.max(2.2,Math.max(Math.sqrt(top),Math.sqrt(bot))*44);}
+function renderHourglass(t,out){const s=new RGB(W,H,out);
+  for(let y=0;y<H;y++){const k=y/H;for(let x=0;x<W;x++){const v=bay(x,y)*6,j=(y*W+x)*3;out[j]=24+30*k+v;out[j+1]=18+22*k+v;out[j+2]=16+14*k+v;}}
+  for(let y=312;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3,g=((x*7+(y>>1)*13)%23)<2?-8:0;out[j]=86+g+bay(x,y)*8;out[j+1]=58+g;out[j+2]=40+g;}
+  for(let x=0;x<W;x++){const j=(312*W+x)*3;out[j]=140;out[j+1]=100;out[j+2]=70;}
+  const p=hgProgress(t),run=HGL.t0!==null&&!HGL.done,ft=clamp((t-HGL.flipT)/0.55,0,1),ang=ft<1?(1-ease(ft))*Math.PI:0;
+  const tilt=SET.calm?0:clamp((S.tilt||0)*0.25,-0.18,0.18);
+  // draw upright into a scratch buffer, then rotate around the centre (turning) and tilt a little with the phone
+  const B=new Float32Array(W*H*3).fill(-1),b=new RGB(W,H,B),sand=[226,190,120],sandD=[190,150,88],glass=[160,190,200];
+  for(const [y0,y1] of [[70,83],[289,302]]){b.fill(28,y0,152,y1,[120,78,46]);b.fill(28,y0,152,y0+1,[176,124,80]);b.fill(28,y1-1,152,y1,[78,48,28]);for(let x=30;x<151;x+=9)b.p(x,y0+6,[98,62,36]);}
+  for(const x of [34,146])for(let y=84;y<=288;y++){b.p(x,y,[150,102,62]);b.p(x+1,y,[120,78,46]);b.p(x+2,y,[92,58,34]);}
+  for(let y=84;y<=288;y++){const w=hgW(y);for(let x=Math.round(90-w);x<=Math.round(90+w);x++){const e=Math.abs(x-90)>w-1.2;b.p(x,y,e?[200,226,232]:glass.map(v=>v*0.38+20));}}
+  // sand: the top bulb empties from the bottom up with a dip in the middle, the bottom fills as a mound
+  const topH=Math.round(50*(1-p)),botH=Math.round(56*p);
+  for(let y=186-topH;y<=186;y++){const w=hgW(y)-1.5;for(let x=Math.round(90-w);x<=Math.round(90+w);x++){const dip=run?Math.max(0,6-Math.abs(x-90)*0.4):0;if(y<186-topH+dip)continue;b.p(x,y,(x+y)%5?sand:sandD);}}
+  for(let y=288-botH;y<=288;y++){const w=hgW(y)-1.5;for(let x=Math.round(90-w);x<=Math.round(90+w);x++){const peak=288-botH-Math.max(0,8-Math.abs(x-90)*0.35)*(p>0.05?1:0);if(y<peak+8&&y<288-botH+Math.abs(x-90)*0.35)continue;b.p(x,y,(x*3+y)%7?sand:sandD);}}
+  if(run&&p<1){const y0=186,y1=288-botH-4;for(let y=y0;y<y1;y++)if((y+Math.floor(t*40))%3)b.p(90,y,sand);}
+  for(let y=96;y<=280;y++){const w=hgW(y);if(w>8)b.p(Math.round(90-w*0.62),y,[236,246,250]);}
+  const ca=Math.cos(ang+tilt),sa=Math.sin(ang+tilt),cx=90,cy=186;
+  for(let y=40;y<=332;y++)for(let x=0;x<W;x++){const dx=x-cx,dy=y-cy,sx=Math.round(cx+dx*ca+dy*sa),sy=Math.round(cy-dx*sa+dy*ca);if(sx<0||sx>=W||sy<0||sy>=H)continue;const k=(sy*W+sx)*3;if(B[k]<0)continue;const j=(y*W+x)*3;out[j]=B[k];out[j+1]=B[k+1];out[j+2]=B[k+2];}
+  // the time, written on a dark label on the glass
+  const left=run?(1-p)*HGL.dur:HGL.dur,txt=mmss(left),tw=tw7(txt)*2;s.dim(90-tw/2-5,226,90+tw/2+4,248,0.35);txt7big(s,90-tw/2,229,txt,run?[250,240,210]:[200,190,170],2);
+  // minutes to choose
+  const n=HGP.length,cw=30,gx=(W-n*cw-(n-1)*3)>>1;HGP.forEach((m,i)=>{const x0=gx+i*(cw+3),on=HGL.mins===m;s.bevel(x0,318,x0+cw,338,on);s.txt7(x0+cw/2-tw7(m+"'")/2,324,m+"'",on?[44,44,96]:PW.tx);});
+  if(HGL.done&&t-HGL.endT<6&&Math.floor(t*3)%2)s.dim(0,0,W-1,40,0.6);
+  if(p>=1&&HGL.t0!==null&&!HGL.done){HGL.done=true;HGL.endT=t;buzz([400,200,400,200,600]);if(AC){for(let i=0;i<4;i++){beep(988,0.25,AC.currentTime+i*0.6,0.03,'triangle');beep(1318,0.35,AC.currentTime+i*0.6+0.2,0.03,'triangle');}}}}
+function hgUp(x,y,t,tap){if(!tap)return;
+  if(y>=314&&y<=342){const n=HGP.length,cw=30,gx=(W-n*cw-(n-1)*3)>>1;const i=Math.floor((x-gx)/(cw+3));if(i>=0&&i<n){HGL.mins=HGP[i];HGL.dur=HGL.mins*60;HGL.t0=null;HGL.done=false;HGL.from=0;SFX.click();UI.seen.hgmin=true;}return;}
+  if(y>=60&&y<=310&&x>=20&&x<=160){hgFlip(t);UI.seen.hgflip=true;}}
+VIEWS.hourglass=(t,o)=>renderHourglass(t,o);
+// tap the hourglass a second time: you pick it up
+{const _tr=tapRoom;tapRoom=function(wx,y){if(S.focus&&S.focus.id==='hourglass'&&hitRoom(wx,y)==='hourglass'&&S.life>0){UI.seen.in_hourglass=true;goView('hourglass');return;}_tr(wx,y);};}
+{const _gb=goBack;goBack=function(){if(S.view==='hourglass'&&!S.trans){UI.seen.back=true;goRoom(false);return;}_gb();};}
+{const _ht=hintText;hintText=function(t){if(S.view==='hourglass'&&!S.trans){if(!UI.seen.hgmin&&HGL.t0===null)return 'Scegli i minuti qui sotto';if(!UI.seen.hgflip)return 'Tocca la clessidra o gira il telefono per girarla';
+    if(HGL.t0!==null&&!HGL.done)return 'Ora puoi tornare, il tempo scorre lo stesso';return idleFor(t)>12?'Tocca la linguetta in basso per tornare':null;}return _ht(t);};}
+
+// ---------- the shop: it must read as a shop, not as a to-do list ----------
+{const _rb=renderBoard;renderBoard=function(t,out){_rb(t,out);const s=new RGB(W,H,out);
+  // a shop sign hanging over the board, with what you are paying now, every month
+  let tot=0;OFFERS.forEach(o=>{if(PREM[o.k]&&(!PREM.all||o.k==='all'))tot+=parseFloat(o.p.replace(',','.'));});const rt='Paghi '+tot.toFixed(2).replace('.',',')+' euro al mese';
+  s.dim(30,5,152,32,0.5);s.fill(28,2,150,29,[150,36,30]);s.fill(28,2,150,3,[196,70,56]);s.fill(28,28,150,29,[96,20,18]);for(const x of [36,142])s.fill(x,0,x,2,[60,50,40]);
+  s.txt7(89-tw7("Il negozio dell'attrito")/2,6,"Il negozio dell'attrito",[255,236,200]);s.txt7(89-tw7(rt)/2,17,rt,tot>0?[255,220,120]:[230,190,170]);};}
+{const _ht=hintText;hintText=function(t){const r=_ht(t);if(S.view==='board'&&!S.trans&&!UI.seen.board)return 'Qui compri più o meno attrito, tocca un cartellino';return r;};}
+
+// =====================================================================
+// part 12. The computer: Start with the search at the thumb, settings, the update window
+// =====================================================================
+
+// ---------- Start: at rest the search sits at the bottom, where the thumb is; while you type it moves to the top,
+// above the keyboard, with the results right under it ----------
+const startTyping=()=>document.activeElement===QIN;
+function SL(){return startTyping()?{fy:50,ry:74,rows:8,by:null}:{fy:350,ry:54,rows:7,by:178};}
+placeQ=function(on){if(!on){if(QIN.style.display!=='none'){QIN.blur();QIN.style.display='none';}return;}const r=cv.getBoundingClientRect(),k=r.width/W,L=SL();
+  QIN.style.display='block';QIN.style.left=(r.left+(SM.x0+8)*k)+'px';QIN.style.top=(r.top+(L.fy-2)*k)+'px';QIN.style.width=((SM.x1-SM.x0-16)*k)+'px';QIN.style.height=(18*k)+'px';};
+startResults=function(){const q=(PCV.q||'').trim().toLowerCase(),A=startApps(),n=SL().rows;if(!q)return A.slice(0,n);
+  const a=A.filter(o=>o.l.toLowerCase().startsWith(q)),b=A.filter(o=>!o.l.toLowerCase().startsWith(q)&&o.l.toLowerCase().includes(q));return a.concat(b).slice(0,n);};
+function flameMark(s,cx,cy,k){[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>s.fill(cx+dx*k-(k>>1),cy+(dy+2)*k-(k>>1),cx+dx*k-(k>>1)+k-1,cy+(dy+2)*k-(k>>1)+k-1,c));}
+drawStart=function(s,t){const {x0,y0,x1,y1}=SM,L=SL();placeQ(true);s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.bevel(x0,y0,x1,y1);
+  // title band: the mark and the name as one centred lockup, the candle that is left on the right
+  for(let y=y0+2;y<=y0+20;y++){const k=(y-y0)/20,c=PW.t1.map((v,i)=>v*(1-k)+PW.t2[i]*k);s.fill(x0+2,y,x1-2,y,c);}
+  const lw=6+5+tw7('Analog'),lx=90-(lw>>1);flameMark(s,lx+2,y0+11,2);s.txt7(lx+11,y0+7,'Analog',PW.tt);
+  const pc=Math.round(S.life*100)+'%';s.txt7(x1-6-tw7(pc),y0+7,pc,[220,214,240]);
+  // search field
+  const fy=L.fy,q=PCV.q||'',typing=startTyping();s.bevel(x0+6,fy-2,x1-6,fy+15,true);s.fill(x0+7,fy-1,x1-7,fy+14,[250,246,236]);
+  for(let a=0;a<360;a+=40){const r=a*Math.PI/180;s.p(Math.round(x0+14+Math.cos(r)*3),Math.round(fy+5+Math.sin(r)*3),[120,110,96]);}s.p(x0+17,fy+8,[120,110,96]);s.p(x0+18,fy+9,[120,110,96]);s.p(x0+19,fy+10,[120,110,96]);
+  const shown=q.length>22?q.slice(-22):q;if(q)s.txt7(x0+24,fy+3,shown,PW.tx);else s.txt7(x0+24,fy+3,"Cerca un'app",[150,140,124]);
+  if(typing&&Math.floor(t*2)%2){const cx=x0+24+(q?tw7(shown)+1:0);s.fill(cx,fy+2,cx,fy+11,PW.tx);}
+  // results
+  const R=startResults(),re=L.ry+L.rows*SM.rh;s.fill(x0+3,L.ry-4,x1-3,re-2,PW.hi);
+  if(!R.length)s.txt7(x0+12,L.ry+4,q?'Nessuna app con questo nome':'Nessuna app',[150,140,124]);
+  R.forEach((o,i)=>{const y=L.ry+i*SM.rh;s.fill(x0+10,y+1,x0+16,y+7,[PW.ic1,PW.ic2,PW.ic3,PW.ic4][(o.l.charCodeAt(0)||0)%4]);s.txt7(x0+22,y+1,o.l.length>25?o.l.slice(0,24)+'…':o.l,PW.tx);});
+  if(L.by===null)return;
+  // fixed items, then the version
+  for(let x=x0+6;x<x1-6;x++)s.p(x,L.by-3,PW.sh);
+  startItems().forEach((it,i)=>{const y=L.by+2+i*20;s.fill(x0+10,y,x0+17,y+7,it.c);s.txt7(x0+24,y+1,it.l,PW.tx);if(it.badge&&Math.floor(t*2)%2)s.fill(x1-14,y+1,x1-10,y+5,PW.ic3);});
+  const v=APPVER();s.txt7(x1-6-tw7(v),fy-16,v,[150,140,124]);};
+startItems=function(){const L=[];if(UPD.avail)L.push({k:'upd',l:'Aggiornamento pronto',c:PW.ic2,badge:true});
+  if(ANDROID)L.push({k:'all',l:'Tutte le app',c:PW.ic4});L.push({k:'set',l:'Impostazioni',c:PW.sh});if(ANDROID)L.push({k:'not',l:'Notifiche',c:PW.ic1});
+  L.push({k:'ren',l:'Rinnova attrito',c:[236,226,196]});L.push({k:'off',l:'Spegni',c:PW.ic3});return L;};
+tapStart=function(x,y,t){const {x0,y0,x1,y1}=SM,L=SL();const close=()=>{PCV.start=false;PCV.q='';QIN.value='';placeQ(false);};
+  if(x<x0||x>x1||y<y0||y>y1){close();return;}
+  if(y>=L.fy-3&&y<=L.fy+16){QIN.focus();return;}
+  if(y>=L.ry-3&&y<L.ry+L.rows*SM.rh){const i=Math.floor((y-L.ry+3)/SM.rh),R=startResults();if(R[i])openStartApp(R[i]);return;}
+  if(L.by!==null&&y>=L.by-2){const i=Math.floor((y-L.by+2)/20),it=startItems()[i];if(!it)return;SFX.click();
+    if(it.k==='upd'){PCV.upd=true;}
+    if(it.k==='all'){try{AnalogAndroid.allApps();}catch(e){}}
+    if(it.k==='set'){PCV.settings=true;}
+    if(it.k==='not'){try{AnalogAndroid.notifications();}catch(e){}}
+    if(it.k==='ren'){renew();PCV.popup=false;}
+    if(it.k==='off'){S.pc='off';PCV.app=null;PCV.zT=null;tone(300,80,0.4,0.05,'sine');}
+    close();}};
+
+// ---------- windows: one way to draw them, a big close box ----------
+function win(s,x0,y0,x1,y1,title){s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.bevel(x0,y0,x1,y1);tbar7(s,x0+2,y0+2,x1-2,title);}
+const hitClose=(x,y,x1,y0)=>x>=x1-26&&x<=x1+4&&y>=y0-6&&y<=y0+20;
+function toggle(s,x,y,on){s.bevel(x,y,x+22,y+11,true);s.fill(x+1,y+1,x+21,y+10,on?[150,200,140]:[200,190,176]);s.bevel(on?x+11:x+1,y+1,on?x+21:x+11,y+10);}
+
+// ---------- settings of Analog ----------
+const SETROWS=()=>[
+  {k:'sound',l:'Suoni',v:SET.sound?'Sì':'No',sw:SET.sound},
+  {k:'calm',l:'Movimento ridotto',v:SET.calm?'Sì':'No',sw:SET.calm},
+  {k:'meteo',l:'Meteo',v:{vero:'Vero',sereno:'Sereno',pioggia:'Pioggia',temporale:'Temporale',neve:'Neve',nebbia:'Nebbia'}[LS('meteo','vero')]||'Vero'},
+  {k:'porta',l:'Porta',v:PORTA==='dentro'?'Da dentro':'Da fuori'},
+  {k:'pianta',l:'Pianta',v:PIANTA==='vecchia'?'Ferma':'Si muove'},
+  ...(ANDROID?[{k:'phone',l:'Impostazioni del telefono',v:''},{k:'home',l:'Cambia schermata Home',v:''}]:[]),
+  {k:'upd',l:'Cerca aggiornamenti',v:''}];
+function drawSettings(s,t){const x0=6,y0=22,x1=173,y1=368;win(s,x0,y0,x1,y1,'Impostazioni');s.bevel(x0+3,y0+16,x1-3,y1-3,true);s.fill(x0+4,y0+17,x1-4,y1-4,PW.hi);
+  SETROWS().forEach((r,i)=>{const y=y0+24+i*30;s.txt7(x0+10,y+6,r.l,PW.tx);if(r.sw!==undefined)toggle(s,x1-36,y+4,r.sw);else if(r.v)s.txt7(x1-12-tw7(r.v),y+6,r.v,[44,44,96]);else for(let k=0;k<4;k++){s.p(x1-16+k,y+6+k,[44,44,96]);s.p(x1-16+k,y+12-k,[44,44,96]);s.p(x1-15+k,y+6+k,[44,44,96]);s.p(x1-15+k,y+12-k,[44,44,96]);}for(let x=x0+8;x<x1-8;x+=2)s.p(x,y+24,PW.face);});
+  const v=APPVER();s.txt7(90-tw7(v)/2,y1-16,v,[130,120,104]);
+  const note=PCV.setNote&&t-PCV.setNote.t<3?PCV.setNote.txt:null;if(note){s.dim(20,y1-46,160,y1-28,0.4);s.txt7(90-tw7(note)/2,y1-41,note,[250,244,226]);}}
+const METEOS=['vero','sereno','pioggia','temporale','neve','nebbia'];
+function tapSettings(x,y,t){const x0=6,y0=22,x1=173,y1=368;if(hitClose(x,y,x1-2,y0+2)||y<y0||y>y1){PCV.settings=false;SFX.click();return;}
+  const i=Math.floor((y-y0-24)/30),r=SETROWS()[i];if(!r||y<y0+24)return;SFX.click();buzz(8);
+  const reload=txt=>{PCV.setNote={txt,t};setTimeout(()=>{try{location.reload();}catch(e){}},700);};
+  if(r.k==='sound'){SET.sound=!SET.sound;setLS('sound',SET.sound?1:0);unlockAudio();applySound();}
+  if(r.k==='calm'){SET.calm=!SET.calm;setLS('calm',SET.calm?1:0);}
+  if(r.k==='meteo'){const c=LS('meteo','vero'),n=METEOS[(METEOS.indexOf(c)+1)%METEOS.length];setLS('meteo',n);reload('Cambio il cielo');}
+  if(r.k==='porta'){setLS('porta',PORTA==='dentro'?'fuori':'dentro');reload('Cambio la porta');}
+  if(r.k==='pianta'){setLS('pianta',PIANTA==='vecchia'?'viva':'vecchia');reload('Cambio la pianta');}
+  if(r.k==='phone'){try{AnalogAndroid.settings();}catch(e){}}
+  if(r.k==='home'){try{AnalogAndroid.homeSettings();}catch(e){}}
+  if(r.k==='upd'){if(ANDROID){UPD.lastCheck=t;try{AnalogAndroid.checkUpdate();}catch(e){}PCV.setNote={txt:'Controllo…',t};setTimeout(()=>{PCV.setNote={txt:UPD.avail?'C\'è una versione nuova':'Hai già l\'ultima versione',t:performance.now()/1000};if(UPD.avail){PCV.settings=false;PCV.upd=true;}},2500);}
+    else PCV.setNote={txt:'Solo nell\'app Android',t};}}
+// motion: the calm setting stops the things that move without a reason
+{const _m=motesFx;motesFx=function(...a){if(!SET.calm)_m(...a);};}
+{const _c=chairFx;chairFx=function(out,t,cam,fl){if(SET.calm){const save=S.tilt;S.tilt=0;_c(out,0,cam,fl);S.tilt=save;}else _c(out,t,cam,fl);};}
+{const _p=phonesFx;phonesFx=function(out,t,cam,fl){_p(out,SET.calm?0:t,cam,fl);};}
+
+// ---------- the update: a window that says what is new, asks once, and shows the download ----------
+UPD.state='idle';UPD.prog=0;
+window.analogUpdProgress=p=>{UPD.state='down';UPD.prog=+p||0;};
+window.analogUpdState=st=>{UPD.state=st;if(st==='error')UPD.err=performance.now()/1000;};
+{const _a=window.analogUpdate;window.analogUpdate=j=>{_a(j);if(UPD.avail&&S.view==='pc'&&S.pc==='on'&&UPD.shownFor!==UPD.avail.version){UPD.shownFor=UPD.avail.version;PCV.upd=true;}};}
+function drawUpd(s,t){const x0=12,y0=112,x1=168,y1=262;win(s,x0,y0,x1,y1,'Aggiornamento');s.fill(x0+3,y0+16,x1-3,y1-3,PW.face);
+  const v=UPD.avail?UPD.avail.version:'';flameMark(s,x0+18,y0+30,3);
+  if(UPD.state==='idle'||UPD.state==='error'){s.txt7(x0+34,y0+24,"C'è una versione",PW.tx);s.txt7(x0+34,y0+35,'nuova di Analog',PW.tx);
+    s.txt7(x0+12,y0+56,'Nuova '+v,[44,44,96]);s.txt7(x0+12,y0+68,'Hai '+APPVER(),[110,100,86]);
+    if(UPD.state==='error')s.txt7(x0+12,y0+84,'Download non riuscito, riprova',[170,40,40]);
+    s.bevel(x0+10,y1-28,x0+70,y1-10);s.txt7(x0+40-tw7('Più tardi')/2,y1-22,'Più tardi',PW.tx);
+    s.bevel(x1-80,y1-28,x1-10,y1-10);s.fill(x1-78,y1-26,x1-12,y1-12,[44,44,96]);s.txt7(x1-45-tw7('Aggiorna')/2,y1-22,'Aggiorna',[250,244,226]);}
+  else{const label=UPD.state==='install'?"Apro l'installazione…":'Scarico '+Math.round(UPD.prog*100)+'%';s.txt7(x0+34,y0+28,label,PW.tx);
+    s.bevel(x0+12,y0+60,x1-12,y0+74,true);const n=Math.floor((x1-x0-28)*(UPD.state==='install'?1:UPD.prog));s.fill(x0+14,y0+62,x0+14+n,y0+72,[44,44,96]);
+    s.txt7(x0+12,y0+88,'Android ti chiederà di',[110,100,86]);s.txt7(x0+12,y0+99,'confermare, premi Aggiorna',[110,100,86]);}}
+function tapUpd(x,y,t){const x0=12,y0=112,x1=168,y1=262;if(hitClose(x,y,x1-2,y0+2)||(UPD.state==='idle'||UPD.state==='error')&&y>=y1-32&&y<=y1-6&&x<x0+76){PCV.upd=false;SFX.click();return;}
+  if((UPD.state==='idle'||UPD.state==='error')&&y>=y1-32&&y<=y1-6&&x>x1-86){UPD.state='down';UPD.prog=0;SFX.click();try{AnalogAndroid.installUpdate();}catch(e){UPD.state='error';}return;}
+  if(y<y0||y>y1){PCV.upd=false;}}
+{const _ht=hintText;hintText=function(t){if(S.view==='pc'&&(PCV.settings||PCV.upd))return null;return _ht(t);};}
+
+{const _bv=backVisible;backVisible=function(){if(S.view==='pc'&&PCV.start)return false;return _bv();};}
 </script></body></html>

@@ -15,8 +15,8 @@ function prepPC(){const r=new M(W,H); // the same monitor as in the room, 1.7 ti
   r.rect(59,222,121,247,10);r.ocol(59,225,247,1);r.ocol(121,225,247,-1);r.box(42,247,138,256,10);}
   r.rect(8,276,172,316,13);r.orow(8,172,316,-2);for(let row=0;row<4;row++)for(let x=12+row*2;x<166;x+=7){r.rect(x,280+row*9,x+5,285+row*9,13);r.orow(x,x+5,280+row*9,1);r.orow(x,x+5,285+row*9,-1);}
   const out=new Float32Array(W*H*3);litInto(r,[[200,180,1.0,80],[90,140,0.55,70]],0.08,out);MPC={map:r,base:out};}
-function tbar7(s,x0,y0,x1,title){for(let x=x0;x<=x1;x++){const t=(x-x0)/Math.max(1,x1-x0);const c=PW.t1.map((v,i)=>v*(1-t)+PW.t2[i]*t);for(let y=y0;y<=y0+10;y++)s.p(x,y,c);}
-  s.txt7(x0+3,y0+2,title,PW.tt);s.bevel(x1-10,y0+1,x1-1,y0+9);for(let i=0;i<5;i++){s.p(x1-8+i,y0+3+i,PW.tx);s.p(x1-4-i,y0+3+i,PW.tx);}}
+function tbar7(s,x0,y0,x1,title){for(let x=x0;x<=x1;x++){const t=(x-x0)/Math.max(1,x1-x0);const c=PW.t1.map((v,i)=>v*(1-t)+PW.t2[i]*t);for(let y=y0;y<=y0+11;y++)s.p(x,y,c);}
+  s.txt7(x0+3,y0+2,title,PW.tt);s.bevel(x1-12,y0+1,x1-1,y0+10);for(let i=0;i<5;i++){s.p(x1-9+i,y0+3+i,PW.tx);s.p(x1-5-i,y0+3+i,PW.tx);s.p(x1-8+i,y0+3+i,PW.tx);s.p(x1-4-i,y0+3+i,PW.tx);}}
 function drawOSBig(t){const s=new RGB(PCS.w,PCS.h);
   if(S.pc==='boot'){const small=pcScreen(t,false),p=bootP(t);if(p<2.2&&S.pc==='boot'){s.fill(0,0,PCS.w-1,PCS.h-1,[8,8,10]);const L=['Analog '+(typeof APPVER==='function'?APPVER():''),'Memoria 640K ... OK','Disco C: ... OK','Avvio Analog OS'],n=Math.min(L.length,Math.floor((p-0.15)/0.45)+1);
       for(let i=0;i<n;i++)s.txt7(6,8+i*12,L[i],[190,190,180]);if(Math.floor(t*3)%2)s.fill(6,8+n*12,10,14+n*12,[190,190,180]);return s;}}

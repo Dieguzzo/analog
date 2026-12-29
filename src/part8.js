@@ -21,7 +21,7 @@ function doorLogo(s,t){
   else {logoBlit(s,LOGO_C[0],LOGO_C[1]+1,[40,34,34],t,false,1,[40,34,34]);}}
 function logoBlit(s,cx,cy,col,t,lit,k,lcol){const L=new RGB(48,16),KEY=[1,2,3];L.fill(0,0,47,15,KEY);drawLogo(L,Math.floor(24-logoW()/2),7,col,t,lit,lcol);
   const x0=Math.round(cx-24*k),y0=Math.round(cy-10*k);for(let y=0;y<16;y++)for(let x=0;x<48;x++){const j=(y*48+x)*3;if(L.d[j]===1&&L.d[j+1]===2&&L.d[j+2]===3)continue;s.fill(x0+x*k,y0+y*k,x0+x*k+k-1,y0+y*k+k-1,[L.d[j],L.d[j+1],L.d[j+2]]);}}
-const PORTA=(()=>{try{const m=location.search.match(/porta=(dentro|fuori)/);return m?m[1]:'fuori';}catch(e){return 'fuori';}})();
+const PORTA=(()=>{try{const m=location.search.match(/porta=(dentro|fuori)/);return m?m[1]:LS('porta','fuori');}catch(e){return 'fuori';}})();
 const TARGA=(()=>{try{const m=location.search.match(/targa=(scura|ottone|incisa|cartellino)/);return m?m[1]:'incisa';}catch(e){return 'incisa';}})();
 const LOGO_C=[90,87],INTRO=5.0,ENTRY=(()=>{try{const m=location.search.match(/ingresso=(prospettiva|prosp_dither|prosp_buio|prosp_misto|porta|spiraglio|spioncino|1bit)/);return m?m[1]:'prosp_misto';}catch(e){return 'prosp_misto';}})(); // centre of the logo on the plate
 // the person behind the door is drawn like a photo (soft light, real proportions) and then given the same pixel treatment as the album covers

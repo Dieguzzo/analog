@@ -5,6 +5,19 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 ## [Unreleased]
 
 ### Added
+- The hourglass up close: choose 1, 3, 5, 10 or 25 minutes, tap it or turn the phone to turn it, the time is written on the glass, it vibrates at the end and also sets the phone's timer.
+- Settings on the computer: sounds, reduced motion, weather, door, plant, phone settings, Home screen, check for updates.
+- Update window with what is new, "Più tardi" and "Aggiorna", and a progress bar while it downloads.
+- When you look at something, the line at the bottom tells you about it: the real weather and the town at the window, the moon phase, the alarm, the candle that is left.
+- Hints come back after 12 seconds without touching, and the hand shows the gesture.
+- The shop has a sign and says how much you are paying each month.
+
+### Changed
+- The back tab is at the bottom left, where the thumb is (on the computer above the clock).
+- The search in Start sits at the bottom and moves up above the keyboard while you type. Logo centred in Start and in the Start button.
+- Bigger close boxes on windows.
+
+### Added
 - The room fills the whole screen, also under the camera hole.
 - Start menu with a search field: type and your apps appear by name. Settings, notifications, all apps, renew and switch off.
 - The calendar on the wall opens your calendar app.

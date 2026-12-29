@@ -48,6 +48,7 @@ import org.json.JSONArray;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Analog launcher: a Home screen that shows the Analog room (the same web prototype, bundled in assets)
@@ -212,15 +213,23 @@ public class MainActivity extends Activity {
         }
     }
 
-    private static void download(String url, File to) throws Exception {
+    private void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
+
+    private void download(String url, File to) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setInstanceFollowRedirects(true);
         c.setConnectTimeout(15000);
         c.setReadTimeout(60000);
+        long total = c.getContentLengthLong(), done = 0, last = 0;
         try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(to)) {
             byte[] buf = new byte[65536];
             int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                done += n;
+                long now = System.currentTimeMillis();
+                if (total > 0 && now - last > 150) { last = now; js("window.analogUpdProgress&&analogUpdProgress(" + ((double) done / total) + ")"); }
+            }
         }
     }
 
@@ -328,7 +337,13 @@ public class MainActivity extends Activity {
                 LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
                 Location l = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
                 if (l == null) l = lm.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER);
-                return l == null ? "" : l.getLatitude() + "," + l.getLongitude();
+                if (l == null) return "";
+                String city = "";
+                try {
+                    List<android.location.Address> ad = new android.location.Geocoder(MainActivity.this, Locale.ITALY).getFromLocation(l.getLatitude(), l.getLongitude(), 1);
+                    if (ad != null && !ad.isEmpty() && ad.get(0).getLocality() != null) city = ad.get(0).getLocality().replace(",", " ");
+                } catch (Exception ignored) { }
+                return l.getLatitude() + "," + l.getLongitude() + "," + city;
             } catch (Exception e) {
                 return "";
             }
@@ -389,6 +404,14 @@ public class MainActivity extends Activity {
                     .putExtra(AlarmClock.EXTRA_HOUR, hour).putExtra(AlarmClock.EXTRA_MINUTES, minutes)
                     .putExtra(AlarmClock.EXTRA_MESSAGE, "Analog").putExtra(AlarmClock.EXTRA_SKIP_UI, true);
             start(i);
+        }
+
+        /** The hourglass sets the phone's own timer too, so it rings even with the screen off. */
+        @JavascriptInterface
+        public void setTimer(int seconds) {
+            if (seconds < 1) return;
+            start(new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, seconds)
+                    .putExtra(AlarmClock.EXTRA_MESSAGE, "Clessidra").putExtra(AlarmClock.EXTRA_SKIP_UI, true));
         }
 
         @JavascriptInterface
@@ -461,6 +484,7 @@ public class MainActivity extends Activity {
                     dir.mkdirs();
                     File apk = new File(dir, "Analog-update.apk");
                     download(r.getString("url"), apk);
+                    js("window.analogUpdState&&analogUpdState('install')");
                     runOnUiThread(() -> {
                         // the first time Android asks to allow installs from Analog, then it installs over this version
                         Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", apk);
@@ -468,7 +492,9 @@ public class MainActivity extends Activity {
                                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         start(i);
                     });
-                } catch (Exception ignored) { }
+                } catch (Exception e) {
+                    js("window.analogUpdState&&analogUpdState('error')");
+                }
             }).start();
         }
 

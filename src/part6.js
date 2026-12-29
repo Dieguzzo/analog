@@ -23,8 +23,8 @@ function goBack(){if(S.trans)return;
   if(MS.open!==null){closeCase();return;}
   if(MS.front!==null){MS.front=null;return;}
   UI.seen.back=true;goRoom(false);}
-const backVisible=()=>!S.trans&&S.view!=='door'&&(S.view!=='room'||!!S.focus);
-const hitBack=(x,y)=>backVisible()&&x>=58&&x<=122&&y<=24+SAFE;
+var backVisible=()=>!S.trans&&S.view!=='door'&&(S.view!=='room'||!!S.focus);
+var hitBack=(x,y)=>backVisible()&&x>=58&&x<=122&&y<=24+SAFE;
 // ---------- UI layer: back tab, touch ripple, ghost hand hints, glints ----------
 const UI={rip:[],t0:performance.now()/1000,seen:{room:false,pile:false,front:false,press:false,disc:false,power:false,door:false,clock:false,board:false},btn:null,hintT:{}};
 function backTab(out){const s=new RGB(W,H,out),o=SAFE;s.bevel(70,2+o,110,15+o);const c=PW.tx;for(let i=0;i<4;i++){s.p(90-i,6+o+i,c);s.p(90+i,6+o+i,c);s.p(90-i,7+o+i,c);s.p(90+i,7+o+i,c);}}
@@ -73,6 +73,7 @@ cv.addEventListener('pointerup',e=>{if(!P)return;const [x,y]=toInt(e);const t=pe
   else if(S.view==='door'){doorUp(x,y,t,tap);}
   else if(S.view==='clock'&&!S.trans){clockUp(x,y,t,tap);}
   else if(S.view==='board'&&!S.trans){boardUp(x,y,t,tap);}
+  else if(S.view==='hourglass'&&!S.trans){hgUp(x,y,t,tap);}
   else if(S.view==='music'&&!S.trans){
     if(MS.mode==='drag'){if(Math.hypot(x-DM.cx,y-DM.cy)<50){MS.inDisc=MS.disc.a;MS.disc=null;MS.lid=false;PL.track=0;PL.el=0;UI.seen.disc=true;closeCase();SFX.snap();SFX.spin();ritual('cd');play(true);}else if(!P.moved&&!MS.disc.puffed){MS.disc.drag=false;MS.mode='open';askMic();blowDust(t);}else{if(MS.disc){MS.disc.drag=false;MS.mode='open';}}}
     else if(MS.press&&!MS.win&&t-MS.press.t<0.5&&tap){MS.press=null;openCase();UI.seen.front=true;}
@@ -130,7 +131,7 @@ function frame(){const t=performance.now()/1000,dt=Math.min(0.05,t-last);last=t;
   const target=(!reduce&&MS.mode!=='drag'&&MS.front===null)?S.tilt*3:0;MS.slide+=(target-MS.slide)*Math.min(1,dt*4);
   checkPress(t);
   if(S.trans)renderTrans(t,BUF);else VIEWS[S.view](t,BUF);
-  flareFx(BUF,t);puffFx(BUF,t);questionFx(BUF,t);glints(BUF,t);hints(BUF,t);if(backVisible())backTab(BUF);hintFx(BUF,t);ripples(BUF,t);uiTick(t);try{ambTick(t);}catch(e){}
+  flareFx(BUF,t);puffFx(BUF,t);questionFx(BUF,t);glints(BUF,t);hints(BUF,t);if(backVisible())backTab(BUF);hintFx(BUF,t);try{handFx(BUF,t);}catch(e){}ripples(BUF,t);uiTick(t);try{ambTick(t);}catch(e){}
   if(S.view!=='music'||!MS.win)hideHi();
   for(let i=0,j=0;i<W*H;i++,j+=3){PX[i*4]=BUF[j];PX[i*4+1]=BUF[j+1];PX[i*4+2]=BUF[j+2];PX[i*4+3]=255;}
   ctx.putImageData(IMG,0,0);requestAnimationFrame(frame);}

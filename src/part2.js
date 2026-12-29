@@ -1,5 +1,5 @@
 const VOL=(()=>{try{const m=location.search.match(/volumi=(piatti|rilievo|avanti|davanti)/);return m?m[1]:'avanti';}catch(e){return 'avanti';}})();
-const PIANTA=(()=>{try{const m=location.search.match(/pianta=(vecchia|viva|media|folta)/);return m?m[1]:'viva';}catch(e){return 'viva';}})();
+const PIANTA=(()=>{try{const m=location.search.match(/pianta=(vecchia|viva|media|folta)/);return m?m[1]:LS('pianta','viva');}catch(e){return 'viva';}})();
 // ---------- old OS (palette C) ----------
 const PW={desk:[34,88,90],face:[178,168,146],hi:[232,222,196],sh:[106,96,82],dk:[30,24,26],t1:[44,44,96],t2:[92,84,130],tt:[240,230,206],tx:[34,28,30],ic1:[226,186,80],ic2:[96,150,80],ic3:[196,70,52],ic4:[70,110,160]};
 class RGB{constructor(w,h,b){this.w=w;this.h=h;this.d=b||new Float32Array(w*h*3);}

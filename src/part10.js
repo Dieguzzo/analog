@@ -12,7 +12,7 @@ function drawOSFull(t){const s=new RGB(W,H);s.fill(0,0,W-1,H-1,PW.desk);
     if(i<5)for(let x=x0+8;x<x1-8;x+=2)s.p(x,ry+PCF.rowH-2,PW.face);});
   // taskbar
   const ty=PCF.task;s.fill(0,ty,W-1,H-1,PW.face);for(let x=0;x<W;x++)s.p(x,ty,PW.hi);s.bevel(2,ty+2,46,H-2,PCV.start);
-  [[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>s.fill(9+dx*2,ty+12+dy*2,10+dx*2,ty+13+dy*2,c));s.txt7(16,ty+4,'Start',PW.tx);if(UPD.avail&&Math.floor(t*2)%2)s.fill(42,ty+4,44,ty+6,PW.ic3);
+  [[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>{const bx=24-((6+3+tw7('Start'))>>1)+2;s.fill(bx+dx*2,ty+11+dy*2,bx+1+dx*2,ty+12+dy*2,c);});s.txt7(24-((6+3+tw7('Start'))>>1)+9,ty+4,'Start',PW.tx);if(UPD.avail&&Math.floor(t*2)%2)s.fill(42,ty+4,44,ty+6,PW.ic3);
   const d=new Date();s.bevel(W-34,ty+2,W-3,H-2,true);s.txt7(W-30,ty+4,String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),PW.tx);
   // candle level in the tray (show, don't tell)
   s.fill(W-44,ty+5,W-40,ty+12,[120,110,96]);s.fill(W-44,ty+12-Math.round(7*S.life),W-40,ty+12,[236,226,196]);s.p(W-42,ty+3,[255,200,90]);
@@ -26,6 +26,8 @@ function drawOSFull(t){const s=new RGB(W,H);s.fill(0,0,W-1,H-1,PW.desk);
     s.fill(px0+10,py0+20,px0+21,py0+31,PW.ic3);s.fill(px0+15,py0+22,px0+16,py0+27,PW.hi);s.fill(px0+15,py0+29,px0+16,py0+30,PW.hi);
     s.txt7(px0+30,py0+20,'Il tuo attrito',PW.tx);s.txt7(px0+30,py0+31,'scade tra '+(S.life<0.3?'1 giorno':'3 giorni'),PW.tx);
     s.bevel(px0+10,py1-26,px0+70,py1-8);s.txt7(px0+40-tw7('Rinnova')/2,py1-21,'Rinnova',PW.tx);s.bevel(px1-70,py1-26,px1-10,py1-8);s.txt7(px1-40-tw7('Più tardi')/2,py1-21,'Più tardi',PW.tx);}
+  if(PCV.settings)drawSettings(s,t);
+  if(PCV.upd)drawUpd(s,t);
   if(PCV.start)drawStart(s,t);
   return s;}
 function renderPCFull(t,out){if(PCV.zT===null)PCV.zT=t;const F=drawOSFull(t).d,p=ease((t-PCV.zT)/0.45);
@@ -35,7 +37,9 @@ function renderPCFull(t,out){if(PCV.zT===null)PCV.zT=t;const F=drawOSFull(t).d,p
 function tapPCFull(x,y,t){if((t-(PCV.zT||t))<0.45)return;
   if(PCV.start){tapStart(x,y,t);return;}
   if(y>=PCF.task&&x<=48){PCV.start=true;UI.seen.start=true;SFX.click();if(ANDROID&&(!UPD.lastCheck||t-UPD.lastCheck>60)){UPD.lastCheck=t;try{AnalogAndroid.checkUpdate();}catch(e){}}return;}
-  if(PCV.app){if(t-PCV.app.t0>=2.4&&x>=160&&y>=22&&y<=38){PCV.app=null;SFX.click();}return;}
+  if(PCV.upd){tapUpd(x,y,t);return;}
+  if(PCV.settings){tapSettings(x,y,t);return;}
+  if(PCV.app){if(t-PCV.app.t0>=2.4&&x>=140&&y>=16&&y<=46){PCV.app=null;SFX.click();}return;}
   if(PCV.popup){if(y>=194&&y<=214){if(x>=24&&x<=84){renew();PCV.popup=false;SFX.click();}else if(x>=96&&x<=156){PCV.popup=false;SFX.click();}}return;}
   const [x0,y0,x1,y1]=PCF.win;if(x>=x0&&x<=x1&&y>=PCF.row0&&y<PCF.row0+APPS.length*PCF.rowH){const i=Math.floor((y-PCF.row0)/PCF.rowH);PCV.app={n:APPS[i],t0:t};UI.seen.pcapp=true;SFX.click();}}
 // ---------- text hints: one short line at the bottom that breathes, only until you have done it ----------
@@ -68,10 +72,10 @@ function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
 function wrap7(txt,w){const out=[];let line='';for(const word of txt.split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)>w&&line){out.push(line);line=word;}else line=tr;}if(line)out.push(line);return out;}
 function hintFx(out,t){const txt=hintText(t);if(txt!==TH.txt){TH.txt=txt;TH.t0=t;}if(!TH.txt)return;
   const a=clamp((t-TH.t0-0.5)/0.5,0,1);if(a<=0)return;const breath=0.6+0.4*(0.5+0.5*Math.cos((t-TH.t0-0.5)*2.2));
-  const mb=S.view==='pc'&&S.pc==='on'?17:0,knockShake=S.view==='room'&&S.knock&&!S.knock.done&&((t-S.knock.t0)%2.6)<0.6?1:0,lines=wrap7(TH.txt,160),y0=H-mb-lines.length*11-7;
+  const mb=S.view==='pc'&&S.pc==='on'?17:0,knockShake=S.view==='room'&&S.knock&&!S.knock.done&&((t-S.knock.t0)%2.6)<0.6?1:0,lines=wrap7(TH.txt,S.view==='pc'?160:96),y0=H-mb-lines.length*11-7;
   for(let y=y0-12;y<H-mb;y++){const k=clamp((y-(y0-12))/14,0,1)*0.85*a;for(let x=0;x<W;x++)if(bay(x,y)<k){const j=(y*W+x)*3;out[j]*=0.22;out[j+1]*=0.22;out[j+2]*=0.22;}}
   const al=a*breath,c=[246,236,210];
-  lines.forEach((l,i)=>{const lx=Math.round(90-tw7(l)/2),ly=y0+i*11;glyphs7(l,(px,py)=>{if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+c[0]*al;out[j+1]=out[j+1]*(1-al)+c[1]*al;out[j+2]=out[j+2]*(1-al)+c[2]*al;},lx,ly);});}
+  lines.forEach((l,i)=>{const lx=Math.round((S.view==='pc'?90:100)-tw7(l)/2),ly=y0+i*11;glyphs7(l,(px,py)=>{if(px<0||px>=W||py<0||py>=H)return;const j=(py*W+px)*3;out[j]=out[j]*(1-al)+c[0]*al;out[j+1]=out[j+1]*(1-al)+c[1]*al;out[j+2]=out[j+2]*(1-al)+c[2]*al;},lx,ly);});}
 function uiTick(t){if(S.view!=='pc'){PCV.zT=null;PCV.start=false;}if(!PCV.start||S.view!=='pc')placeQ(false);
   // someone knocks at the door: the first time after half a minute in the room, then again every few minutes
   if(S.view==='room'&&!S.trans&&S.life>0){if(S.roomSince===undefined)S.roomSince=t;
@@ -149,7 +153,7 @@ window.analogNotifsChanged=()=>notiRefresh();
 window.analogCall=who=>{const t=performance.now()/1000;S.knock={t0:t,done:false,who:who||'Qualcuno'};if(S.view!=='room'){knockSound();buzz([30,90,30,90,30]);}};
 if(ANDROID){setTimeout(notiRefresh,800);setInterval(notiRefresh,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)notiRefresh();});}
 // text wrapped to a width, in the 7 px font
-function wrap7(str,w,max){const out=[];let line='';for(const word of String(str||'').replace(/\s+/g,' ').split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)<=w)line=tr;else{if(line)out.push(line);line=word;while(tw7(line)>w){let k=line.length-1;while(k>1&&tw7(line.slice(0,k))>w)k--;out.push(line.slice(0,k));line=line.slice(k);}}if(out.length>=max)break;}if(line&&out.length<max)out.push(line);
+function wrap7(str,w,max){max=max||99;const out=[];let line='';for(const word of String(str||'').replace(/\s+/g,' ').split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)<=w)line=tr;else{if(line)out.push(line);line=word;while(tw7(line)>w){let k=line.length-1;while(k>1&&tw7(line.slice(0,k))>w)k--;out.push(line.slice(0,k));line=line.slice(k);}}if(out.length>=max)break;}if(line&&out.length<max)out.push(line);
   if(out.length===max&&tw7(out[max-1])>w-8)out[max-1]=out[max-1].slice(0,-2)+'…';return out;}
 // one letter: white paper, the app as the letterhead, who writes, the text, when; "Apri" at the bottom opens it, a tap elsewhere shows the next
 function drawLetter(s,t){const x0=16,y0=110,x1=164,y1=262;s.dim(x0+3,y0+3,x1+3,y1+3,0.5);

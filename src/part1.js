@@ -1,3 +1,4 @@
+const LS=(k,d)=>{try{const v=localStorage.getItem('analog.'+k);return v===null?d:v;}catch(e){return d;}};
 'use strict';
 const W=180,H=390,RW_=300;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
