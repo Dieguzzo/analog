@@ -16,7 +16,11 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 
 - Letters follow the finger: swipe left for the next, right for the previous, tap the dots to jump. Swipe in from the left edge to go back.
 
+- The floppy box: tap the shelf twice and you hold your floppies, swipe through them, tap one to open its app. One floppy, one app: an empty one is burned with the app you choose (it goes into drive A:, takes time and wax, then you write the label); hold a floppy to format it.
+- Phones with other proportions: the room stays whole and the bands around it take the colour of its edges.
+
 ### Changed
+- Softer, plastic sound when you flip the CD cases.
 - Higher contrast for secondary text, "Apri" is the main button of a letter.
 - The back tab is at the bottom left, where the thumb is (on the computer above the clock).
 - The search in Start sits at the bottom and moves up above the keyboard while you type. Logo centred in Start and in the Start button.

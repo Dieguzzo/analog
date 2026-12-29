@@ -17,10 +17,10 @@ function drawOSFull(t){const s=new RGB(W,H);s.fill(0,0,W-1,H-1,PW.desk);
   // candle level in the tray (show, don't tell)
   s.fill(W-44,ty+5,W-40,ty+12,[120,110,96]);s.fill(W-44,ty+12-Math.round(7*S.life),W-40,ty+12,[236,226,196]);s.p(W-42,ty+3,[255,200,90]);
   if(PCV.app){const A=PCV.app,p=t-A.t0;
-    if(p<2.4){const wx0=18,wy0=150,wx1=162,wy1=204;s.dim(wx0+3,wy0+3,wx1+3,wy1+3,0.5);s.bevel(wx0,wy0,wx1,wy1);tbar7(s,wx0+2,wy0+2,wx1-2,'Attendere');s.txt7(wx0+8,wy0+18,'Apro '+A.n.toLowerCase(),PW.tx);
+    if(p<2.4){const wx0=18,wy0=150,wx1=162,wy1=204;s.dim(wx0+3,wy0+3,wx1+3,wy1+3,0.5);s.bevel(wx0,wy0,wx1,wy1);tbar7(s,wx0+2,wy0+2,wx1-2,'Attendere');s.txt7(wx0+8,wy0+18,'Apro '+(A.label||A.n.toLowerCase()),PW.tx);
       s.bevel(wx0+7,wy0+32,wx1-7,wy0+42,true);const n=Math.floor((wx1-wx0-18)/6*Math.min(1,p/2.4));for(let i=0;i<n;i++)s.fill(wx0+9+i*6,wy0+34,wx0+13+i*6,wy0+40,[44,44,96]);hgBig(s,wx1-16,wy0+16);}
-    else{if(ANDROID&&!A.launched){A.launched=true;let ok=false;try{ok=AnalogAndroid.openRole(A.n);}catch(e){}if(ok){setTimeout(()=>{if(PCV.app===A)PCV.app=null;},600);}}
-      const [wx0,wy0,wx1,wy1]=[6,22,173,368];s.bevel(wx0,wy0,wx1,wy1);tbar7(s,wx0+2,wy0+2,wx1-2,A.n[0]+A.n.slice(1).toLowerCase());s.bevel(wx0+3,wy0+16,wx1-3,wy1-3,true);s.fill(wx0+4,wy0+17,wx1-4,wy1-4,PW.hi);
+    else{if(ANDROID&&!A.launched){A.launched=true;let ok=false;try{ok=A.pkg?AnalogAndroid.launch(A.pkg,A.cls):AnalogAndroid.openRole(A.n);}catch(e){}if(ok){setTimeout(()=>{if(PCV.app===A)PCV.app=null;},600);}}
+      const [wx0,wy0,wx1,wy1]=[6,22,173,368];s.bevel(wx0,wy0,wx1,wy1);tbar7(s,wx0+2,wy0+2,wx1-2,A.label||(A.n[0]+A.n.slice(1).toLowerCase()));s.bevel(wx0+3,wy0+16,wx1-3,wy1-3,true);s.fill(wx0+4,wy0+17,wx1-4,wy1-4,PW.hi);
       (APPTXT[A.n]||[]).forEach((l,k)=>s.txt7(wx0+10,wy0+28+k*14,l,k?[110,100,86]:PW.tx));}}
   else if(PCV.popup){const px0=14,py0=132,px1=166,py1=220;s.dim(px0+3,py0+3,px1+3,py1+3,0.5);s.bevel(px0,py0,px1,py1);tbar7(s,px0+2,py0+2,px1-2,'Analog');
     s.fill(px0+10,py0+20,px0+21,py0+31,PW.ic3);s.fill(px0+15,py0+22,px0+16,py0+27,PW.hi);s.fill(px0+15,py0+29,px0+16,py0+30,PW.hi);
