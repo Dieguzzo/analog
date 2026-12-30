@@ -6,8 +6,8 @@
 
 // ---------- sounds: plastic that is satisfying, not aggressive ----------
 // a jewel case sliding off the pile (a soft hiss of plastic on plastic), then landing: two muted clacks and a small hollow knock
-SFX.caseFlip=function(dur){if(!AC)return;const w=AC.currentTime,r=()=>0.9+Math.random()*0.2,land=w+dur*0.6;
-  nz(dur*0.28,2400*r(),1600,0.025,1.4,w+dur*0.28);
+SFX.caseFlip=function(dur){if(!AC)return;const w=AC.currentTime,r=()=>0.9+Math.random()*0.2,land=w+dur*0.88;
+  nz(dur*0.4,2400*r(),1600,0.025,1.4,w+dur*0.06);
   nz(0.012,3600*r(),2800,0.06,7,land);nz(0.01,3000*r(),2400,0.035,7,land+0.028);tone(330*r(),230,0.035,0.035,'triangle',land);buzz(8);};
 SFX.flopTick=function(){if(!AC)return;const w=AC.currentTime;nz(0.008,5200,4200,0.05,8,w);nz(0.03,1800,1200,0.015,1.2,w+0.01);buzz(5);};
 SFX.flopIn=function(){if(!AC)return;const w=AC.currentTime;nz(0.06,900,500,0.08,1.5,w);tone(140,90,0.06,0.08,'triangle',w+0.05);nz(0.015,3500,2600,0.07,6,w+0.12);buzz(25);};
@@ -96,7 +96,7 @@ function flUp(x,y,t,tap){FL.drag=false;const n=FL.list.length;
   if(y>=52&&y<=180&&x>=24&&x<=156){const f=flCur();
     if(!f){FL.pick={};FL.scroll=0;FL.scroll0=0;SFX.click();UI.seen.flblank=true;return;}
     // insert: the floppy goes into the computer, which opens the app after its wait
-    SFX.flopIn();UI.seen.flopen=true;S.pc='on';PCV.popup=false;PCV.app={n:(f.role||f.l.toUpperCase()),label:f.l,pkg:f.p,cls:f.c,t0:performance.now()/1000};S.focus=null;startTrans('pc');}}
+    SFX.flopIn();UI.seen.flopen=true;S.pc='on';PCV.popup=false;PCV.app={n:(f.role||f.l.toUpperCase()),label:f.l,pkg:f.p,cls:f.c,go:true,t0:performance.now()/1000};S.focus=null;startTrans('pc');}}
 // FL.dx springs back
 {const _r=renderFloppy;renderFloppy=function(t,o){if(!FL.drag)FL.dx*=0.72;_r(t,o);};}
 VIEWS.floppy=(t,o)=>renderFloppy(t,o);

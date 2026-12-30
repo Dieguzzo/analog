@@ -35,7 +35,7 @@ Every ritual burns a little of the candle on the desk. When it is gone the room 
 
 - **A room, not a home screen.** Door, desk, shelf, window, computer, alarm clock and board, all pixel art lit per pixel by the candle and the window.
 - **Real time, real weather.** The moon follows today's phase, clouds, rain, snow, fog and storms follow the weather where you are ([Open-Meteo](https://open-meteo.com), no account).
-- **Rituals with a cost.** Music needs a CD, the dust is blown off with the microphone, the hourglass turns when you put the phone face down. Each ritual burns candle, habit makes it faster and hungrier.
+- **Rituals with a cost.** Music needs a CD, the dust is blown off with your breath or rubbed off, the hourglass turns with half a turn of the phone, a hand over the phone stops the alarm. Each ritual burns candle, habit makes it faster and hungrier.
 - **Real apps, after the wait.** Messages, Maps, Photos, Mail and Phone on the old computer open your real apps once the loading bar is full. Start › "Tutte le app" is the exit door to everything else.
 - **Sound and touch.** Synthesised foley and ambience (room, rain, thunder, the computer's hum, the clock), vibration on Android.
 

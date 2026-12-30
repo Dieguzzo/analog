@@ -62,4 +62,5 @@ function blit(buf,spr,cx,cy,sc,tilt,shadow,clipOver){
     for(let x=Math.max(0,Math.floor(l));x<=Math.min(W-1,Math.ceil(r));x++){if(clipOver&&OVER(x,y))continue;const u=(x-l)/(r-l);if(u<0||u>1)continue;const sx=Math.min(sw-1,Math.floor(u*sw)),k=(sy*sw+sx)*4;if(!spr.d[k+3])continue;const j=(y*W+x)*3;buf[j]=spr.d[k];buf[j+1]=spr.d[k+1];buf[j+2]=spr.d[k+2];}}}
 function blitDisc(buf,spr,cx,cy){const r=(spr.w-1)/2;for(let y=0;y<spr.h;y++)for(let x=0;x<spr.w;x++){const k=(y*spr.w+x)*4;if(!spr.d[k+3])continue;const X=Math.round(cx-r+x),Y=Math.round(cy-r+y);if(X<0||Y<0||X>=W||Y>=H)continue;const j=(Y*W+X)*3;buf[j]=spr.d[k];buf[j+1]=spr.d[k+1];buf[j+2]=spr.d[k+2];}}
 const OVER=(x,y)=>y<=EDGE+4||(y>=DBOT-7&&x>=DX0-2&&x<=DX1+2);
-const slot=(p)=>[90,EDGE-12+p*11+CH/2];
+// MS.off: how many places the pile still has to climb after a case has left it
+const slot=(p)=>[90+MS.slide*(1+p*0.15),EDGE-12+(p+MS.off)*11+CH/2];

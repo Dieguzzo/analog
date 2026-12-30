@@ -50,8 +50,7 @@ drawerFront=function(s,y0){
   _du(out,t,open);if(MS.inDisc!==null&&open)mltDisc(out,DM.cx,DM.cy);};}
 {const _rm=renderMusic;renderMusic=function(t,out){if(!MLT.F)mltPrep();MLT.f=candleK(t);MLT.amb=candleAmb(0.14);
   const open=!!(MS.mode==='drag'||(MS.mode==='open'&&MS.lid)||(MS.mode==='pile'&&MS.lid)||(MS.ejectT&&t<MS.ejectT));mltBase(open);if(open!==MS.lidWas||t-(MS.lidT||-9)<0.25)mltBase(!open);
-  _rm(t,out);if(MS.win||MS.drawer<0.98)return;
+  _rm(t,out);if(MS.drawer<0.98)return;
   // what you took out of the drawer
-  if(MS.front!==null){const k=ease(clamp((t-MS.frontT)/0.35,0,1));for(let y=196;y<=320;y++)for(let x=20;x<=160;x++)mltPx(out,x,y,k);}
-  else if(MS.open!==null)for(let y=205;y<=311;y++)for(let x=0;x<=151;x++)mltPx(out,x,y);
+  if(MS.open!==null)for(let y=205;y<=311;y++)for(let x=0;x<=151;x++)mltPx(out,x,y);
   if(MS.mode==='drag'&&MS.disc&&MS.disc.drag&&MS.disc.y<205-51)mltDisc(out,MS.disc.x,MS.disc.y);};}

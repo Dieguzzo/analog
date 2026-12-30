@@ -49,7 +49,7 @@ public class Hourglass extends BroadcastReceiver {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
         Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-        NotificationChannel ch = new NotificationChannel(CH, "Clessidra", NotificationManager.IMPORTANCE_HIGH);
+        NotificationChannel ch = new NotificationChannel(CH, Lang.t(c, "Clessidra", "Hourglass"), NotificationManager.IMPORTANCE_HIGH);
         ch.setSound(sound, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
         ch.enableVibration(true);
         ch.setVibrationPattern(new long[]{0, 400, 200, 400, 200, 600});
@@ -58,8 +58,8 @@ public class Hourglass extends BroadcastReceiver {
         PendingIntent op = PendingIntent.getActivity(c, 8, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(c, CH)
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("La clessidra è finita")
-                .setContentText("La sabbia è tutta giù")
+                .setContentTitle(Lang.t(c, "La clessidra è finita", "The hourglass has run out"))
+                .setContentText(Lang.t(c, "La sabbia è tutta giù", "All the sand is down"))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setContentIntent(op)
                 .setAutoCancel(true)

@@ -19,7 +19,7 @@ function prepRoom(force){
     const d=Math.hypot(x-fx,y-fy);let Lc=1.25/(1+(d/rad)**2);
     if(y<253&&!inOcc(x,y))Lc*=0.45+0.55*vis(x,y);
     if(y>297)Lc*=0.22;RL.Lc[i]=Lc;
-    const dx=Math.max(79-x,x-158,0),dy=Math.max(139-y,y-211,0);let Ls=0.5/(1+(Math.hypot(dx,dy)/22)**2);if(y<129)Ls*=0.6;const m=room.m[i];if(m===10||m===11)Ls*=0.15;RL.Ls[i]=Ls;
+    const dx=Math.max(79-x,x-158,0),dy=Math.max(139-y,y-211,0);let Ls=0.5/(1+(Math.hypot(dx,dy)/22)**2);if(y<129)Ls*=0.6;const m=room.m[i];if(m===10||m===11)Ls*=0.15;Ls=pcShape(Ls,x,y,Lc);RL.Ls[i]=Ls;
     const dw=Math.hypot(x-131,(y-70)*0.8);RL.Lw[i]=(night?0.17:0.95)*(1-(night?0.5:0.45)*WX.grey)/(1+(dw/(night?80:125))**2)*(y>297?0.35:1);
   }}
 function flameFlicker(t){return 0.93+0.04*Math.sin(t*7.1)+0.03*Math.sin(t*13.3+1.7);}
@@ -32,7 +32,7 @@ function renderRoom(t,out){
     let lv;
     if(m===14){lv=clamp(Math.floor(4.6-(y-ROOM.candleTop)/9+bay(wx,y)+room.o[i]*0.9),1,4);if(dead)lv=1;}
     else{const oK=dead?clamp((L-0.03)*6,0,1):1;lv=Math.floor(L*4.2+room.o[i]*0.9*oK+bay(wx,y)*(dead?0.35+0.65*oK:1));lv=clamp(lv,0,5);if(L*4.2<0.25)lv=0;}
-    const c=(Ls>Lc*0.9&&Ls>0.05?RC:RW)[m][lv];if(RL.day){const w=RL.Lw[i]/(RL.Lw[i]+Lc+0.05);out[j]=c[0]*(1-0.1*w);out[j+1]=c[1]*(1-0.02*w);out[j+2]=Math.min(255,c[2]*(1+0.12*w));}else{out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
+    const c=(pcSoft(Ls,Lc,wx,y)?RC:RW)[m][lv];if(RL.day){const w=RL.Lw[i]/(RL.Lw[i]+Lc+0.05);out[j]=c[0]*(1-0.1*w);out[j+1]=c[1]*(1-0.02*w);out[j+2]=Math.min(255,c[2]*(1+0.12*w));}else{out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
   // emissives
   const P=(wx,y,c)=>{const x=wx-cam;if(x>=0&&x<W&&y>=0&&y<H){const j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}};
   if(!dead){const ft2=ROOM.candleTop,fx=ROOM.flameX,sway=Math.round(Math.sin(t*3.3)*0.6);
@@ -226,3 +226,11 @@ function coverFx(out,t,cam,fl){if(typeof COVERS==='undefined'||COVERS.length<2)r
   for(let y=172;y<=252;y++)for(let x=0;x<W;x++){const wx=x+cam;if(wx<-6||wx>104)continue;const i=y*RW_+wx,m=room.m[i];if(m!==50&&m!==51)continue;const [mm,x0,y0,x1,y1,C]=m===50?R[0]:R[1];
     const u=(wx-x0)/(x1-x0+1),v=(y-y0)/(y1-y0+1),k=((Math.floor(v*C.n))*C.n+Math.floor(u*C.n))*3,L=RL.Lc[i]*lit+RL.Lw[i]+AMBL()+room.o[i]*0.05;
     const f=clamp(Math.floor(L*4.2+bay(wx,y))/4.2,0.08,1.1),b=(bay(wx,y)-0.5)*14;const c=nearest(C.px[k]*f+b,C.px[k+1]*f+b,C.px[k+2]*f+b),j=(y*W+x)*3;out[j]=c[0];out[j+1]=c[1];out[j+2]=c[2];}}
+// the light of the screen washes the left of the room, breathes on the keyboard and leaves the right side to the candle; it fades without an edge
+function pcShape(Ls,x,y,Lc){const v=1-clamp(Lc/.7,0,1)*.5;if(x>160)Ls*=v*1.1-.1;if(y>258){const k=y-258;Ls+=.17*Math.exp(-(((x-112)/(36+k*.8))**2))/(1+(k/26)**2)*(y>297?.4:1)*v;}return Ls;}
+function pcSoft(Ls,Lc,x,y){if(Ls<.03)return false;const v=clamp((Ls/(Ls+Lc+.001)-.34)/.26,0,1)*clamp((Ls-.03)/.06,0,1);return v*v*(3-2*v)>bay(x+2,y+1);}
+// it follows what is on the glass: a white window gives more light than the empty desktop. A tube does not tremble to the eye,
+// but when the picture changes the current drops for an instant, then it settles. While it starts the glass is almost black
+var PCG={v:1,to:1,j:-9,t:0};
+pcGlow=(_g=>function(t){const g=_g(t);if(S.pc!=='on'){PCG.j=-9;PCG.v=PCG.to=.26;return S.pc==='boot'?Math.min(g,bootP(t)<.15?.9:.26):0;}const to=PCV.closed?.5:1;if(to!==PCG.to){PCG.to=to;PCG.j=t;}
+  PCG.v+=(to-PCG.v)*(1-Math.exp(-clamp(t-PCG.t,0,.1)*12));PCG.t=t;const q=SET.calm?1:t-PCG.j;return g*PCG.v*(q<.07?.66:q<.13?1.1:q<.19?.88:1);})(pcGlow);

@@ -14,6 +14,7 @@ Leggi sempre `docs/LINEE_GUIDA.md` prima di toccare grafica, interazione o testi
 - Aggiungi di tua iniziativa note di UX quando ti vengono in mente. Dì sempre quale skill stai usando.
 - Chiedi i permessi che servono a velocizzare il lavoro.
 - Non fare modifiche distruttive ai suoi file di design, fai copie.
+- La nota Obsidian `Carriera/Analog - da implementare.md` è il registro del lavoro. Leggila all'inizio, spunta quello che è fatto, metti in ordine quello che Diego scrive a muzzo in "Appunti al volo", compatta quando serve.
 - Dopo ogni cambiamento aggiungi una riga alla nota Obsidian `Carriera/Launcher dell'attrito - progetto Aalto.md` nel vault `ArchivioObs` (in Documenti). Se cambiano piano o scadenze, aggiorna anche `Piano carriera e scadenze.md`.
 
 ## Scadenze
@@ -23,7 +24,7 @@ Leggi sempre `docs/LINEE_GUIDA.md` prima di toccare grafica, interazione o testi
 
 ## Struttura
 
-- `src/` contiene i pezzi del prototipo (`head.html`, `part1.js` … `part33.js`, `font7.js`, `propic.js`). `src/build.sh` li unisce in un solo HTML.
+- `src/` contiene i pezzi del prototipo (`head.html`, `part1.js` … `part37.js`, `font7.js`, `propic.js`). `src/build.sh` li unisce in un solo HTML.
 - `prototipo/index.html` è il prototipo costruito (GitHub Pages lo serve su /prototipo/). L'app Android carica lo stesso file.
 - `android/` contiene il launcher Java: `MainActivity` (WebView + ponte `AnalogAndroid`), `NotifService` (notifiche come lettere, chiamate alla porta), `Music` (album veri dal telefono), `Hourglass` (timer della clessidra).
 - `.github/workflows/nightly.yml` crea la Nightly a ogni push su main che tocca prototipo/, android/ o .github/. `release.yml` crea la stabile dai tag vX.Y.Z.
@@ -50,6 +51,7 @@ I test usano Playwright (`pip install playwright` e `playwright install chromium
 
 - Niente canzoni o copertine vere nel repository pubblico.
 - La chiave di firma non si committa mai.
+- Esiste una sola versione dell'app, uguale per tutti.
 - Ogni push passa prima da `tests/test_flusso.py`.
 - Aggiorna `CHANGELOG.md` (Keep a Changelog, in inglese).
 
@@ -57,11 +59,11 @@ I test usano Playwright (`pip install playwright` e `playwright install chromium
 
 1. Uniformare il codice seguendo `docs/REFACTOR.md`, senza cambiare niente di visibile (confronto delle schermate prima e dopo).
 2. Rifinire quello che va nel PDF e nel video: entrata dalla porta, stanza, candela, CD (la parte più forte), sveglia, clessidra.
-3. Desktop del PC: per ora resta la finestra Risorse aperta. Le aperture delle finestre avranno l'animazione a rettangoli.
+3. Fatto. Luce del PC, bacheca in stile fotocopia e passaggio alle app vere (30 dicembre).
 4. Lo spacciatore lo illustra Diego, poi si anima.
-5. Tradurre i due testi rimasti in italiano nel codice Android (notifica della clessidra, finestra "Masterizza").
-6. Il negozio vende solo più attrito, mai meno (decisione del 29 dicembre, è l'intento originale). Le offerte che tolgono attrito vanno tolte o ripensate, per esempio "Avvio rapido", "Niente polvere", "Ricarica senza cavo" e "Tutto incluso, zero attrito". Proporre a Diego le nuove offerte in PNG prima di cambiarle.
-7. Sveglia, si spegne coprendo il sensore di prossimità, come una sveglia vera.
-8. Polvere dei CD, oltre al dito torna il soffio nel microfono. Deve essere affidabile sul telefono, con il permesso chiesto bene e la polvere che vola via mentre soffi.
-9. Suono dello strofinio, un dito sul vetro o sulla plastica liscia, uno squittio breve che cambia con la velocità. Non il fruscio di un panno.
+5. Fatto. Testi Android in due lingue (`Lang.java`).
+6. Il negozio vende solo più attrito, mai meno, e solo cose che funzionano davvero. Niente "Mamma" finché non esiste.
+7. Da provare sul telefono: mano sulla sveglia, soffio sui CD, mezzo giro della clessidra, squittio (`src/part36.js` e `src/part24.js`), copertina grande degli album veri (`Music.cover`). In locale si simulano nei test (`sensori`).
+8. Fatto. Finestra dell'album (`src/part37.js`), scelta la B.
+9. Play Protect. Una sola versione dell'app, mai due (deciso da Diego il 30 dicembre). Diego si registra come sviluppatore, poi si fa ricorso a Play Protect.
 10. Diario d'uso. Le reazioni di chi prova Analog vanno nella nota Obsidian `Carriera/Analog - diario d'uso.md`. È materiale per il PDF.

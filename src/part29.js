@@ -17,24 +17,24 @@ cv.addEventListener('pointerup',()=>{const w=SEAT.was;SEAT.was=null;if(!w||MS.di
   _du(out,t,lidOpen);};}
 
 // ---------- a case taken out of the drawer lies in front of its walls ----------
-{const _rm=renderMusic;renderMusic=function(t,out){_rm(t,out);if(MS.drawer<0.98||(MS.front===null&&MS.open===null))return;
-  const fy=EDGE+Math.round(MS.drawer*DRW.span),frame=(x,y)=>y>=fy||x<=DX0-3||x>=DX1+3,k=MS.front!==null?ease(clamp((t-MS.frontT)/0.35,0,1)):1,s=new RGB(W,H,out);
+// one case above the drawer, lit by the candle where it is; it comes out from under the edge of the desk, never through it
+let CLB=null;
+function caseOver(out,a,cx,cy,sc,tilt,sh){if(!CLB)CLB=new Float32Array(W*H*3);CLB.set(out);blit(out,MB.spr[a],cx,cy,sc,tilt,sh,true);
+  for(let y=EDGE;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(out[j]!==CLB[j]||out[j+1]!==CLB[j+1]||out[j+2]!==CLB[j+2])mltPx(out,x,y);}}
+{const _rm=renderMusic;renderMusic=function(t,out){_rm(t,out);if(MS.drawer<0.98)return;const h=MS.hand;
+  // a case on its way: towards you, up over the wall of the drawer and out of the picture
+  for(const f of [...MS.fly].reverse()){const u=(t-f.t)/f.d/FLYOUT;if(u>=1||!MB.spr[f.a])continue;const L=ease(clamp(u/0.5,0,1)),v=clamp((u-0.28)/0.72,0,1)**1.7,[cx,cy]=[90+MS.slide,EDGE-12+CH/2];caseOver(out,f.a,cx+v*166,cy+28*L-6*v,1+0.12*L,1-L,Math.round(7*L));}
+  if(!h&&MS.open===null)return;
+  const fy=EDGE+Math.round(MS.drawer*DRW.span),frame=(x,y)=>y>=fy||x<=DX0-3||x>=DX1+3,s=new RGB(W,H,out);
   // the walls and the floor go dark with the rest
-  for(let y=EDGE;y<H;y++)for(let x=0;x<W;x++)if(frame(x,y)){const j=(y*W+x)*3,f=MS.front!==null?1-(1-SPOT[y*W+x])*k:0.55;out[j]*=f;out[j+1]*=f;out[j+2]*=f;}
-  const keep=new Float32Array(out);
-  if(MS.open!==null){const a=MS.open;for(let y=312;y<316;y++)for(let x=0;x<=153;x++)if(bay(x,y)<0.6)s.dim(x,y,x,y,0.45);
-    blitRect(out,MB.spr[a],-93,205,121,106);s.fill(28,205,30,311,RW[31][2]);s.fill(30,205,151,311,RW[39][3]);s.fill(32,207,149,309,RW[42][2]);
-    if(MS.disc&&!MS.disc.drag){blitDisc(out,discCached(51,0,ALB[a].col,0),90,258);drawDust(out,a,90,258);}}
-  else{const [sx,sy]=slot(MS.order.indexOf(MS.front));blit(out,MB.spr[MS.front],sx+(90-sx)*k,sy+(258-sy)*k,1+0.15*k,1-k,Math.round(7*k));}
+  for(let y=EDGE;y<H;y++)for(let x=0;x<W;x++)if(frame(x,y)){const j=(y*W+x)*3,f=h?1-(1-SPOT[y*W+x])*h.k:0.55;out[j]*=f;out[j+1]*=f;out[j+2]*=f;}
+  if(h){const [sx,sy]=slot(Math.max(0,Math.min(5,MS.order.indexOf(h.a))));caseOver(out,h.a,sx+(90-sx)*h.k,sy+(258-sy)*h.k,1+0.15*h.k,1-h.k,Math.round(7*h.k));return;}
+  const keep=new Float32Array(out),a=MS.open;for(let y=312;y<316;y++)for(let x=0;x<=153;x++)if(bay(x,y)<0.6)s.dim(x,y,x,y,0.45);
+  blitRect(out,MB.spr[a],-93,205,121,106);s.fill(28,205,30,311,RW[31][2]);s.fill(30,205,151,311,RW[39][3]);s.fill(32,207,149,309,RW[42][2]);
+  if(MS.disc&&!MS.disc.drag){blitDisc(out,discCached(51,0,ALB[a].col,0),90,258);drawDust(out,a,90,258);}
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(y<EDGE||!frame(x,y)){const j=(y*W+x)*3;out[j]=keep[j];out[j+1]=keep[j+1];out[j+2]=keep[j+2];}
   // the disc in the hand is above everything
   if(MS.mode==='drag'&&MS.disc&&MS.disc.drag){blitDisc(out,discCached(51,0,ALB[MS.disc.a].col,0),MS.disc.x,MS.disc.y);drawDust(out,MS.disc.a,MS.disc.x,MS.disc.y);}};}
-
-// ---------- the hourglass comes to rest upright ----------
-HGR.rest=null;HGR.doneT=-9;
-{const _td=hgTurnDone;hgTurnDone=function(t){const a=HGR.acc/2-Math.sign(HGR.acc)*Math.PI;_td(t);HGR.last=null;HGR.finger=null;HGR.doneT=t;HGR.rest={a,t};};}
-{const _ts=hgTurnStep;hgTurnStep=function(a,src,t){if(t-HGR.doneT<0.8){HGR.last=null;return;}_ts(a,src,t);};}
-{const _wa=HGR.wobA;HGR.wobA=function(t){let v=_wa.call(HGR,t);const r=HGR.rest;if(r&&!SET.calm){const p=t-r.t;if(p<0.9)v+=r.a*Math.exp(-p*6)*Math.cos(p*13);else HGR.rest=null;}return v;};}
 
 // ---------- the alarm on a paper tag ----------
 // clock and tag sit a little higher (dy), so the tag is whole above the dark band; tag and writing share the axis of the clock, x=90

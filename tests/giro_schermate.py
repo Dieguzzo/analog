@@ -16,6 +16,7 @@ FERMO='''(()=>{
 let t=0,n=0,seme=12345;const T0=new Date(2026,11,29,21,0,0).getTime(),VeroDate=Date,pausa=window.setTimeout.bind(window),timer=new Map();let raf=new Map();
 window.Date=class extends VeroDate{constructor(...a){if(a.length)super(...a);else super(T0+t);}static now(){return T0+t;}};
 performance.now=()=>t;
+navigator.getBattery=()=>Promise.resolve({level:.8,charging:false,addEventListener(){}});
 Math.random=()=>{seme=(seme*1103515245+12345)%2147483648;return seme/2147483648;};
 window.setTimeout=(f,ms=0,...a)=>{timer.set(++n,{f,a,q:t+Math.max(0,+ms||0)});return n;};
 window.setInterval=(f,ms=0,...a)=>{const p=Math.max(1,+ms||0);timer.set(++n,{f,a,q:t+p,p});return n;};

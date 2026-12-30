@@ -41,21 +41,28 @@ Una vista di dettaglio è l’oggetto della stanza visto da vicino, con la stess
 | Vista | Cosa la lega alla stanza | Da sistemare |
 | --- | --- | --- |
 | Porta | Stessa luce calda del corridoio, spioncino | A posto |
-| PC | Stesso case beige, tastiera, luce dello schermo | A posto |
+| PC | Stesso case beige, tastiera, luce dello schermo, gli stessi postit da lontano e da vicino, nessuno a schermo pieno | A posto. La luce sfuma senza bordo, tocca la parte sinistra e la tastiera, segue quello che c’è sullo schermo. Non trema, ha solo uno scatto breve quando l’immagine cambia |
 | Musica | Scrivania e cassetto, Discman | Tasti piccoli, valutare un dettaglio del Discman |
 | Sveglia | Stessa cassa nera e luce | Cartellino in basso un po’ piatto |
 | Clessidra | Dovrebbe essere la clessidra della stanza | Rifatta come quella della stanza, senza display, minuti su cartellini |
-| Bacheca | Luce della candela, al buio la sua lampada | Un volantino per volta, solo offerte che aggiungono attrito |
+| Bacheca | Luce della candela, al buio la sua lampada | Un volantino per volta, si strappa dalla puntina per vedere il prossimo. Fotocopie su carta colorata, un solo inchiostro nero, prezzo nella stella, strappini della stessa carta attaccati al foglio (stile A, scelto da Diego). Gli stessi volantini nella stanza. Solo offerte che aggiungono attrito e che funzionano davvero |
 
 ## Interfaccia
 
 L’interfaccia vera è poca e sempre negli stessi posti. Tutto il resto è un oggetto.
 
-- **Fascia in basso.** Gli ultimi 60 pixel sono della fascia scura a dither, dove stanno i suggerimenti e “‹ Indietro”. Nessuna vista mette contenuti importanti lì sotto.
-- **Indietro.** “‹ Indietro” in basso a sinistra, scritto come i suggerimenti, sotto il testo centrato (variante A, scelta da Diego). Si torna indietro anche scorrendo dal bordo sinistro. Nascosto solo dentro le finestre del PC, che hanno la loro X.
+- **Fascia in basso.** Gli ultimi 60 pixel sono della fascia scura a dither, dove stanno i suggerimenti e “‹ Indietro”. Nessuna vista mette contenuti importanti lì sotto. La fascia è alta quanto serve, bassa con il solo Indietro, più alta quando il suggerimento ha due righe. Tra suggerimento e Indietro c’è più spazio che tra le righe del suggerimento.
+- **Indietro.** “‹ Indietro” in basso a sinistra, scritto come i suggerimenti, sotto il testo centrato (variante A, scelta da Diego). Si torna indietro anche scorrendo dal bordo sinistro. Nascosto solo dentro le finestre, che hanno la loro X.
 - **Suggerimenti.** Centrati, massimo due righe e 150 pixel di larghezza, sempre un verbo e un oggetto (“Tira la maniglia”). Si vedono una volta sola e l’app se li ricorda. Si riattivano da Impostazioni, Suggerimenti.
 - **Mano guida.** Una sola mano per volta, che fa il gesto vero sopra l’oggetto vero, solo insieme al suo suggerimento.
-- **Finestre del PC.** Stile anni ‘90 con barra del titolo blu, cornice in rilievo e X grande. Si aprono e chiudono con un’animazione di rettangoli, come i sistemi di allora.
+- **Finestre del PC.** Stile anni ‘90 con barra del titolo blu, cornice in rilievo e X grande. Si aprono e chiudono con un’animazione di rettangoli, come i sistemi di allora. Una X chiude sempre qualcosa. Chiusa Risorse, sul desktop resta la sua icona. Ogni finestra è grande quanto il suo contenuto, mai uno schermo vuoto. Niente riquadri o finestre disegnate dentro una finestra. Solo testo, con il numero grande.
+- **Finestra dell’album.** Uguale a quelle del PC, anche nei gesti. Il titolo è il nome dell’album e la copertina riempie la finestra da bordo a bordo (variante B, scelta da Diego). Si apre tenendo premuta la custodia, si chiude con la X, un solo tasto “Apri la custodia”. È l’unica finestra con un’immagine, la copertina vera in piena qualità, che arriva a quadretti sempre più piccoli.
+- **Custodie dei CD.** Una custodia tolta dal cassetto sta sempre sopra a tutto, pareti e bordo del tavolo compresi. Non attraversa niente e torna al suo posto con un movimento, mai di scatto.
+- **Start.** La lista delle app si vede sempre. In ordine alfabetico con la lettera a lato, scorre col dito. Sotto i comandi in tasti, in fondo la ricerca, sotto il pollice (variante B, scelta da Diego).
+- **Uscire verso un’app vera.** Da Risorse si apre prima la finestra con un numero vero e il tasto “Apri”, senza attesa finta. Da floppy e Start si va diretti, la scelta è già fatta. Lo schermo si chiude in una riga come un vecchio tubo e al ritorno si riapre. Dopo almeno un minuto dice quanto sei stato fuori, un tocco lo chiude.
+- **Avvisi.** Solo quando sono veri. L’attrito che finisce si annuncia con la candela sotto il 20%, una volta per candela.
+- **Marchio.** Aria attorno, almeno 3 pixel sopra e sotto la fiamma.
+- **Numeri.** Solo quelli veri. Se il telefono non ce li dà, si scrive una frase senza numero.
 - **Tocchi.** Area toccabile di almeno 24 pixel di gioco (circa 48 dp), anche se il disegno è più piccolo. Gli oggetti piccoli si usano da vicino, in una vista di dettaglio.
 - **Spazi sicuri.** In alto 22 pixel liberi per la fotocamera. Ai lati almeno 6 pixel dal bordo per i testi.
 - **Stato sempre visibile.** La candela mostra quanta luce resta, la Start mostra la percentuale, il Discman mostra traccia e tempo. Mai uno stato nascosto.
@@ -107,6 +114,7 @@ Un solo file HTML costruito a pezzi, un’app Android che lo ospita, un test che
 - **Struttura.** I pezzi stanno in src/ (part1.js, part2.js, …) e build.sh li unisce in prototipo/index.html. Le modifiche nuove vanno in un pezzo nuovo che avvolge le funzioni vecchie, senza riscriverle.
 - **Android.** WebView a schermo intero dentro un launcher Java. Il ponte AnalogAndroid dà app, notifiche, musica, sveglia, timer, posizione e aggiornamenti.
 - **Rilasci.** Ogni push su main crea la Nightly. Un tag vX.Y.Z crea la versione stabile. La chiave di firma sta solo nei Secrets di GitHub, mai nel repository.
+- **Una sola app.** Esiste una sola versione di Analog, uguale per tutti. Mai una seconda versione per qualcuno.
 - **Musica vera.** Le canzoni e le copertine vere restano sul telefono, mai nel repository pubblico.
 - **Salvataggi.** Candela, abitudini del giorno, suggerimenti visti, acquisti (scadono dopo un mese), polvere dei dischi, impostazioni e floppy restano salvati.
 - **Economia della candela.** Una candela al giorno, nuova ogni mattina dalle 5. Dura circa 3 ore di schermo più i rituali. Ogni rituale costa 0,012 più 0,003 per ogni ripetizione nella giornata, fino a 0,036.
@@ -132,7 +140,9 @@ Ogni modifica passa questi controlli prima di arrivare sul telefono.
 
 Un gesto col telefono vale solo nella vista del suo oggetto e solo se è un movimento intero e voluto. Mai un gesto che può succedere per sbaglio, come appoggiare il telefono a faccia in giù.
 
-- **Clessidra.** Un giro intero del telefono su se stesso, oppure un cerchio col dito attorno alla clessidra. Mentre giri, la clessidra ruota con te e un cerchio a puntini si riempie. Un tocco la fa solo oscillare.
+- **Clessidra.** Mezzo giro del telefono, 180 gradi, oppure mezzo cerchio col dito attorno alla clessidra. All’andata è ferma sullo schermo e gira con la mano, al ritorno resta dritta mentre il telefono le gira attorno. Il ritorno non conta come un altro giro. Da ferma non si muove con il sensore. Un tocco la fa solo oscillare.
+- **Sveglia.** Suona finché la copri con la mano o premi il tasto in alto, al massimo un minuto. La mano deve arrivare mentre suona, un telefono già in tasca o a faccia in giù non la ferma.
+- **Soffio.** Solo davanti a un CD sporco. Il permesso del microfono si chiede lì, con il motivo scritto, mai all’avvio. Il microfono si spegne appena il disco è pulito, non si registra niente. Il dito funziona sempre.
 - **Un solo timer.** Girarla di nuovo sostituisce il timer di prima, non ne aggiunge un altro.
 
 ## Come cambiano queste linee guida

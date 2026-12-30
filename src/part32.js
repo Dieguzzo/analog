@@ -9,7 +9,7 @@ const isDark=()=>S.life<=0.001;
 function darken(out,gain,keep){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3,r=out[j],g=out[j+1],b=out[j+2];if(keep&&keep(x,y,r,g,b))continue;
   const on=(r*.3+g*.55+b*.15)/255*gain>bay(x,y)*0.999+0.12;out[j]=on?150:16;out[j+1]=on?142:13;out[j+2]=on?128:20;}}
 const glow=(x,y,r,g,b)=>g>90&&g>r*1.25&&g>b*1.15; // green light
-{const _r=renderMusic;renderMusic=function(t,out){_r(t,out);if(isDark()&&!MS.win)darken(out,0.42,(x,y,r,g,b)=>x>=107&&x<=139&&y>=129&&y<=138);};}
+{const _r=renderMusic;renderMusic=function(t,out){_r(t,out);if(isDark())darken(out,0.42,(x,y,r,g,b)=>x>=107&&x<=139&&y>=129&&y<=138);};}
 {const _r=renderClock;renderClock=function(t,out){_r(t,out);if(isDark())darken(out,0.4,(x,y,r,g,b)=>g>60&&g>r*1.25&&g>b*1.25);};}
 {const _r=renderHourglass;renderHourglass=function(t,out){_r(t,out);if(isDark())darken(out,0.42);};}
 {const _r=renderPC;renderPC=function(t,out){_r(t,out);if(isDark()&&S.pc!=='on')darken(out,0.4,(x,y)=>(x>=143&&x<=148&&y>=203&&y<=208)||(S.pc==='boot'&&x>=PCS.x0&&x<PCS.x0+PCS.w&&y>=PCS.y0&&y<PCS.y0+PCS.h));};}

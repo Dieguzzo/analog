@@ -36,7 +36,7 @@ tapRoom=(function(_tr){return function(wx,y){
       if(y>=cy1-26&&y<=cy1-2&&x>=cx1-64&&x<=cx1-4){SFX.click();const i=flIdx();flInsert(null,i,()=>{S.pc='on';PCV.popup=false;PCV.app=null;PCV.burn={phase:'pick',i,t0:performance.now()/1000};startTrans('pc');});return;}return;}
     if(y>=58&&y<=68){const n=flN(),i=Math.round((x-(90-n*5)-2)/10);if(i>=0&&i<n){FL.i=i;SFX.flopTick();}return;}
     if(x>=24&&x<=156&&y>=66&&y<=200){const f=flCur(),i=flIdx();if(!f){FL.ask=true;SFX.click();return;}
-      UI.seen.flopen=true;flInsert(f,i,()=>{S.pc='on';PCV.popup=false;PCV.app={n:(f.role||f.l.toUpperCase()),label:f.l,pkg:f.p,cls:f.c,t0:performance.now()/1000};startTrans('pc');});return;}
+      UI.seen.flopen=true;flInsert(f,i,()=>{S.pc='on';PCV.popup=false;PCV.app={n:(f.role||f.l.toUpperCase()),label:f.l,pkg:f.p,cls:f.c,go:true,t0:performance.now()/1000};startTrans('pc');});return;}
     FL.open=false;SFX.click();return;}
   if(S.focus&&S.focus.id==='apps'&&hitRoom(wx,y)==='apps'){flOpenOverlay();return;}
   _tr(wx,y);};})(tapRoom);
@@ -72,7 +72,7 @@ function drawBurn(s,t){const B=PCV.burn,x0=6,y0=22,x1=173,y1=368;
 function tapBurn(x,y,t){const B=PCV.burn,x0=6,y0=22,x1=173,y1=368;
   if(B.phase==='pick'){if(hitClose(x,y,x1-2,y0+2)){PCV.burn=null;SFX.click();return;}const L=pickList(),rh=18,top=y0+46,rows=Math.floor((y1-top-6)/rh),start=clamp(Math.floor((B.scroll||0)/rh),0,Math.max(0,L.length-rows)),i=Math.floor((y-top)/rh);
     if(y<top||i>=rows)return;const o=L[start+i];if(!o)return;SFX.click();B.app=o.fake?{l:o.l,role:o.fake}:{l:o.l,p:o.p,c:o.c};B.phase='copy';B.t0=t;B.dur=6/habit('burn');return;}
-  if(B.phase==='done'){const wx0=14,wy1=226,wx1=166;if(y>=wy1-30&&y<=wy1-4){if(x<wx0+76){PCV.burn=null;SFX.flopOut();UI.seen.burned=true;}else if(x>wx1-76){const a=B.app;PCV.burn=null;UI.seen.burned=true;PCV.app={n:(a.role||a.l.toUpperCase()),label:a.l,pkg:a.p,cls:a.c,t0:t};}}}}
+  if(B.phase==='done'){const wx0=14,wy1=226,wx1=166;if(y>=wy1-30&&y<=wy1-4){if(x<wx0+76){PCV.burn=null;SFX.flopOut();UI.seen.burned=true;}else if(x>wx1-76){const a=B.app;PCV.burn=null;UI.seen.burned=true;PCV.app={n:(a.role||a.l.toUpperCase()),label:a.l,pkg:a.p,cls:a.c,go:true,t0:t};}}}}
 {const _ht=hintText;hintText=function(t){if(S.view==='pc'&&PCV.burn)return PCV.burn.phase==='pick'?'Scegli bene, per cambiarla dovrai cancellarlo':null;return _ht(t);};}
 cv.addEventListener('pointermove',e=>{if(S.view==='pc'&&PCV.burn&&PCV.burn.phase==='pick'&&P){const [,y]=toInt(e);PCV.burn.scroll=Math.max(0,(PCV.burn.s0||0)-(y-P.y0));}});
 cv.addEventListener('pointerup',e=>{if(S.view==='pc'&&PCV.burn&&PCV.burn.phase==='pick')PCV.burn.s0=PCV.burn.scroll||0;});

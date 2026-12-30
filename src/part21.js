@@ -14,7 +14,7 @@ function dustMask(a){if(DUST.m[a])return DUST.m[a];const R=DUST.R,S=DUST.S,m=new
   for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(inDisc(x,y))m[y*S+x]=clamp(vn(x/S,y/S)*1.5-0.35,0,0.85);
   for(let i=0;i<90;i++){const x=Math.floor(rng()*S),y=Math.floor(rng()*S);if(inDisc(x,y)){m[y*S+x]=1;if(rng()<0.4&&inDisc(x+1,y))m[y*S+x+1]=1;}}
   {const cx=R+(rng()-0.5)*50,cy=R+(rng()-0.5)*50;for(let r=3;r<=13;r+=2)for(let k=0;k<64;k++){const an=k/64*6.283,x=Math.round(cx+Math.cos(an)*r*1.2),y=Math.round(cy+Math.sin(an)*r);if(inDisc(x,y)&&(k+r)%5)m[y*S+x]=Math.max(m[y*S+x],0.75);}}
-  {let x=R+(rng()-0.5)*60,y=R+(rng()-0.5)*60,an=rng()*6.28;for(let k=0;k<46;k++){an+=(rng()-0.5)*0.5;x+=Math.cos(an);y+=Math.sin(an);const X=Math.round(x),Y=Math.round(y);if(inDisc(X,Y))m[Y*S+X]=1;}}
+  
   let sum=0,n=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(inDisc(x,y)){sum+=m[y*S+x];n++;}
   const tg=dustTarget(a),k=sum>0?tg/(sum/n):0;for(let i=0;i<m.length;i++)m[i]=m[i]>=1&&tg>0.05?1:clamp(m[i]*k,0,1);
   DUST.m[a]=m;MS.dust[a]=dustCov(a)*14;return m;}
@@ -29,7 +29,6 @@ function wipeAt(a,x0,y0,x1,y1){const m=dustMask(a),R=DUST.R,S=DUST.S,steps=Math.
   return got;}
 // touching the disc: rubbing cleans it, pulling it up takes it out of the case
 cv.addEventListener('pointerdown',e=>{if(S.view!=='music'||S.trans||MS.win)return;const [x,y]=toInt(e);
-  if(MS.mode==='flip'){MS.order.push(MS.order.shift());MS.mode='pile';}
   if(MS.mode==='open'&&MS.disc&&Math.hypot(x-90,y-258)<52)MS.rub={x0:x,y0:y,lx:x,ly:y,lift:false,acc:0,lt:0};},true);
 cv.addEventListener('pointermove',e=>{const R=MS.rub;if(!R||R.lift||S.view!=='music')return;const [x,y]=toInt(e);
   if(MS.mode==='drag'){MS.mode='open';if(MS.disc)MS.disc.drag=false;}

@@ -8,21 +8,46 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 - The Discman up close: tap it in the music view. Big keys, the display, the volume wheel on the side, the latch that opens the lid.
 - English. Analog follows the language of the phone (English when it is not Italian) and can be switched in Settings > Language.
 - Battery: 20 frames a second when nobody touches the screen, 60 while you use it.
-- Dust you can see on the CDs (haze, specks, a fingerprint, a hair) and wipe off with the finger, with a cloth sound; a dirty disc makes the Discman read ERR and skip, and you get it back.
+- Dust you can see on the CDs (haze, specks, a fingerprint) and wipe off with the finger; a dirty disc makes the Discman read ERR and skip, and you get it back.
 - The candle is one a day: a new one every morning from 5:00, it lasts about three hours of screen plus the rituals, and it is remembered when the app restarts. Under 20% the flame gets short and gutters.
 - Hints are seen once and remembered; Settings > Hints shows them again. Purchases are kept for a month.
-- The hourglass turns with one clear gesture: a full turn of the phone, or a full circle of the finger around it. Its timer is Analog's own, one at a time, and rings with the screen off.
+- The hourglass turns with one clear gesture: half a turn of the phone, or half a circle of the finger around it. It turns with your hand and stays standing while you bring the phone back, so the way back is never a second timer; gravity is smoothed and at rest nothing moves with the sensor. Its timer is Analog's own, one at a time, and rings with the screen off.
+- The alarm rings until you put a hand over the phone (proximity sensor, or a sudden dark on the light sensor) or press the button on top, for a minute at most.
+- Blow on a dusty CD and the dust flies away while you blow. The sound of the microphone is taken without the voice filters that used to hide the breath; the microphone is asked the first time it is needed, is open only in front of a dusty disc, and nothing is recorded.
+- A finger on a CD squeaks like on plastic, higher when you go faster, louder when the disc is clean.
+- The real cover of an album in full quality: hold a case and the picture goes from big squares to sharp. On Android it is the one inside the song files, read only when you open it.
+- Candela, the pixel font of the app as TrueType (`font/`): Regular, Bold and a set of icons, 516 characters, with an l that is a candle (style sets 1 and 2).
+- Resources can be closed with its X and opened again from its icon on the desktop, with the outline animation of old systems.
+- Photos and videos show the real count of the phone (asked the first time you open them, only the two numbers are read, nothing leaves the phone).
+- The weather has a button that takes you to the window of the room, and a sharper tongue.
 ### Changed
+- The window of an album is the same as the windows of the computer: big X, outline animation, one key (Open the case), no loading bar.
+- The shop: sign and flyers centred on the cork, and you tear a flyer off its pin to see the next one. The flyers are photocopies, one black ink on coloured paper, with the price on the strips to tear off; the board in the room shows the same ones.
+- Opening a real app: Resources first shows a window with a true number and a button (no more fake waiting), then the screen shuts in a line like an old tube. When you come back it opens again and, after a minute or more, says how long you have been away. Floppies and Start go straight out.
+- The light of the computer on the room has no hard edge, reaches the keyboard and follows what is on the screen.
+- The band at the bottom grows and shrinks with its content; hints are balanced on their lines and clearly apart from Back.
+- The hourglass up close stands on the desk; when it turns it is lifted, and its shadow on the desk and on the wall follows.
+- The floppy you are choosing is in the middle of the screen.
+- Start always shows the list of all the apps: it scrolls under the finger, in alphabetical order with the letter on the side, four keys and the search under the thumb.
+- The windows of the programs are as big as their content (no more empty screens), only words, with the number big. On Android no invented numbers.
+- While the computer starts, the Analog mark in white takes the place of the little rectangle; its candle lights halfway. More air around the mark everywhere.
+- The notice about friction running out comes only when the candle is under 20%, once for each candle.
 - The alarm is written on a paper tag lit by the candle, no longer cut by the bottom of the screen; on and off are ringed in red pencil.
 - The hourglass up close is the hourglass of the room (round wooden caps, dark rods, conical glass, candle light), without the display; minutes are paper tags on the desk.
 - The board of offers is lit by the candle like the rest of the room.
-- The shop sells only more friction, one flyer at a time: New candle, Human Error™ (alarm three minutes late, CDs that skip), Authentic dust, Weak spring, Mamma Premium (asks why before every app), Total friction. Quick start, No dust, Wireless charging and the three extra floppies are gone.
+- The shop sells only more friction, one flyer at a time: New candle, Human Error™ (alarm three minutes late, CDs that skip), Authentic dust, Weak spring, Total friction. Quick start, No dust, Wireless charging and the three extra floppies are gone.
 - When the candle is out you go by touch: you only see what has its own light (moon, screen, displays, the green hand of the alarm) and the shop, whose lamp never goes off. Letters, calls, the alarm and the apps on the computer stay usable.
 - 300 more characters: punctuation, accents, symbols, Greek, Cyrillic and other alphabets. Faces become kaomoji, other emoji small one-ink icons. Messages are never translated.
 - The CDs, the computer (while it is off or starting) and the alarm are lit by the live candle: they tremble with the flame, dim when it is low and stay in the dark when it is out.
 - The CD drawer is seen from straight above like the rest of the view: shut, only the top of its front and the handle stick out from under the desk; pulled, you see the tops of its walls and the floor around it.
 - Back is again at the bottom left under the centred hint (variants B to F can be tried with ?indietro=).
 ### Fixed
+- Flipping through the CDs: the case no longer goes under the edge of the desk or through the wall of the drawer, the last case of the pile no longer changes at the end, two quick flips do not cut each other, and a case you put back returns to its place instead of jumping.
+- The edge of the desk no longer cuts the window of an album.
+- Notifications, dialogs and the timer of Android speak the language of the room.
+- With Human Error™ the alarm in the room is three minutes late too, not only the one of the phone.
+- Photos open the gallery on Samsung phones (it does not declare itself as a default app).
+- The paper notes on the computer sit on its frame, no longer over the glass or burnt out by the candle and they stay there up close; on the full screen, where the frame is not seen, there are none.
 - "Open" on a letter opens the notification again (from Android 14 the system blocked it silently). If nothing opens, the letter stays and says so.
 - The bottom of the CD drawer no longer shows past its sides and under its front.
 - The disc stays in the well of the Discman, and starts to spin, while the lid closes; before, it vanished as soon as you let it go.

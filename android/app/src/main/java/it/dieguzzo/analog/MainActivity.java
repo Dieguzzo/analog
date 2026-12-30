@@ -8,7 +8,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.database.Cursor;
 import android.graphics.Color;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.location.Location;
 import android.location.LocationManager;
 import android.net.Uri;
@@ -17,6 +22,7 @@ import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.AlarmClock;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import androidx.core.content.FileProvider;
 import org.json.JSONObject;
@@ -60,6 +66,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private static MainActivity current;
     private Music music;
+    private final Cover cover = new Cover();
+    private PermissionRequest micAsk;
 
     /** Called by the notification service: the page reloads its letters. */
     static void notifsChanged() {
@@ -115,13 +123,19 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
-                runOnUiThread(() -> request.grant(request.getResources()));
+                runOnUiThread(() -> {
+                    if (granted(Manifest.permission.RECORD_AUDIO)) { request.grant(request.getResources()); return; }
+                    // the page asks the first time you open a dusty CD: only then Android asks you
+                    micAsk = request;
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 5);
+                });
             }
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) { if (micAsk == request) micAsk = null; }
         });
         web.addJavascriptInterface(new Bridge(), "AnalogAndroid");
 
         List<String> ask = new ArrayList<>();
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) ask.add(Manifest.permission.RECORD_AUDIO);
         if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) ask.add(Manifest.permission.ACCESS_COARSE_LOCATION);
         String audio = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : Manifest.permission.READ_EXTERNAL_STORAGE;
         if (checkSelfPermission(audio) != PackageManager.PERMISSION_GRANTED) ask.add(audio);
@@ -135,6 +149,14 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
+        if (code == 5) {
+            PermissionRequest r = micAsk;
+            micAsk = null;
+            if (r == null) return;
+            if (granted(Manifest.permission.RECORD_AUDIO)) r.grant(r.getResources()); else r.deny();
+            return;
+        }
+        if (code == 3) { js("window.analogMediaChanged&&analogMediaChanged()"); return; }
         if (web != null) web.evaluateJavascript("window.analogAlbumsChanged&&analogAlbumsChanged()", null);
     }
 
@@ -177,6 +199,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        cover.stop();
         // a launcher should not keep drawing and playing in the background
         if (web != null) {
             web.evaluateJavascript("try{if(typeof AC!=='undefined'&&AC)AC.suspend();}catch(e){}", null);
@@ -277,6 +300,85 @@ public class MainActivity extends Activity {
         return Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, cat);
     }
 
+    /** Opens the default app of a category. Some galleries (Samsung) are not marked as a default, so Android
+     *  does not find them by itself: then the first app that declares the category is opened by name. */
+    private boolean openCategory(String cat) {
+        if (start(category(cat))) return true;
+        for (ResolveInfo r : getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(cat), 0)) {
+            Intent i = new Intent(Intent.ACTION_MAIN).setClassName(r.activityInfo.packageName, r.activityInfo.name);
+            if (start(i)) return true;
+        }
+        return false;
+    }
+
+    private boolean granted(String permission) {
+        return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** True only when every photo and video can be counted, not just a few chosen ones. */
+    private boolean canCountMedia() {
+        if (Build.VERSION.SDK_INT >= 33) return granted("android.permission.READ_MEDIA_IMAGES") && granted("android.permission.READ_MEDIA_VIDEO");
+        return granted(Manifest.permission.READ_EXTERNAL_STORAGE);
+    }
+
+    private int countMedia(Uri uri) {
+        try (Cursor c = getContentResolver().query(uri, new String[]{MediaStore.MediaColumns._ID}, null, null, null)) {
+            return c == null ? 0 : c.getCount();
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /**
+     * A hand over the phone, to stop the alarm. The proximity sensor says it; some phones only have a simulated one,
+     * so a sudden dark on the light sensor counts too. The hand has to arrive: a phone already covered (in a pocket,
+     * face down) does not stop anything. Both sensors are off when the alarm is not ringing.
+     */
+    private class Cover implements SensorEventListener {
+        private boolean on, far;
+        private float light;
+
+        void start() {
+            if (on) return;
+            SensorManager m = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+            if (m == null) return;
+            far = false;
+            light = 0;
+            Sensor p = m.getDefaultSensor(Sensor.TYPE_PROXIMITY), l = m.getDefaultSensor(Sensor.TYPE_LIGHT);
+            if (p != null) on = m.registerListener(this, p, SensorManager.SENSOR_DELAY_UI);
+            if (l != null) on |= m.registerListener(this, l, SensorManager.SENSOR_DELAY_UI);
+        }
+
+        void stop() {
+            if (!on) return;
+            on = false;
+            SensorManager m = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+            if (m != null) m.unregisterListener(this);
+        }
+
+        @Override
+        public void onSensorChanged(SensorEvent e) {
+            if (!on) return;
+            float v = e.values[0];
+            boolean covered = false;
+            if (e.sensor.getType() == Sensor.TYPE_PROXIMITY) {
+                boolean near = v < Math.min(5f, e.sensor.getMaximumRange());
+                covered = near && far;
+                if (!near) far = true;
+            } else {
+                covered = light > 12 && v < light * 0.15f;
+                light = Math.max(v, light * 0.98f);
+            }
+            if (covered) {
+                stop();
+                js("window.analogCovered&&analogCovered()");
+            }
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor s, int accuracy) { }
+    }
+
     /** What the page can ask the phone. */
     public class Bridge {
         @JavascriptInterface
@@ -302,16 +404,34 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean openRole(String name) {
             switch (name) {
-                case "MESSAGGI": return start(category(Intent.CATEGORY_APP_MESSAGING));
-                case "MAPPE": return start(category(Intent.CATEGORY_APP_MAPS));
-                case "FOTO": return start(category(Intent.CATEGORY_APP_GALLERY));
-                case "MAIL": return start(category(Intent.CATEGORY_APP_EMAIL));
+                case "MESSAGGI": return openCategory(Intent.CATEGORY_APP_MESSAGING);
+                case "MAPPE": return openCategory(Intent.CATEGORY_APP_MAPS);
+                case "FOTO": return openCategory(Intent.CATEGORY_APP_GALLERY)
+                        || start(new Intent(Intent.ACTION_VIEW).setType("image/*"));
+                case "MAIL": return openCategory(Intent.CATEGORY_APP_EMAIL);
                 case "TELEFONO": return start(new Intent(Intent.ACTION_DIAL));
                 case "MUSICA": return start(category(Intent.CATEGORY_APP_MUSIC));
                 case "BROWSER": return start(category(Intent.CATEGORY_APP_BROWSER));
                 case "IMPOSTAZIONI": return start(new Intent(Settings.ACTION_SETTINGS));
                 default: return false; // the weather stays in the room: look out of the window
             }
+        }
+
+        /** How many photos and videos there are: {p: allowed, f: photos, v: videos}. Only the two numbers, and they stay on the phone. */
+        @JavascriptInterface
+        public String mediaCount() {
+            boolean p = canCountMedia();
+            int f = p ? countMedia(MediaStore.Images.Media.EXTERNAL_CONTENT_URI) : 0;
+            int v = p ? countMedia(MediaStore.Video.Media.EXTERNAL_CONTENT_URI) : 0;
+            return "{\"p\":" + p + ",\"f\":" + f + ",\"v\":" + v + "}";
+        }
+
+        /** Asked the first time you open the photos, never at the start. */
+        @JavascriptInterface
+        public void askMedia() {
+            runOnUiThread(() -> requestPermissions(Build.VERSION.SDK_INT >= 33
+                    ? new String[]{"android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO"}
+                    : new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 3));
         }
 
         /** The exit door: every installed app, in a plain list. */
@@ -326,9 +446,9 @@ public class MainActivity extends Activity {
                 Collections.sort(apps, (a, b) -> a.loadLabel(pm).toString().compareToIgnoreCase(b.loadLabel(pm).toString()));
                 String[] names = new String[apps.size() + 1];
                 for (int k = 0; k < apps.size(); k++) names[k] = apps.get(k).loadLabel(pm).toString();
-                names[apps.size()] = "Cambia schermata Home";
+                names[apps.size()] = Lang.t(MainActivity.this, "Cambia schermata Home", "Change Home screen");
                 new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle("Tutte le app")
+                        .setTitle(Lang.t(MainActivity.this, "Tutte le app", "All apps"))
                         .setItems(names, (d, which) -> {
                             if (which == apps.size()) { start(new Intent(Settings.ACTION_HOME_SETTINGS)); return; }
                             ResolveInfo r = apps.get(which);
@@ -417,6 +537,14 @@ public class MainActivity extends Activity {
             start(i);
         }
 
+        /** While the alarm rings the page wants to know if a hand covers the phone (window.analogCovered). */
+        @JavascriptInterface
+        public void watchCover(boolean on) { runOnUiThread(() -> { if (on) cover.start(); else cover.stop(); }); }
+
+        /** The language of the room, for the words written by Android. */
+        @JavascriptInterface
+        public void setLang(String lang) { Lang.set(MainActivity.this, lang); }
+
         /** The hourglass has its own timer: one at a time, replaced when you turn it again, rings with the screen off. */
         @JavascriptInterface
         public void setTimer(int seconds) {
@@ -462,6 +590,14 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public String myAlbums() { return music.myAlbums(); }
+        /** The full cover of an album, answered later with analogCover(id, dataUrl). */
+        @JavascriptInterface
+        public void cover(String id) {
+            new Thread(() -> {
+                String src = music.cover(Long.parseLong(id));
+                if (!src.isEmpty()) js("window.analogCover&&analogCover('" + Long.parseLong(id) + "','" + src + "')");
+            }).start();
+        }
         @JavascriptInterface
         public void pickAlbums() { music.pick(() -> js("window.analogAlbumsChanged&&analogAlbumsChanged()")); }
         @JavascriptInterface

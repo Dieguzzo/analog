@@ -9,6 +9,7 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
+import android.media.MediaMetadataRetriever;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
@@ -31,6 +32,7 @@ import java.util.Set;
  */
 class Music {
     static final int MAX = 12;
+    private static final int COVER = 1200;
     private final Activity a;
     private MediaPlayer mp;
     private Runnable onEnd;
@@ -120,13 +122,53 @@ class Music {
         }
     }
 
+    /** The cover in full quality: the picture inside the first song that has one, or the biggest Android can give. Slow, never on the UI thread. */
+    String cover(long album) {
+        try {
+            JSONArray t = tracks(album);
+            Bitmap b = null;
+            for (int i = 0; i < Math.min(3, t.length()) && b == null; i++) b = embedded(t.getJSONObject(i).getLong("id"));
+            if (b == null && Build.VERSION.SDK_INT >= 29) {
+                Uri u = ContentUris.withAppendedId(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, album);
+                b = a.getContentResolver().loadThumbnail(u, new Size(COVER, COVER), null);
+            }
+            if (b == null) return "";
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.JPEG, 93, o);
+            return "data:image/jpeg;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** The picture stored in a song, never smaller than the screen needs and never bigger than about twice that. */
+    private Bitmap embedded(long track) {
+        MediaMetadataRetriever r = new MediaMetadataRetriever();
+        try {
+            r.setDataSource(a, ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, track));
+            byte[] p = r.getEmbeddedPicture();
+            if (p == null) return null;
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(p, 0, p.length, o);
+            o.inSampleSize = 1;
+            while (Math.min(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= COVER) o.inSampleSize *= 2;
+            o.inJustDecodeBounds = false;
+            return BitmapFactory.decodeByteArray(p, 0, p.length, o);
+        } catch (Exception e) {
+            return null;
+        } finally {
+            try { r.release(); } catch (Exception ignored) { }
+        }
+    }
+
     /** "Burn" the CDs: a list of your albums, tick up to twelve. */
     void pick(Runnable done) {
         a.runOnUiThread(() -> {
             List<JSONObject> all = allAlbums();
             if (all.isEmpty()) {
-                new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Nessun album")
-                        .setMessage("Non trovo musica sul telefono. Copia i file in Musica e riprova.").setPositiveButton("Ok", null).show();
+                new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(Lang.t(a, "Nessun album", "No albums"))
+                        .setMessage(Lang.t(a, "Non trovo musica sul telefono. Copia i file in Musica e riprova.", "No music found on the phone. Copy your files into Music and try again.")).setPositiveButton("Ok", null).show();
                 return;
             }
             String[] names = new String[all.size()];
@@ -138,7 +180,7 @@ class Music {
                 on[i] = ch.contains(String.valueOf(o.optLong("id")));
             }
             AlertDialog d = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Scegli fino a " + MAX + " CD")
+                    .setTitle(Lang.t(a, "Scegli fino a " + MAX + " CD", "Choose up to " + MAX + " CDs"))
                     .setMultiChoiceItems(names, on, (dialog, which, checked) -> {
                         int count = 0;
                         for (boolean x : on) if (x) count++;
@@ -147,13 +189,13 @@ class Music {
                             ((AlertDialog) dialog).getListView().setItemChecked(which, false);
                         }
                     })
-                    .setPositiveButton("Masterizza", (dialog, w) -> {
+                    .setPositiveButton(Lang.t(a, "Masterizza", "Burn"), (dialog, w) -> {
                         Set<String> s = new HashSet<>();
                         for (int i = 0; i < on.length; i++) if (on[i]) s.add(String.valueOf(all.get(i).optLong("id")));
                         prefs().edit().putStringSet("cd", s).apply();
                         done.run();
                     })
-                    .setNegativeButton("Annulla", null).create();
+                    .setNegativeButton(Lang.t(a, "Annulla", "Cancel"), null).create();
             d.show();
         });
     }

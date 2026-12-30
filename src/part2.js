@@ -67,8 +67,12 @@ function buildRoom(life){
     const vine=(pts)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x,y,b]=pts[i];r.line(x0,y0,x,y,7);leaf(x+(i%2?3:-3),y,b);}};
     vine([[6,118],[4,128,1],[6,138,0],[3,148,1],[5,158,0],[3,168,1],[6,177,0],[4,186,0]]);vine([[14,118],[17,130,0],[15,142,1],[18,153,0],[16,163,1]]);}
   // Premium board
-  r.box(246,60,294,150,46);r.box(251,66,272,92,17);r.rect(254,70,268,72,16);r.rect(254,76,264,77,18);r.box(276,70,290,98,36);r.rect(279,88,287,92,16);r.box(255,100,287,122,23);r.rect(258,104,276,106,16);r.box(262,128,290,144,17);r.rect(265,132,280,133,18);
-  for(const [x,y] of [[261,67],[283,71],[271,101],[276,129]])r.set(x,y,16,0);
+  r.box(246,60,294,150,46); // the same photocopies you see up close: coloured paper, a black band, a drawing, the strips to tear off
+  const flyer=(x0,y0,x1,y1,m,fig)=>{r.box(x0,y0,x1,y1,m);r.rect(x0,y0,x1,y0+4,18);for(let x=x0+3;x<x1-2;x++)if((x*5+y0)%4)r.set(x,y0+2,m,0);fig((x0+x1)>>1,(y0+y1)>>1);for(let x=x0+3;x<x1;x+=3)r.rect(x,y1-3,x,y1,18);r.set((x0+x1)>>1,y0,16,0);};
+  flyer(250,65,269,95,60,(x,y)=>{r.rect(x-2,y,x+2,y+8,18);r.rect(x-1,y+1,x,y+7,60);r.rect(x-5,y+9,x+5,y+9,18);r.rect(x-1,y-4,x+1,y-2,18);r.set(x,y-5,18,0);});
+  flyer(273,69,291,98,61,(x,y)=>{r.rect(x-5,y-4,x+5,y+6,18);r.ell(x-3,y-2,x+3,y+4,61);r.line(x,y+1,x-2,y-1,18);r.line(x,y+1,x,y+3,18);});
+  flyer(253,104,271,134,62,(x,y)=>{r.ell(x-6,y-4,x+6,y+8,18);r.line(x-4,y+4,x+4,y,62);r.line(x-4,y+5,x+4,y+1,62);r.rect(x-1,y+1,x+1,y+3,62);});
+  flyer(275,108,291,140,63,(x,y)=>{r.ell(x-5,y-4,x+5,y+6,18);r.ell(x-4,y-3,x+4,y+5,63);r.ell(x-2,y-1,x+2,y+3,18);r.set(x,y+1,63,0);});
   // PC (style chosen with ?pc=, see the comparison sheet)
   const PCST=(()=>{try{const m=location.search.match(/pc=(attuale|a|b|c|mac)/);return m?m[1]:'a';}catch(e){return 'a';}})();ROOM.pcst=PCST;
   if(PCST==='a'){ // compact all-in-one: screen on top, floppy slot and vents below, small feet, no neck
@@ -88,8 +92,7 @@ function buildRoom(life){
     r.box(68,128,168,236,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);
     for(let x=86;x<142;x+=4)r.rect(x,222,x+1,230,11);r.box(147,221,156,230,10,true);
     r.box(100,237,136,250,10);r.orow(100,136,237,-2);r.box(90,250,146,255,10);}
-  if(typeof prem==='function'&&prem('mamma')){r.box(72,132,94,152,36);for(const [a,b,y] of [[75,90,137],[75,86,141],[75,91,145]])r.line(a,y,b,y+1,18);}
-  r.box(64,124,82,142,36);for(const y of [129,132,135,138])r.orow(67,78-(y%3),y,-1);r.box(156,182,172,198,48);for(const y of [187,190,193])r.orow(159,168,y,-1);
+  if(ROOM.pcst==='a')for(const n of NOTES())postIt(r,n,1,0,0);
 
   if(VOL==='piatti'){
   // Discman + headphones

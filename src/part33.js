@@ -8,11 +8,10 @@ OFFERS.splice(0,OFFERS.length,
  {k:'human',col:0,l:['Human','Error™'],p:'1,99',d:'La sveglia suona tre minuti dopo, il CD ogni tanto salta'},
  {k:'dustauth',col:0,l:['Polvere','autentica'],p:'0,99',d:'I CD tornano più sporchi ogni giorno'},
  {k:'spring',col:0,l:['Molla','stanca'],p:'0,99',d:'La sveglia si scarica nella metà del tempo'},
- {k:'mamma',col:0,l:['Mamma','Premium'],p:'4,99',u:'al mese',d:'Prima di ogni app ti chiede perché'},
  {k:'all',col:0,l:['Attrito','totale'],p:'9,99',u:'al mese',d:'Tutto insieme. Costa di più, ti toglie di più'});
-Object.assign(EN,{'stanca':'spring','Molla':'Weak','Attrito':'Total','totale':'friction','Altro attrito da consumare':'More friction to burn','La sveglia suona tre minuti dopo, il CD ogni tanto salta':'The alarm rings three minutes late, the CD skips now and then','I CD tornano più sporchi ogni giorno':'Your CDs come back dirtier every day','La sveglia si scarica nella metà del tempo':'The alarm runs down in half the time','Prima di ogni app ti chiede perché':'Before every app she asks you why','Tutto insieme. Costa di più, ti toglie di più':'All of it. Costs the most, takes the most',
- 'Scorri per il prossimo volantino':'Swipe for the next flyer','Tocca il volantino per comprarlo':'Tap the flyer to buy it','Perché?':'Why?','Mi serve':'I need it','Hai ragione':'You are right'});
-ENRX.unshift([/^Paghi (\d+),(\d\d) euro al mese$/,'You pay $1.$2 euro a month'],[/^Perché apri (.+)\?$/,'Why are you opening $1?'],[/^Di nuovo (.+)\?$/,'$1 again?'],[/^Oggi è la numero (\d+)$/,'That makes $1 today']);
+Object.assign(EN,{'stanca':'spring','Molla':'Weak','Attrito':'Total','totale':'friction','Altro attrito da consumare':'More friction to burn','La sveglia suona tre minuti dopo, il CD ogni tanto salta':'The alarm rings three minutes late, the CD skips now and then','I CD tornano più sporchi ogni giorno':'Your CDs come back dirtier every day','La sveglia si scarica nella metà del tempo':'The alarm runs down in half the time','Tutto insieme. Costa di più, ti toglie di più':'All of it. Costs the most, takes the most',
+ 'Scorri per il prossimo volantino':'Swipe for the next flyer','Tocca il volantino per comprarlo':'Tap the flyer to buy it','Perché?':'Why?'});
+ENRX.unshift([/^Paghi (\d+),(\d\d) euro al mese$/,'You pay $1.$2 euro a month']);
 T7CACHE.clear();
 
 const BD={i:0,dx:0,t0:0,from:0},FLY={x0:22,y0:38,x1:158,y1:292},SOFT=[104,92,80];
@@ -33,7 +32,7 @@ const fig={
    for(let k=0;k<r*.42;k++){const x=cx-Math.round(r*.4)-Math.round(k*.5),y=cy-5+h+k,q=Math.max(0,Math.round((r*.42-k)*.6));s.fill(x,y,x+q,y,[250,246,232]);s.p(x-1,y,INK);s.p(x+q+1,y,INK);}
    if(big){const l=T7('Perché?');txt7big(s,cx-tw7(l),cy-11,l,RED,2);}else s.txt7(cx-2,cy-7,'?',RED);},
  all(s,cx,cy,r){const q=Math.round(r*.44),o=Math.round(r*.56);fig.candle(s,cx-o,cy-o,q);fig.clock(s,cx+o,cy-o,q);fig.disc(s,cx-o,cy+o,q);fig.why(s,cx+o,cy+o+2,q);}};
-const FIGOF={candle:'candle',human:'clock',dustauth:'disc',spring:'spring',mamma:'why',all:'all'};
+const FIGOF={candle:'candle',human:'clock',dustauth:'disc',spring:'spring',all:'all'};
 function flyer(s,o,ox,t){const {x0,y0,x1,y1}=FLY,a=x0+ox,b=x1+ox,c=90+ox,on=prem(o.k),tab=y1-21,last=o.k==='all',paper=last?YEL:[238,232,214];if(a>W+4||b<-4)return;
   shadowBox(s,a,y0,b,y1-4);s.fill(a,y0,b,tab,paper);s.fill(a,y0,b,y0+4,last?INK:RED);
   o.l.forEach((l,k)=>txt7big(s,c-tw7(l),y0+15+k*19,l,INK,2));fig[FIGOF[o.k]](s,c,y0+93,32);
@@ -75,17 +74,6 @@ hintText=(_ht=>function(t){if(S.view!=='board'||S.trans)return _ht(t);if(!UI.see
 goView=(_g=>function(v){if(v==='board'&&isDark())BD.i=0;return _g.apply(this,arguments);})(goView);
 
 // ---------- Human Error and the weak spring ----------
-uiTick=(_u=>{let lt=performance.now()/1000;return function(t){const dt=clamp(t-lt,0,0.25),a=CK.alarm;lt=t;if(prem('human'))CK.alarm=(a+0.05)%12;_u(t);if(prem('human'))CK.alarm=a;
+uiTick=(_u=>{let lt=performance.now()/1000;return function(t){const dt=clamp(t-lt,0,0.25);lt=t;_u(t);
   if(prem('spring'))CK.spring=Math.max(0,CK.spring-dt/180);
   if(prem('human')&&S.playing&&MS.inDisc!==null&&Math.random()<dt/45){SFX.skip();buzz(12);MS.skipT=t;}};})(uiTick);
-
-// ---------- Mamma: before an app opens, she asks why ----------
-const MUM={n:{},day:''};
-const mumOn=()=>{const A=PCV.app;return !!A&&prem('mamma')&&!A.mok&&!A.launched&&A.n!=='TELEFONO';},mumName=A=>A.label||T7(A.n[0]+A.n.slice(1).toLowerCase());
-drawOSFull=(_d=>function(t){if(!mumOn())return _d(t);const A=PCV.app,pop=PCV.popup;
-  if(!A.mum){const d=new Date().toDateString();if(MUM.day!==d){MUM.day=d;MUM.n={};}A.mum=MUM.n[A.n]=(MUM.n[A.n]||0)+1;}
-  A.t0=t;PCV.app=null;PCV.popup=false;const s=_d(t);PCV.app=A;PCV.popup=pop;
-  const x0=14,y0=132,x1=166,y1=222,nm=fit7(pxText(mumName(A)),64);s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.bevel(x0,y0,x1,y1);tbar7(s,x0+2,y0+2,x1-2,'Mamma');
-  const L=A.mum===1?wrap7('Perché apri '+nm+'?',134,3):[...wrap7('Di nuovo '+nm+'?',134,2),'Oggi è la numero '+A.mum];L.forEach((l,k)=>s.txt7(x0+10,y0+24+k*12,l,PW.tx));
-  s.bevel(x0+8,y1-26,x0+72,y1-8);s.txt7(x0+40-Math.round(tw7('Hai ragione')/2),y1-21,'Hai ragione',PW.tx);s.bevel(x1-72,y1-26,x1-8,y1-8);s.txt7(x1-40-Math.round(tw7('Mi serve')/2),y1-21,'Mi serve',PW.tx);return s;})(drawOSFull);
-tapPCFull=(_t=>function(x,y,t){if(!mumOn()||PCV.start)return _t(x,y,t);if(y<188||y>222)return;if(x<90){PCV.app=null;SFX.click();}else{PCV.app.mok=true;PCV.app.t0=t;SFX.click();}})(tapPCFull);
