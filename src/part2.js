@@ -99,7 +99,7 @@ function buildRoom(life){
     r.box(68,128,168,236,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);
     for(let x=86;x<142;x+=4)r.rect(x,222,x+1,230,11);r.box(147,221,156,230,10,true);
     r.box(100,237,136,250,10);r.orow(100,136,237,-2);r.box(90,250,146,255,10);}
-  if(ROOM.pcst==='a')for(const n of NOTES())postIt(r,n,1,0,0);
+  if(ROOM.pcst==='a'){ROOM.nm=new Uint8Array(RW_*H);r.mark=(x,y,v)=>{ROOM.nm[y*RW_+x]=v;};for(const n of NOTES())postIt(r,n,1,0,0);}
 
   if(VOL==='piatti'){
   // Discman + headphones

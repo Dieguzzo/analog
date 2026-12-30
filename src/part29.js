@@ -18,16 +18,16 @@ cv.addEventListener('pointerup',()=>{const w=SEAT.was;SEAT.was=null;if(!w||MS.di
 // ---------- a case taken out of the drawer lies in front of its walls ----------
 // one case above the drawer, lit by the candle where it is; it comes out from under the edge of the desk, never through it
 let CLB=null;
-function caseOver(out,a,cx,cy,sc,tilt,sh){if(!CLB)CLB=new Float32Array(W*H*3);CLB.set(out);blit(out,MB.spr[a],cx,cy,sc,tilt,sh,true);
+function caseOver(out,a,cx,cy,sc,tilt,sh,rot){if(!CLB)CLB=new Float32Array(W*H*3);CLB.set(out);blitTurn(out,MB.spr[a],cx,cy,sc,tilt,sh,true,rot||0);
   for(let y=EDGE;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(out[j]!==CLB[j]||out[j+1]!==CLB[j+1]||out[j+2]!==CLB[j+2])mltPx(out,x,y);}}
 {const _rm=renderMusic;renderMusic=function(t,out){_rm(t,out);if(MS.drawer<0.98)return;const h=MS.hand;
   // a case on its way: towards you, up over the wall of the drawer and out of the picture
-  for(const f of [...MS.fly].reverse()){const u=(t-f.t)/f.d/FLYOUT;if(u>=1||!MB.spr[f.a])continue;const L=ease(clamp(u/0.5,0,1)),v=clamp((u-0.28)/0.72,0,1)**1.7,[cx,cy]=[90+MS.slide,EDGE-12+CH/2];caseOver(out,f.a,cx+v*166,cy+28*L-6*v,1+0.12*L,1-L,Math.round(7*L));}
+  for(const f of [...MS.fly].reverse()){const u=(t-f.t)/f.d/FLYOUT;if(u>=1||!MB.spr[f.a])continue;const q=cdFly(f,t);caseOver(out,f.a,90+MS.slide+q.x,EDGE-12+CH/2+q.y,1+0.12*q.L,1-q.L,Math.round(7*q.L),q.r);}
   if(!h&&MS.open===null)return;
   const fy=EDGE+Math.round(MS.drawer*DRW.span),frame=(x,y)=>y>=fy||x<=DX0-3||x>=DX1+3,s=new RGB(W,H,out);
   // the walls and the floor go dark with the rest
   for(let y=EDGE;y<H;y++)for(let x=0;x<W;x++)if(frame(x,y)){const j=(y*W+x)*3,f=h?1-(1-SPOT[y*W+x])*h.k:0.55;out[j]*=f;out[j+1]*=f;out[j+2]*=f;}
-  if(h){const [sx,sy]=slot(Math.max(0,Math.min(5,MS.order.indexOf(h.a))));caseOver(out,h.a,sx+(90-sx)*h.k,sy+(258-sy)*h.k,1+0.15*h.k,1-h.k,Math.round(7*h.k));return;}
+  if(h){const [sx,sy,sr]=cdPos(h.a,Math.max(0,Math.min(5,MS.order.indexOf(h.a))),Math.min(5,MS.order.length-1),t);caseOver(out,h.a,sx+(90-sx)*h.k,sy+(258-sy)*h.k,1+0.15*h.k,1-h.k,Math.round(7*h.k),sr*(1-h.k));return;}
   const keep=new Float32Array(out),a=MS.open;for(let y=312;y<316;y++)for(let x=0;x<=153;x++)if(bay(x,y)<0.6)s.dim(x,y,x,y,0.45);
   blitRect(out,MB.spr[a],-93,205,121,106);s.fill(28,205,30,311,RW[31][2]);s.fill(30,205,151,311,RW[39][3]);s.fill(32,207,149,309,RW[42][2]);
   if(MS.disc&&!MS.disc.drag){blitDisc(out,discCached(51,0,ALB[a].col,0),90,258);drawDust(out,a,90,258);}

@@ -8,11 +8,11 @@ function renderMusic(t,out){
   const lidOpen=MS.mode==='drag'||(MS.mode==='open'&&MS.lid)||(MS.mode==='pile'&&MS.lid)||(MS.ejectT&&t<MS.ejectT);const base=lidOpen?MB.open:MB.closed;out.set(base);
   if(MS.lidWas!==lidOpen){if(MS.lidWas!==undefined){MS.lidT=t;SFX.lid();}MS.lidWas=lidOpen;}
   // the pile: the case on top leaves (MS.fly) and the others climb one place; the last one was already there, under them
-  if(MS.mode==='flip'){const a=MS.order.shift();MS.order.push(a);MS.fly.push({a,t:MS.flipT,d:0.95/habit('flip')});MS.mode='pile';}
-  MS.fly=MS.fly.filter(f=>t-f.t<f.d);MS.off=MS.fly.reduce((s,f)=>s+1-ease(clamp(((t-f.t)/f.d-0.5)/0.5,0,1)),0);handTick(t);
+  if(MS.mode==='flip'){const a=MS.order.shift();MS.order.push(a);MS.fly.push({a,t:MS.flipT,d:0.95/habit('flip')});cdLeave(a);MS.mode='pile';}
+  MS.fly=MS.fly.filter(f=>t-f.t<f.d);MS.off=MS.fly.reduce((s,f)=>s+1-ease(clamp(((t-f.t)/f.d-0.5)/0.5,0,1)),0);handTick(t);cdTick(t);
   const ord=MS.order,last=Math.min(5,ord.length-1);
   for(let p=last;p>=0;p--){const a=ord[p];if(a===undefined||!MB.spr[a]||MS.open===a||(MS.hand&&MS.hand.a===a)||MS.fly.some(f=>f.a===a&&(t-f.t)/f.d<FLYOUT))continue;
-    const [cx,cy]=slot(Math.min(last-MS.off,p));blit(out,MB.spr[a],cx,cy,1,1,0,true);}
+    const [cx,cy,r]=cdPos(a,p,last,t);blitTurn(out,MB.spr[a],cx,cy,1,1,0,true,r);}
   // disc playing in the Discman
   if(MS.inDisc!==null&&!lidOpen){const sp=S.playing?t*9:0;blitDisc(out,discCached(9,sp%(Math.PI),ALB[MS.inDisc].col,0),DM.cx,DM.cy);}
   discmanUI(out,t,lidOpen);

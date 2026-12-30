@@ -19,7 +19,7 @@ function prepRoom(force){
     const d=Math.hypot(x-fx,y-fy);let Lc=1.25/(1+(d/rad)**2);
     if(y<253&&!inOcc(x,y))Lc*=0.45+0.55*vis(x,y);
     if(y>297)Lc*=0.22;RL.Lc[i]=Lc;
-    const dx=Math.max(79-x,x-158,0),dy=Math.max(139-y,y-211,0);let Ls=0.5/(1+(Math.hypot(dx,dy)/22)**2);if(y<129)Ls*=0.6;const m=room.m[i];if(m===10||m===11)Ls*=0.15;Ls=pcShape(Ls,x,y,Lc);RL.Ls[i]=Ls;
+    const dx=Math.max(79-x,x-158,0),dy=Math.max(139-y,y-211,0);let Ls=0.5/(1+(Math.hypot(dx,dy)/22)**2);if(y<129)Ls*=0.6;const m=room.m[i];if(m===10||m===11||ROOM.nm&&ROOM.nm[i]===1)Ls*=0.15;Ls=pcShape(Ls,x,y,Lc);RL.Ls[i]=Ls;
     const dw=Math.hypot(x-131,(y-70)*0.8);RL.Lw[i]=(night?0.17:0.95)*(1-(night?0.5:0.45)*WX.grey)/(1+(dw/(night?80:125))**2)*(y>297?0.35:1);
   }}
 function flameFlicker(t){return 0.93+0.04*Math.sin(t*7.1)+0.03*Math.sin(t*13.3+1.7);}
@@ -49,7 +49,7 @@ function renderRoom(t,out){
   // PC screen: off (standby), booting, on
   const os=pcScreen(t,F&&F.id==='pc'&&ft>0.6);const dimS=(F&&F.id!=='pc'&&ft>0)?(1-0.55*ft):1;
   for(let y=0;y<73;y++)for(let x=0;x<79;x++){const j=(y*79+x)*3;const v=(S.pc==='off'?1:(y&1?0.9:1)*(1-0.35*(((x-39.5)/39.5)**2+((y-36.5)/36.5)**2)/2))*dimS;
-    P(79+x,139+y,[os.d[j]*v,os.d[j+1]*v,os.d[j+2]*v]);}
+    const nm=ROOM.nm?ROOM.nm[(139+y)*RW_+79+x]:0,q=nm===2?v*.45:v;if(nm!==1)P(79+x,139+y,[os.d[j]*q,os.d[j+1]*q,os.d[j+2]*q]);}
   {const f=flashAt(t);if(f>0){for(let y=0;y<=140;y++)for(let wx=76;wx<=186;wx++){const m=room.m[y*RW_+wx];if(m!==24&&m!==21)continue;const x=wx-cam;if(x<0||x>=W)continue;const j=(y*W+x)*3;out[j]+=(220-out[j])*f*0.8;out[j+1]+=(225-out[j+1])*f*0.8;out[j+2]+=(255-out[j+2])*f*0.8;}
     for(let j=0;j<W*H*3;j+=3){out[j]=Math.min(255,out[j]+28*f);out[j+1]=Math.min(255,out[j+1]+30*f);out[j+2]=Math.min(255,out[j+2]+40*f);}}}
   coverFx(out,t,cam,fl);  plantFx(out,t,cam,fl);motesFx(out,t,cam,fl);roomClockFx(out,cam);phonesFx(out,t,cam,fl);chairFx(out,t,cam,fl);

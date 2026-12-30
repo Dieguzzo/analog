@@ -41,7 +41,7 @@ Una vista di dettaglio è l’oggetto della stanza visto da vicino, con la stess
 | Vista | Cosa la lega alla stanza | Da sistemare |
 | --- | --- | --- |
 | Porta | Stessa luce calda del corridoio, spioncino | A posto |
-| PC | Stesso case beige, tastiera, luce dello schermo, gli stessi postit da lontano e da vicino, nessuno a schermo pieno | A posto. La luce sfuma senza bordo, tocca la parte sinistra e la tastiera, segue quello che c’è sullo schermo. Non trema, ha solo uno scatto breve quando l’immagine cambia |
+| PC | Stesso case beige, tastiera, luce dello schermo, lo stesso postit da lontano e da vicino, uno solo e tranquillo perché non si tocca, nessuno a schermo pieno | A posto. La luce sfuma senza bordo, tocca la parte sinistra e la tastiera, segue quello che c’è sullo schermo. Non trema, ha solo uno scatto breve quando l’immagine cambia |
 | Musica | Scrivania e cassetto, Discman | Tasti piccoli, valutare un dettaglio del Discman |
 | Sveglia | Stessa cassa nera e luce | Cartellino in basso un po’ piatto |
 | Clessidra | Dovrebbe essere la clessidra della stanza | Rifatta come quella della stanza, senza display, minuti su cartellini |
@@ -57,7 +57,7 @@ L’interfaccia vera è poca e sempre negli stessi posti. Tutto il resto è un o
 - **Mano guida.** Una sola mano per volta, che fa il gesto vero sopra l’oggetto vero, solo insieme al suo suggerimento.
 - **Finestre del PC.** Stile anni ‘90 con barra del titolo blu, cornice in rilievo e X grande. Si aprono e chiudono con un’animazione di rettangoli, come i sistemi di allora. Una X chiude sempre qualcosa. Chiusa Risorse, sul desktop resta la sua icona. Ogni finestra è grande quanto il suo contenuto, mai uno schermo vuoto. Niente riquadri o finestre disegnate dentro una finestra. Solo testo, con il numero grande.
 - **Finestra dell’album.** Uguale a quelle del PC, anche nei gesti. Il titolo è il nome dell’album e la copertina riempie la finestra da bordo a bordo (variante B, scelta da Diego). Si apre tenendo premuta la custodia, si chiude con la X, un solo tasto “Apri la custodia”. È l’unica finestra con un’immagine, la copertina vera in piena qualità, che arriva a quadretti sempre più piccoli.
-- **Custodie dei CD.** Una custodia tolta dal cassetto sta sempre sopra a tutto, pareti e bordo del tavolo compresi. Non attraversa niente e torna al suo posto con un movimento, mai di scatto.
+- **Custodie dei CD.** Una custodia tolta dal cassetto sta sempre sopra a tutto, pareti e bordo del tavolo compresi. Non attraversa niente e torna al suo posto con un movimento, mai di scatto. Se scuoti il telefono le custodie scivolano, sbattono sui lati e restano in disordine. Torna dritta solo quella che prendi in mano.
 - **Coperchi e cassetti.** Quello che si apre si richiude con lo stesso gesto al contrario. Il coperchio del lettore gira sulla sua cerniera, mai in dissolvenza. Il cassetto si spinge dalla maniglia, dal resto si sfoglia.
 - **Floppy nel PC.** Si resta nella stanza e il floppy lo spinge il dito. L’ombra della fessura cade sulla parte che entra. Il lettore va solo a computer acceso, se è spento il floppy resta dentro e si chiede di premere il tasto. Mentre legge parlano solo lo schermo e la luce del tasto di accensione, niente spie in più. A quella distanza lo schermo non ha mai lettere, solo barrette e finestrelle.
 - **Soffio.** Cambia e vibra solo la scritta accanto al microfono, il resto del testo sta fermo. Le lettere non si toccano mai e volano via una volta sola, con la freccina, a disco pulito.
@@ -65,11 +65,11 @@ L’interfaccia vera è poca e sempre negli stessi posti. Tutto il resto è un o
 - **Start.** La lista delle app si vede sempre. In ordine alfabetico con la lettera a lato, scorre col dito. Sotto i comandi in tasti, in fondo la ricerca, sotto il pollice (variante B, scelta da Diego).
 - **Uscire verso un’app vera.** Da Risorse si apre prima la finestra con un numero vero e il tasto “Apri”, senza attesa finta. Da floppy e Start si va diretti, la scelta è già fatta. Lo schermo si chiude in una riga come un vecchio tubo e al ritorno si riapre. Dopo almeno un minuto dice quanto sei stato fuori, un tocco lo chiude.
 - **Avvisi.** Solo quando sono veri. L’attrito che finisce si annuncia con la candela sotto il 20%, una volta per candela.
-- **Marchio.** Aria attorno, almeno 3 pixel sopra e sotto la fiamma.
+- **Marchio.** La croce è una sola, stessa forma e stessi colori ovunque. Si cambiano solo grandezza e aria attorno, almeno 3 pixel su ogni lato, e sta al centro del suo spazio.
 - **Numeri.** Solo quelli veri. Se il telefono non ce li dà, si scrive una frase senza numero.
 - **Tocchi.** Area toccabile di almeno 24 pixel di gioco (circa 48 dp), anche se il disegno è più piccolo. Gli oggetti piccoli si usano da vicino, in una vista di dettaglio.
 - **Spazi sicuri.** In alto 22 pixel liberi per la fotocamera. Ai lati almeno 6 pixel dal bordo per i testi.
-- **Stato sempre visibile.** La candela mostra quanta luce resta, la Start mostra la percentuale, il Discman mostra traccia e tempo. Mai uno stato nascosto.
+- **Stato sempre visibile.** La candela mostra quanta luce resta. Sul PC è una candela sul piattino vicino all’ora, si accorcia con quella della stanza e la percentuale si legge toccandola, mai accanto all’ora, dove sembrerebbe la batteria, il Discman mostra traccia e tempo. Mai uno stato nascosto.
 
 ## Movimento e suono
 

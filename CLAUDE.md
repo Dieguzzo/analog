@@ -9,6 +9,7 @@ Leggi sempre `docs/LINEE_GUIDA.md` prima di toccare grafica, interazione o testi
 - Rispondi sempre in italiano, con un tono umano e diretto, parole brevi, un passo alla volta.
 - Nei messaggi per lui niente due punti per introdurre frasi o elenchi e niente punti esclamativi.
 - Se una richiesta va contro le linee guida, diglielo prima e chiedi il permesso. Se conferma, aggiorna prima `docs/LINEE_GUIDA.md` (e chiedigli di aggiornare il documento su Claude), poi il codice.
+- A ogni scelta di Diego dai un parere sincero e critico, e chiedi le ragioni se non ti convince.
 - Per le scelte visive grosse fai prima delle prove in PNG renderizzate dal prototipo vero, poi lui sceglie.
 - Prima di ogni consegna controlla il risultato guardando le schermate, non solo il codice.
 - Aggiungi di tua iniziativa note di UX quando ti vengono in mente. Dì sempre quale skill stai usando.
@@ -23,6 +24,7 @@ Fino al 12 gennaio 2027 niente funzioni nuove. Analog serve per il video e per i
 
 - Si correggono solo errori che si vedono nel video o nel percorso porta, stanza, candela, CD, clessidra, buio.
 - Se Diego chiede una funzione nuova, ricordagli il blocco e chiedigli se vuole davvero toglierlo.
+- Eccezione decisa da Diego il 30 dicembre, i CD che si muovono e sbattono nel tiretto (`src/part39.js`). Solo quella.
 - I punti 1 e 4 di "Cosa resta da fare" sono sospesi fino al 12 gennaio. Play Protect (punto 9) no, Diego lo vuole risolto subito.
 
 ## Scadenze
@@ -32,7 +34,7 @@ Fino al 12 gennaio 2027 niente funzioni nuove. Analog serve per il video e per i
 
 ## Struttura
 
-- `src/` contiene i pezzi del prototipo (`head.html`, `part1.js` … `part38.js`, `font7.js`, `propic.js`). `src/build.sh` li unisce in un solo HTML.
+- `src/` contiene i pezzi del prototipo (`head.html`, `part1.js` … `part41.js`, `font7.js`, `propic.js`). `src/build.sh` li unisce in un solo HTML.
 - `prototipo/index.html` è il prototipo costruito (GitHub Pages lo serve su /prototipo/). L'app Android carica lo stesso file.
 - `android/` contiene il launcher Java: `MainActivity` (WebView + ponte `AnalogAndroid`), `NotifService` (notifiche come lettere, chiamate alla porta), `Music` (album veri dal telefono), `Hourglass` (timer della clessidra).
 - `.github/workflows/nightly.yml` crea la Nightly a ogni push su main che tocca prototipo/, android/ o .github/. `release.yml` crea la stabile dai tag vX.Y.Z.
@@ -74,5 +76,7 @@ I test usano Playwright (`pip install playwright` e `playwright install chromium
 7. Da provare sul telefono: mano sulla sveglia, soffio sui CD, mezzo giro della clessidra, squittio (`src/part36.js` e `src/part24.js`), copertina grande degli album veri (`Music.cover`). In locale si simulano nei test (`sensori`).
 8. Fatto. Finestra dell'album (`src/part37.js`), scelta la B.
     Il floppy si legge solo a computer acceso (`FL.ins.st` va da `come` a `wait`, `push`, `off` se il PC è spento, `read`).
+    Scelti il 30 dicembre: CD che restano in disordine e sfoglio che parte da solo (`src/part39.js`), finestra di aggiornamento col marchio accanto al testo (`src/part40.js`), candela nella barra col fumetto (`src/part41.js`), un solo postit storto sull'angolo (`NOTES` in `src/part35.js`).
+    Il disegno del marchio (la croce, `flameMark`, `ic_flame.xml`) non si cambia mai, si lavora solo su grandezza, centro e aria. Da provare sul telefono icona nuova e icona della notifica (`ic_stat.xml`).
 9. Play Protect. Una sola versione dell'app, mai due (deciso da Diego il 30 dicembre). Diego si registra come sviluppatore, poi si fa ricorso a Play Protect.
 10. Diario d'uso. Le reazioni di chi prova Analog vanno nella nota Obsidian `Carriera/Analog - diario d'uso.md`. È materiale per il PDF.

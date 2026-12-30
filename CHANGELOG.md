@@ -20,7 +20,14 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 - Resources can be closed with its X and opened again from its icon on the desktop, with the outline animation of old systems.
 - Photos and videos show the real count of the phone (asked the first time you open them, only the two numbers are read, nothing leaves the phone).
 - The weather has a button that takes you to the window of the room, and a sharper tongue.
+- Shake the phone in front of the drawer and the CDs slide, bump against its sides and stay untidy until you pick them up. With the drawer closed you only hear them.
 ### Changed
+- The cross of Analog has room around it wherever it stands alone: smaller in the icon of the app, centred in a slightly taller Start key, in a frame of its own in the update window. The drawing is the same.
+- The hourglass notification shows the cross in the status bar instead of a solid white shape.
+- One paper note on the computer instead of two: a little crooked, over the corner of the glass, the same colour from afar and up close.
+- Browsing the CDs has weight: the case that leaves drags the one under it and the others settle one after the other.
+- The candle on the computer stands on its dish next to the clock and gets shorter with the one in the room. Tap it to read how much is left and to light a new one, which now shows: it grows back with a match and a warm light. The percentage in Start and the small candle that looked like a battery are gone.
+- The update window is compact and says which build you have; the download bar takes the place of its buttons.
 - A floppy is pushed into the computer of the room with your finger: it lies in front of the slot, the slot throws its shadow on it, a spring resists and it clicks. The drive works only with the computer on: if it is off, the floppy waits inside until you press the power button. While it reads, a small window with a progress bar opens on the screen of the room and the light of the power button flickers.
 - The floppy slot and the power button of the computer are on one line, flush with the edge of the screen.
 - The words that ask you to blow on a dirty CD follow the dust: they change while you blow, the letters open up and shake with your breath, and fly away with the last of it, arrow included.

@@ -39,7 +39,7 @@ function drawOSBig(t){const s=new RGB(PCS.w,PCS.h);
   return s;}
 function hgBig(s,x,y){HG.forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='#')s.p(x+i,y+j,PW.tx);}));}
 function renderPC(t,out){if(S.pc==='on'){renderPCFull(t,out);return;}if(!MPC)prepPC();out.set(MPC.base);const scr=drawOSBig(t),o=new RGB(W,H,out);
-  for(let y=0;y<PCS.h;y++)for(let x=0;x<PCS.w;x++){const j=(y*PCS.w+x)*3;const v=S.pc==='off'?1:(y&1?0.92:1)*(1-0.3*(((x-67)/67)**2+((y-61)/61)**2)/2);o.p(PCS.x0+x,PCS.y0+y,[scr.d[j]*v,scr.d[j+1]*v,scr.d[j+2]*v]);}
+  for(let y=0;y<PCS.h;y++)for(let x=0;x<PCS.w;x++){const j=(y*PCS.w+x)*3;const v=S.pc==='off'?1:(y&1?0.92:1)*(1-0.3*(((x-67)/67)**2+((y-61)/61)**2)/2);const nm=NMC[(PCS.y0+y)*W+PCS.x0+x],q=nm===2?v*.45:v;if(nm!==1)o.p(PCS.x0+x,PCS.y0+y,[scr.d[j]*q,scr.d[j+1]*q,scr.d[j+2]*q]);}
   o.fill(...PCD.led(false),PCD.col(t));
   if(S.pc==='off'&&!UI.seen.power){ghost(out,PCD.mid(false)[0]-2,PCD.mid(false)[1]+1,0.75);}}
 function tapPC(x,y,t){if(S.pc==='on'){tapPCFull(x,y,t);return;}

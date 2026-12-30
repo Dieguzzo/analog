@@ -68,7 +68,7 @@ function hintText(t){if(S.trans)return null;const v=S.view,sn=UI.seen;
     if(!sn.clock)return CK.style==='C'?'Gira la chiave in alto':'Tira giù la chiave per caricarla';if(!sn.alarm)return "Porta il pallino verde sull'ora";if(!sn.toggle)return "L'interruttore la accende";
     return sn.back?null:'La linguetta a sinistra ti riporta indietro';}
   if(v==='board')return !sn.board?"Tocca un'offerta per comprarla":(sn.back?null:'La linguetta a sinistra ti riporta indietro');
-  if(v==='pc'){if(S.pc==='off')return 'Premi il tasto di accensione';if(S.pc==='boot')return null;if(PCV.app||PCV.start)return null;if(PCV.popup)return 'Rinnova o rimanda';
+  if(v==='pc'){if(S.pc==='off')return 'Premi il tasto di accensione';if(S.pc==='boot')return null;if(PCV.app||PCV.start)return null;if(PCV.popup)return 'Riaccendi o rimanda';
     if(!sn.pcapp)return "Tocca un'app per aprirla";if(!sn.start)return 'Da Start puoi spegnerlo';return sn.back?null:'La linguetta a sinistra ti riporta indietro';}
   return null;}
 function wrap7(txt,w){const out=[];let line='';for(const word of txt.split(' ')){const tr=line?line+' '+word:word;if(tw7(tr)>w&&line){out.push(line);line=word;}else line=tr;}if(line)out.push(line);return out;}

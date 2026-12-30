@@ -57,7 +57,7 @@ public class Hourglass extends BroadcastReceiver {
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent op = PendingIntent.getActivity(c, 8, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(c, CH)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(Lang.t(c, "La clessidra è finita", "The hourglass has run out"))
                 .setContentText(Lang.t(c, "La sabbia è tutta giù", "All the sand is down"))
                 .setCategory(Notification.CATEGORY_ALARM)

@@ -141,7 +141,20 @@ async def sensori(p):  # what the real phone feels: half a turn, a hand over it,
         ok(a==[0,o,None] and c==1 and await ev("MS.drawer===1&&MS.order[0]")!=o,'cassetto, si richiude spingendolo, si riapre e si sfoglia ancora')
         await ev("UI.seen.blow=true;MIC.no=true;MS.front=MS.order[0];openCase()"); await pg.wait_for_timeout(900); ok(await ev("TH.txt")=='Il CD è sporco, passaci il dito','CD sporco, il consiglio torna ogni volta')
         await ev("closeCase();MS.lid=true"); await pg.wait_for_timeout(150); q=await ev("LID.q"); await pg.wait_for_timeout(600); ok(0<=q<1 and await ev("LID.q===1&&MLT.maps.filter(Boolean).length>2"),'il coperchio del lettore gira sulla cerniera'); await pg.close()
-    await asyncio.gather(clessidra(),sveglia(),soffio(),dischi(),cassetto()); await b.close(); os.remove(f)
+    async def candela():
+        pg,ev=await pagina('pc'); k=await ev("(()=>{const r=cv.getBoundingClientRect();return [r.left,r.top,r.width/W]})()"); tap=lambda x,y:pg.mouse.click(k[0]+x*k[2],k[1]+y*k[2])
+        await ev("S.pc='on';S.life=.4;PCV.popup=false;PCV.told=true"); await pg.wait_for_timeout(900); y=await ev("PCF.task+12"); await tap(132,y); await pg.wait_for_timeout(300); a=await ev("!!CND.open&&S.life<.41")
+        await tap(110,await ev("(CNK[1]+CNK[3])/2")); await pg.wait_for_timeout(400); m=await ev("cndLife(performance.now()/1000)"); await pg.wait_for_timeout(3200)
+        ok(a and .4<m<1 and await ev("S.life>.95&&CND.open===false&&startKeys().every(i=>i.k!=='ren')"),'candela del PC, fumetto, si riaccende crescendo e si chiude da sola'); await pg.close()
+    async def aggiorna():
+        pg,ev=await pagina('pc',"window.__U=0;window.AnalogAndroid=new Proxy({},{get:(o,k)=>k==='installUpdate'?()=>{window.__U++}:/^(apps|notifs|myAlbums)$/.test(k)?()=>'[]':k==='safeTop'?()=>0:()=>false})")
+        r=await ev("(()=>{S.pc='on';PCV.popup=false;UPD.avail={available:true,version:'build 26',current:25};UPD.state='idle';PCV.upd=true;const m=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2],t=performance.now()/1000;tapUpd(...m(AGG),t);const a=[UPD.state,__U];tapUpd(...m(AGL),t);a.push(PCV.upd);UPD.state='error';tapUpd(...m(AGL),t);a.push(PCV.upd);UPD.state='idle';return a})()")
+        ok(r==['down',1,True,False],'aggiornamento, un tasto scarica una volta sola e l altro chiude '+str(r)); await pg.close()
+    async def urti():
+        pg,ev=await pagina('music'); await ev("MS.drawer=MS.drawerTarget=1"); await pg.wait_for_timeout(300)
+        await ev("new Promise(r=>{let i=0;const iv=setInterval(()=>{cdShake(Math.sin(i*.35)*19,1);if(++i>50){clearInterval(iv);r()}},16)})"); await pg.wait_for_timeout(900); g=lambda:ev("Object.values(CDP.m).filter(Boolean).map(c=>[c.x,c.y,c.r])"); a=await g(); await pg.wait_for_timeout(600)
+        ok(any(abs(c[0])+abs(c[2])>.1 for c in a) and all(abs(c[0])<25 for c in a) and all(abs(x-y)<.02 for c,d in zip(a,await g()) for x,y in zip(c,d)),'CD scossi, restano in disordine, fermi e dentro il cassetto'); await pg.close()
+    await asyncio.gather(clessidra(),sveglia(),soffio(),dischi(),cassetto(),candela(),aggiorna(),urti()); await b.close(); os.remove(f)
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(**({'executable_path':CHROME} if CHROME else {}),args=['--no-sandbox'])

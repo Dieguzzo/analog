@@ -3,16 +3,20 @@
 // part 35. The computer: the X of Risorse closes it, Start always shows the list of the apps and scrolls, the windows are
 // as big as what they say, going out to a real app shuts the screen like an old tube, the mark has room around it, the paper notes stay on the frame of the monitor.
 // =====================================================================
-PCF.task=370;PCV.popup=false;PCV.closed=false;PCV.wa=null;
+// The mark of Analog when it stands alone is one drawing, the cross of flameMark: never redraw it. Only its size and the air around it change, at least 3 px on every side.
+PCF.task=366;PCV.popup=false;PCV.closed=false;PCV.wa=null;
 
 // ---------- paper notes on the frame of the monitor, room coordinates (the monitor is 68..168 x 128..250) ----------
-function NOTES(){return [{x:62,y:141,w:13,h:13,m:36,o:1,l:[5,8,4]},{x:161,y:175,w:13,h:14,m:36,l:[7,4,6]}];}
-// the same note on any map: k is how big, (ox,oy) where the monitor starts. Paper takes less light than the case, or the candle burns it out
-function postIt(r,n,k,ox,oy){const x0=Math.round((n.x-ox)*k),y0=Math.round((n.y-oy)*k),x1=Math.round(x0+n.w*k)-1,y1=Math.round(y0+n.h*k)-1;
-  for(let y=y0+2;y<=y1+1;y++)for(let x=x0-1;x<=x1-1;x++)r.set(x,y,null,-2);r.rect(x0,y0,x1,y1,n.m);
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)r.set(x,y,null,y<y0+Math.round(2*k)?-2:(x1-x)+(y1-y)<2*k?1:n.o||-1);r.set(x1,y1,19,0);
-  n.l.forEach((w,i)=>{const y=Math.round(y0+(4+i*3)*k),a=Math.round(x0+2*k);for(let x=a;x<a+Math.round(w*k);x++)if(k===1||(x*7+i)%5)r.set(x,y+(k>1&&(x>>1)%3===0?1:0),18,0);});}
-{const _p=prepPC;prepPC=function(){_p();if(ROOM.pcst==='a')for(const n of NOTES()){const c=Object.assign({},n);postIt({set:(x,y,m,o)=>MPC.map.set(x+5,y+40,m,o),rect:(a,b,c1,d,m)=>MPC.map.rect(a+5,b+40,c1+5,d+40,m)},c,1.7,68,128);}};}
+// one small note, a little crooked, over the corner of the glass: it balances the candle and does not ask to be touched (chosen by Diego)
+function NOTES(){return [{x:153,y:129,w:16,h:16,a:.2,m:64,o:1.1,l:[9,6,8]}];}
+// the same note on any map: k is how big, (ox,oy) where the monitor starts, a how crooked it hangs. mark: 1 paper, 2 its shadow, the glass is drawn around them
+function postIt(r,n,k,ox,oy){const w=Math.round(n.w*k),h=Math.round(n.h*k),cx=(n.x+n.w/2-ox)*k,cy=(n.y+n.h/2-oy)*k,c=Math.cos(n.a||0),s=Math.sin(n.a||0),R=Math.ceil((w+h)*.62);
+  const at=(x,y)=>{const X=x-cx,Y=y-cy,u=Math.floor(X*c+Y*s+w/2),v=Math.floor(Y*c-X*s+h/2);return u>=0&&v>=0&&u<w&&v<h?[u,v]:null;},each=f=>{for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++)f(x,y);};
+  each((x,y)=>{const q=at(x+1,y-Math.round(k));if(q&&q[1]>2*k&&!at(x,y)){r.set(x,y,null,-1);r.mark(x,y,2);}});
+  each((x,y)=>{const q=at(x,y);if(!q)return;const [u,v]=q;let m=n.m,o=v<Math.round(2*k)?-.75:(w-1-u)+(h-1-v)<2*k?1:n.o||.15;
+    n.l.forEach((l,i)=>{const V=Math.round((4+i*3)*k);if(u>=Math.round(2*k)&&u<Math.round((2+l)*k)&&v===V+(k>1&&(u>>1)%3===0?1:0)&&(k===1||(u*7+i)%5))o=-1.7;});r.set(x,y,m,o);r.mark(x,y,1);});}
+const NMC=new Uint8Array(W*H);
+{const _p=prepPC;prepPC=function(){_p();if(ROOM.pcst==='a'){for(const n of NOTES())postIt({set:(x,y,m,o)=>MPC.map.set(x+5,y+40,m,o),mark:(x,y,v)=>{const X=x+5,Y=y+40;if(X>=0&&X<W)NMC[Y*W+X]=v;}},n,1.7,68,128);}};}
 
 // ---------- the mark while it starts ----------
 function bootMark(s,cx,cy,k,q,t){logoBlit(s,cx,cy,[240,236,226],t,q>.55,k,[240,236,226]);}
@@ -74,24 +78,24 @@ function drawOSFull(t){if(PCV.out&&PCV.out.st==='gone')return outside(t);const s
       s.txt7(x0+34,ry+7,appName(n),PW.tx);s.txt7(x0+34,ry+18,(APPTXT[n]||[''])[0],[110,100,86]);if(i<5)for(let x=x0+8;x<x1-8;x+=2)s.p(x,ry+PCF.rowH-2,PW.face);});}
   if(moving){const A=[ICN.x+7,ICN.y,ICN.x+30,ICN.y+17],B=PCF.win,e=ease(wa.open?wp:1-wp);for(const g of [0,.16,.32]){const q=clamp(e-(wa.open?g:-g),0,1);outline(s,A.map((v,i)=>v+(B[i]-v)*q),[236,230,210]);}}
   // taskbar, tall enough for the flame to have air above and below
-  s.fill(0,ty,W-1,H-1,PW.face);for(let x=0;x<W;x++)s.p(x,ty,PW.hi);s.bevel(2,ty+2,50,H-2,PCV.start);{const w=6+4+tw7('Start'),bx=26-(w>>1),o=PCV.start?1:0;flameMark(s,bx+2+o,ty+11+o,2);s.txt7(bx+10+o,ty+7+o,'Start',PW.tx);}
+  s.fill(0,ty,W-1,H-1,PW.face);for(let x=0;x<W;x++)s.p(x,ty,PW.hi);s.bevel(2,ty+2,50,H-2,PCV.start);{const x=27-((10+tw7('Start'))>>1),o=PCV.start?1:0;flameMark(s,x+3+o,ty+12+o,2);s.txt7(x+10+o,ty+9+o,'Start',PW.tx);}
   if(UPD.avail&&Math.floor(t*2)%2)s.fill(45,ty+5,47,ty+7,PW.ic3);
-  s.bevel(W-36,ty+2,W-3,H-2,true);{const h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');s.txt7(W-19-Math.round(tw7(h)/2),ty+7,h,PW.tx);}
-  {const x=W-47,b=ty+15;s.fill(x,b-8,x+4,b,[140,130,112]);s.fill(x,b-Math.round(8*S.life),x+4,b,[236,226,196]);if(S.life>0){const y=b-Math.round(8*S.life);s.p(x+2,y-1,[240,140,50]);s.p(x+2,y-2,[255,240,190]);}}
+  s.bevel(W-36,ty+2,W-3,H-2,true);{const h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');s.txt7(W-19-Math.round(tw7(h)/2),ty+9,h,PW.tx);}
+  cndTray(s,t);
   if(PCV.app){const A=PCV.app,q=clamp((t-A.t0)/.2,0,1),r=appWin(A);if(A.go&&(A.pkg||A.n!=='METEO')&&!A.fail){if(!PCV.out&&!S.trans&&t-A.t0>.25)leave(A,t);}
     else if(q<1&&!SET.calm)outline(s,[90+(r[0]-90)*q,150+(r[1]-150)*q,90+(r[2]-90)*q,150+(r[3]-150)*q],[60,54,48]);else drawApp(s,A,t);}
   else if(PCV.back)drawBack(s);
   else if(PCV.popup){const px0=14,py0=132,px1=166,py1=220;s.dim(px0+3,py0+3,px1+3,py1+3,0.5);s.bevel(px0,py0,px1,py1);tbar7(s,px0+2,py0+2,px1-2,'Analog');s.fill(px0+10,py0+21,px0+21,py0+32,PW.ic3);s.fill(px0+15,py0+23,px0+16,py0+28,PW.hi);s.fill(px0+15,py0+30,px0+16,py0+31,PW.hi);
     s.txt7(px0+30,py0+22,'Il tuo attrito',PW.tx);s.txt7(px0+30,py0+34,S.life<=0.001?'è scaduto':'sta per finire',PW.tx);
-    s.bevel(px0+10,py1-26,px0+70,py1-8);s.txt7(px0+40-Math.round(tw7('Rinnova')/2),py1-21,'Rinnova',PW.tx);s.bevel(px1-70,py1-26,px1-10,py1-8);s.txt7(px1-40-Math.round(tw7('Più tardi')/2),py1-21,'Più tardi',PW.tx);}
+    s.bevel(px0+10,py1-26,px0+70,py1-8);s.txt7(px0+40-Math.round(tw7(T7('Riaccendi'))/2),py1-21,'Riaccendi',PW.tx);s.bevel(px1-70,py1-26,px1-10,py1-8);s.txt7(px1-40-Math.round(tw7('Più tardi')/2),py1-21,'Più tardi',PW.tx);}
   if(PCV.burn)drawBurn(s,t);if(PCV.settings)drawSettings(s,t);if(PCV.upd)drawUpd(s,t);
-  if(PCV.start)drawStart(s,t);else PCV.st0=null;return PCV.out?tube(s,t):s;}
-function tapPCFull(x,y,t){if((t-(PCV.zT||t))<0.45)return;if(PCV.out){if(PCV.out.st==='gone'&&!ANDROID)PCV.out.vis=true;return;}if(PCV.back&&!PCV.start){PCV.back=null;SFX.click();return;}if(PCV.start){tapStart(x,y,t);return;}
+  if(PCV.start)drawStart(s,t);else PCV.st0=null;drawCandle(s,t);return PCV.out?tube(s,t):s;}
+function tapPCFull(x,y,t){if((t-(PCV.zT||t))<0.45)return;if(PCV.out){if(PCV.out.st==='gone'&&!ANDROID)PCV.out.vis=true;return;}if(PCV.back&&!PCV.start){PCV.back=null;SFX.click();return;}if(tapCandle(x,y,t))return;if(PCV.start){tapStart(x,y,t);return;}
   if(y>=PCF.task-2&&x<=54){PCV.start=true;PCV.st0=null;UI.seen.start=true;SFX.click();if(ANDROID&&(!UPD.lastCheck||t-UPD.lastCheck>60)){UPD.lastCheck=t;try{AnalogAndroid.checkUpdate();}catch(e){}}return;}
   if(PCV.burn){tapBurn(x,y,t);return;}if(PCV.upd){tapUpd(x,y,t);return;}if(PCV.settings){tapSettings(x,y,t);return;}
   if(PCV.app){const A=PCV.app;if(t-A.t0<.2)return;const r=appWin(A);if(hitClose(x,y,r[2]-2,r[1]+2)){PCV.app=null;SFX.click();return;}
     const b=appBtn(A);if(!A.fail&&x>=b[0]&&x<=b[2]&&y>=b[1]-3&&y<=b[3]+3){SFX.click();if(A.n!=='METEO')leave(A,t);else{PCV.app=null;goRoom();S.focus=Object.assign({id:'window'},RFOCUS.window);S.focusT=0;S.camTarget=clamp(S.focus.x-W/2,0,RW_-W);}}return;}
-  if(PCV.popup){if(y>=194&&y<=214){if(x>=24&&x<=84){renew();PCV.popup=false;SFX.click();}else if(x>=96&&x<=156){PCV.popup=false;SFX.click();}}return;}
+  if(PCV.popup){if(y>=194&&y<=214){if(x>=24&&x<=84)cndRenew(t);else if(x>=96&&x<=156){PCV.popup=false;SFX.click();}}return;}
   if(PCV.closed){if(x<=ICN.x+44&&y>=ICN.y-8&&y<=ICN.y+36){PCV.closed=false;PCV.wa={t0:t,open:true};SFX.click();buzz(8);}return;}
   const [x0,y0,x1]=PCF.win;if(hitClose(x,y,x1-2,y0+2)){PCV.closed=true;PCV.wa={t0:t,open:false};SFX.click();buzz(8);return;}
   if(x>=x0&&x<=x1&&y>=PCF.row0&&y<PCF.row0+APPS.length*PCF.rowH){const i=Math.floor((y-PCF.row0)/PCF.rowH);PCV.app={n:APPS[i],t0:t};UI.seen.pcapp=true;SFX.click();
@@ -133,7 +137,7 @@ PCV.sc=0;PCV.sv=0;
 const startList=()=>{const A=startApps();if(!A.az){A.sort((a,b)=>T7(a.l).localeCompare(T7(b.l),undefined,{sensitivity:'base'}));A.az=true;}return A;};
 startResults=function(){const q=(PCV.q||'').trim().toLowerCase(),A=startList(),nm=o=>T7(o.l).toLowerCase();if(!q)return startTyping()?A.slice(0,8):A;return A.filter(o=>nm(o).startsWith(q)).concat(A.filter(o=>!nm(o).startsWith(q)&&nm(o).includes(q))).slice(0,startTyping()?8:999);};
 // the keys, two on a line; when they are odd the first is as long as the panel
-const startKeys=()=>startItems().filter(i=>i.k!=='all');
+const startKeys=()=>startItems().filter(i=>i.k!=='all'&&i.k!=='ren'); // the candle has its own place, by the clock
 SL=function(){const typing=startTyping();if(typing){const y0=Math.max(22,SAFE+6);return {typing,y0,fy:y0+9,ry:y0+34,rows:8,by:null,y1:y0+34+8*17+3,keys:[]};}
   const y1=PCF.task-1,K=startKeys(),odd=K.length%2,lines=Math.ceil(K.length/2),fy=y1-20,by=fy-6-lines*20,top=Math.max(22,SAFE+4),rows=Math.min(Math.floor((by-5-(top+32)-5)/17),Math.max(3,startResults().length)),ry=by-5-rows*17;
   const keys=K.map((it,i)=>{const q=i+(odd?1:0),wide=odd&&i===0,x=SM.x0+5+(wide?0:(q%2)*82),y=by+(wide?0:(q>>1)*20);return {it,x,y,x1:wide?SM.x1-5:x+79,y1:y+18};});
@@ -153,8 +157,8 @@ drawStart=function(out,t){const L=SL(),{x0,x1}=SM,{y0,y1}=L,typing=L.typing;if(P
     s.txt7(x+15,y+2,fit7(pxText(o.l),b-(bar?12:4)-x-15),PW.tx);}
   if(bar){const h=by-ty-2,th=Math.max(18,Math.round(h*L.rows/R.length)),q=ty+1+Math.round((h-th)*PCV.sc/startMax(L));s.fill(b-8,ty+1,b-1,by-1,PW.face);s.bevel(b-8,q,b-1,q+th-1);}
   s.fill(x0+1,y0+1,x1-1,ty-1,PW.face);s.fill(x0+1,by+1,x1-1,y1-1,PW.face);for(let x=a;x<=b;x++){s.p(x,ty,PW.sh);s.p(x,by,PW.hi);}
-  if(!typing){for(let y=y0+2;y<=y0+27;y++){const k=(y-y0)/27,c=PW.t1.map((v,i)=>v*(1-k)+PW.t2[i]*k);s.fill(x0+2,y,x1-2,y,c);}drawLogo(s,90-(logoW()>>1),y0+13,PW.tt,t,true,[236,226,196]);const pc=Math.round(S.life*100)+'%';s.txt7(x1-8-tw7(pc),y0+13,pc,[200,192,226]);}
-  for(const k of L.keys){s.bevel(k.x,k.y,k.x1,k.y1);const l=k.it.k==='ren'?'Rinnova':k.it.k==='upd'?'Aggiorna':k.it.l,gx=k.x1-k.x>90?Math.round((k.x+k.x1)/2-(tw7(l)+11)/2):k.x+6;(GLY[k.it.k]||GLY.all).forEach((row,j)=>[...row].forEach((v,g)=>{if(v==='#')s.p(gx+g,k.y+6+j,k.it.k==='ren'&&j<4?[214,120,40]:k.it.k==='off'?[170,50,40]:[44,44,96]);}));s.txt7(gx+11,k.y+6,l,PW.tx);if(k.it.badge&&Math.floor(t*2)%2)s.fill(k.x1-8,k.y+7,k.x1-5,k.y+10,PW.ic3);}
+  if(!typing){for(let y=y0+2;y<=y0+27;y++){const k=(y-y0)/27,c=PW.t1.map((v,i)=>v*(1-k)+PW.t2[i]*k);s.fill(x0+2,y,x1-2,y,c);}drawLogo(s,90-(logoW()>>1),y0+13,PW.tt,t,true,[236,226,196]);}
+  for(const k of L.keys){s.bevel(k.x,k.y,k.x1,k.y1);const l=k.it.k==='upd'?'Aggiorna':k.it.l,gx=k.x1-k.x>90?Math.round((k.x+k.x1)/2-(tw7(l)+11)/2):k.x+6;(GLY[k.it.k]||GLY.all).forEach((row,j)=>[...row].forEach((v,g)=>{if(v==='#')s.p(gx+g,k.y+6+j,k.it.k==='off'?[170,50,40]:[44,44,96]);}));s.txt7(gx+11,k.y+6,l,PW.tx);if(k.it.badge&&Math.floor(t*2)%2)s.fill(k.x1-8,k.y+7,k.x1-5,k.y+10,PW.ic3);}
   // search
   const fy=L.fy,q=PCV.q||'',max=b-a-28;s.bevel(a,fy-3,b,fy+15,true);s.fill(a+1,fy-2,b-1,fy+14,[250,246,236]);for(let k=0;k<360;k+=40){const r=k*Math.PI/180;s.p(Math.round(a+9+Math.cos(r)*3),Math.round(fy+5+Math.sin(r)*3),[120,110,96]);}for(let i=0;i<3;i++)s.p(a+12+i,fy+8+i,[120,110,96]);
   let sh=q;while(tw7(sh)>max)sh=sh.slice(1);if(q)s.txt7(a+19,fy+3,sh,PW.tx);else s.txt7(a+19,fy+3,"Cerca un'app",G);if(typing&&Math.floor(t*2)%2){const cx=a+19+(q?tw7(sh)+1:0);s.fill(cx,fy+2,cx,fy+10,PW.tx);}
@@ -166,7 +170,7 @@ tapStart=function(x,y,t){const L=SL(),{x0,x1}=SM,close=()=>{PCV.start=false;PCV.
   if(x<x0||x>x1||y<L.y0||y>L.y1){close();SFX.click();return;}if(y>=L.fy-4&&y<=L.fy+17){QIN.focus();return;}
   if(y>=L.ry-4&&y<L.ry+L.rows*17){const R=startResults(),i=Math.floor((y-L.ry+4+(L.typing?0:PCV.sc))/17);if(R[i]){PCV.st0=null;openStartApp(R[i]);}return;}
   const K=L.keys.find(k=>x>=k.x-1&&x<=k.x1+1&&y>=k.y-1&&y<=k.y1+1);if(!K)return;const it=K.it;SFX.click();
-  if(it.k==='upd')PCV.upd=true;if(it.k==='set')PCV.settings=true;if(it.k==='not'){try{AnalogAndroid.notifications();}catch(e){}}if(it.k==='ren'){renew();PCV.popup=false;}
+  if(it.k==='upd')PCV.upd=true;if(it.k==='set')PCV.settings=true;if(it.k==='not'){try{AnalogAndroid.notifications();}catch(e){}}
   if(it.k==='off'){S.pc='off';PCV.app=null;PCV.zT=null;PCV.closed=false;PCV.wa=null;tone(300,80,0.4,0.05,'sine');}close();};
 openStartApp=function(o){SFX.click();PCV.start=false;PCV.q='';QIN.value='';placeQ(false);PCV.app={n:o.fake||o.l.toUpperCase(),label:o.fake?undefined:o.l,pkg:o.p,cls:o.c,go:true,t0:performance.now()/1000};};
 
