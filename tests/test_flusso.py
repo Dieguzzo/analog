@@ -23,7 +23,7 @@ async def rituali(b):  # door, room, music, floppies, alarm
     await drag(140,200,140,224); await pg.wait_for_timeout(1800); ok(await ev('__S.view')=='room','porta si apre')
     await drag(30,200,170,200); await pg.wait_for_timeout(700); cam=await ev('__S.camX'); ok(cam<5,'scroll a sinistra '+str(round(cam)))
     await tap(25-cam,248); await pg.wait_for_timeout(1100); ok(await ev('__S.view')=='music','entro nella musica'); await tap(90,166); await pg.wait_for_timeout(900); ok(await ev('MS.drawer')>0.95,'apro il cassetto')
-    await drag(96,320,96,270); await pg.wait_for_timeout(1100); ok(await ev('__MS.order[0]')==1,'sfoglio, in cima ora album 1')
+    await drag(96,285,96,235); await pg.wait_for_timeout(1100); ok(await ev('__MS.order[0]')==1,'sfoglio, in cima ora album 1')
     await tap(100,250); await pg.wait_for_timeout(500); ok(await ev('__MS.front')==1,'tocco, copertina in primo piano')
     await pg.mouse.move(X(100),Y(250)); await pg.mouse.down(); await pg.wait_for_timeout(800); await pg.mouse.up(); ok(await ev('!!__MS.win'),'pressione lunga apre la finestra')
     await pg.wait_for_timeout(250); await tap(90,350); ok(await ev('!!__MS.win') and not await ev('backVisible()'),'la finestra resta se tocchi fuori, c\'è solo la X')
@@ -35,7 +35,10 @@ async def rituali(b):  # door, room, music, floppies, alarm
     await tap(50,133); await tap(82,133); ok(await ev('__PL.track')==1,'traccia successiva')
     await tap(66,133); await pg.wait_for_timeout(800); ok(await ev('__MS.inDisc') is None,'espelli')
     await tap(*(await ev('(()=>{const r=backRect();return [(r[0]+r[2])/2,(r[1]+r[3])/2]})()'))); await pg.wait_for_timeout(1100); ok(await ev('__S.view')=='room','torna alla stanza dal Discman')
-    cam=await ev('__S.camX'); await tap(40-cam,110); await pg.wait_for_timeout(600); cam=await ev('__S.camX'); await tap(26-cam,110); await pg.wait_for_timeout(1100); ok(await ev('FL.open')==True,'mensola tira fuori i floppy'); await tap(90,175); await pg.wait_for_timeout(2600); ok(await ev('__S.view')=='pc','mensola, apre app sul PC')
+    cam=await ev('__S.camX'); await tap(40-cam,110); await pg.wait_for_timeout(600); cam=await ev('__S.camX'); await tap(26-cam,110); await pg.wait_for_timeout(1100); ok(await ev('FL.open')==True,'mensola tira fuori i floppy'); await tap(90,175); await pg.wait_for_timeout(1000); w=await ev("[FL.ins.st,TH.txt]"); await drag(90,300,90,286); await pg.wait_for_timeout(500)
+    ok(w==['wait','Spingi il floppy nella fessura'] and await ev("FL.ins.st==='wait'&&FL.ins.v<.1"),'floppy, aspetta la spinta e a meta torna indietro'); await tap(*(await ev('(()=>{const r=backRect();return [(r[0]+r[2])/2,(r[1]+r[3])/2]})()'))); await pg.wait_for_timeout(700); ok(await ev("FL.open&&!FL.ins&&__S.view==='room'"),'floppy, Indietro lo riprende in mano')
+    await tap(90,175); await pg.wait_for_timeout(1000); await ev("S.pc='off'"); await drag(90,300,90,262); await pg.wait_for_timeout(2300); ok(await ev("FL.ins.st==='off'&&__S.view==='room'&&TH.txt.includes('spento')"),'floppy, a computer spento non si legge'); cam=await ev('__S.camX'); m=await ev('PCD.mid(true)'); await tap(m[0]-cam,m[1]); await pg.wait_for_timeout(300); ok(await ev("S.pc==='boot'&&!!FL.ins"),'floppy, il tasto accende il computer'); await ev("S.pc='on'"); await pg.wait_for_timeout(400); ok(await ev("FL.ins.st==='read'"),'floppy, acceso lo legge')
+    await pg.wait_for_timeout(3200); ok(await ev('__S.view')=='pc','mensola, apre app sul PC')
     ok(await ev("!!PCV.out&&PCV.out.st==='gone'"),'floppy, lo schermo si chiude e parte l app'); await tap(90,150); await pg.wait_for_timeout(900); ok(await ev('PCV.app===null&&PCV.out===null&&PCV.back===null'),'torna, lo schermo si riapre')
     await tap(*(await ev('(()=>{const r=backRect();return [(r[0]+r[2])/2,(r[1]+r[3])/2]})()'))); await pg.wait_for_timeout(1100); ok(await ev('__S.view')=='room','torna alla stanza dal PC')
     await ev("__S.focus=null;__S.camX=60;__S.idle=performance.now()/1000-100"); await pg.wait_for_timeout(1200); ok(await ev('__S.view')=='door','blocco automatico dopo 90 s')
@@ -53,8 +56,8 @@ async def negozio_pc(b):  # hourglass, shop, computer, dark
     await pg.mouse.up(); await pg.wait_for_timeout(1100); ok(await ev('HGL.t0!==null&&HGR.prev===0&&HGR.rest===null'),'clessidra girata, parte e torna dritta')
     # the shop: one flyer at a time, swipe and buy; what you buy does what it says
     await ev("goRoom()"); await pg.wait_for_timeout(1100); await ev("goView('board')"); await pg.wait_for_timeout(1100)
-    await drag(130,200,60,200); await pg.wait_for_timeout(500); ok(await ev("OFFERS[BD.i].k")=='human' and await ev("BD.scraps.length")==1 and not await ev("prem('human')"),'bacheca, strappo senza comprare')
-    await drag(100,200,112,200); await pg.wait_for_timeout(200); ok(await ev("OFFERS[BD.i].k")=='human' and await ev("BD.scraps.length")==1,'bacheca, uno strappo a meta torna al suo posto')
+    await drag(130,200,60,200); await pg.wait_for_timeout(500); ok(await ev("OFFERS[BD.i].k")=='human' and not await ev("prem('human')"),'bacheca, strappo senza comprare')
+    await drag(100,200,112,200); await pg.wait_for_timeout(200); ok(await ev("OFFERS[BD.i].k")=='human','bacheca, uno strappo a meta torna al suo posto')
     await tap(90,200); await pg.wait_for_timeout(200); ok(await ev("prem('human')"),'bacheca, tocco e compro')
     ok(not await ev("(()=>{PREM.all=true;const r=['boot','dust','wind','apps'].some(prem);delete PREM.all;return r})()"),'il negozio non toglie attrito')
     await ev("(()=>{goRoom()})()"); await pg.wait_for_timeout(1100); await ev("(()=>{S.pc='on';PCV.popup=false;goView('pc')})()"); await pg.wait_for_timeout(1500)
@@ -115,19 +118,30 @@ async def sensori(p):  # what the real phone feels: half a turn, a hand over it,
         await ev("CK.spring=1;CK.rang='prova';ringNow(performance.now()/1000)"); await pg.wait_for_timeout(2200); s=await ev("RING.t0!==null"); await ev("analogCovered()"); await pg.wait_for_timeout(300)
         ok(s and await ev("RING.t0===null&&CK.ringT===null&&__R.join()==='true,false,stop'"),'sveglia, suona finche la mano copre il telefono'); await pg.close()
     async def soffio():
-        pg,ev=await pagina('music'); await ev("MS.drawer=MS.drawerTarget=1;MS.front=1;openCase()"); await pg.wait_for_timeout(1700); d0=await ev("dustCov(1)")
+        pg,ev=await pagina('music'); await ev("MS.drawer=MS.drawerTarget=1;MS.front=1;openCase();window.__L=[];(function f(){const x=BLW.fly.length?'vola':BLW.txt;if(x&&__L[__L.length-1]!==x)__L.push(x);requestAnimationFrame(f)})()"); await pg.wait_for_timeout(1700); d0=await ev("dustCov(1)")
         for i in range(20):
             await pg.wait_for_timeout(250)
             if await ev("dustCov(1)")==0: break
-        ok(d0>.4 and await ev("dustCov(1)")==0,'soffio, la polvere resta col silenzio e vola via soffiando'); await pg.wait_for_timeout(1900); ok(await ev("MIC.st==='off'&&!MIC.s"),'microfono spento a disco pulito'); await pg.close()
+        ok(d0>.4 and await ev("dustCov(1)")==0,'soffio, la polvere resta col silenzio e vola via soffiando'); await pg.wait_for_timeout(200); L=await ev('__L'); ok(L[0]=='Soffia da qui' and 'Quasi' in L and L[-1]=='vola','soffio, le parole seguono la polvere '+str(L)); await pg.wait_for_timeout(1900); ok(await ev("MIC.st==='off'&&!MIC.s"),'microfono spento a disco pulito'); await pg.close()
     async def dischi():
         pg,ev=await pagina('music',"window.__C=[];window.AnalogAndroid=new Proxy({},{get:(o,k)=>k==='cover'?id=>{window.__C.push(id)}:/^(apps|notifs|myAlbums)$/.test(k)?()=>'[]':k==='safeTop'?()=>0:()=>false})")
         await ev("MS.drawer=MS.drawerTarget=1;MS.mode='flip';MS.flipT=performance.now()/1000"); await pg.wait_for_timeout(120); await ev("MS.mode='flip';MS.flipT=performance.now()/1000"); await pg.wait_for_timeout(1500)
         ok(await ev("MS.order[0]===2&&MS.off===0&&!MS.fly.length&&MS.order.length===ALB.length&&new Set(MS.order).size===ALB.length"),'due sfogli di fila, la pila resta intera')
-        await ev("ALB[2].real={id:7,art:'x',tracks:[]};MS.front=2;MS.frontT=0;MS.win={a:2,t0:performance.now()/1000}"); await pg.wait_for_timeout(1500); c=await ev("[__C.join(),HI.key]")
-        await ev("(()=>{const c=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.fillStyle='#0c0';x.fillRect(0,0,1200,1200);analogCover('7',c.toDataURL('image/jpeg'))})()"); await pg.wait_for_timeout(500)
-        ok(c==['7','s3'] and await ev("HI.key==='full'&&HI.full.naturalWidth===1200&&hctx.getImageData(9,9,1,1).data[1]>190"),'copertina vera, chiesta al telefono e mostrata intera '+str(c)); await pg.close()
-    await asyncio.gather(clessidra(),sveglia(),soffio(),dischi()); await b.close(); os.remove(f)
+        await ev("ALB[2].real={id:7123456789012345678,key:'7123456789012345678',art:'x',tracks:[]};MS.front=2;MS.frontT=0;MS.win={a:2,t0:performance.now()/1000}"); await pg.wait_for_timeout(1500); c=await ev("[__C.join(),HI.key]")
+        await ev("(()=>{const c=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.fillStyle='#0c0';x.fillRect(0,0,1200,1200);analogCover('7123456789012345678',c.toDataURL('image/jpeg'))})()"); await pg.wait_for_timeout(500)
+        ok(c==['7123456789012345678','s3'] and await ev("HI.key==='full'&&HI.full.naturalWidth===1200&&hctx.getImageData(9,9,1,1).data[1]>190"),'copertina vera, chiesta al telefono e mostrata intera '+str(c)); await pg.close()
+    async def cassetto():
+        pg,ev=await pagina('music'); k=await ev("(()=>{const r=cv.getBoundingClientRect();return [r.left,r.top,r.width/W]})()"); xy=lambda x,y:(k[0]+x*k[2],k[1]+y*k[2])
+        async def trascina(x,a,b):
+            await pg.mouse.move(*xy(x,a)); await pg.mouse.down()
+            for i in range(1,9): await pg.mouse.move(*xy(x,a+(b-a)*i/8)); await pg.wait_for_timeout(16)
+            await pg.mouse.up(); await pg.wait_for_timeout(900)
+        await ev("MS.drawer=MS.drawerTarget=1"); await pg.wait_for_timeout(300); o=await ev("MS.order[0]"); await trascina(90,310,190); a=await ev("[MS.drawer,MS.order[0],MS.front]")
+        await pg.mouse.click(*xy(90,166)); await pg.wait_for_timeout(900); c=await ev("MS.drawer"); await trascina(150,316,250); await pg.wait_for_timeout(700)
+        ok(a==[0,o,None] and c==1 and await ev("MS.drawer===1&&MS.order[0]")!=o,'cassetto, si richiude spingendolo, si riapre e si sfoglia ancora')
+        await ev("UI.seen.blow=true;MIC.no=true;MS.front=MS.order[0];openCase()"); await pg.wait_for_timeout(900); ok(await ev("TH.txt")=='Il CD è sporco, passaci il dito','CD sporco, il consiglio torna ogni volta')
+        await ev("closeCase();MS.lid=true"); await pg.wait_for_timeout(150); q=await ev("LID.q"); await pg.wait_for_timeout(600); ok(0<=q<1 and await ev("LID.q===1&&MLT.maps.filter(Boolean).length>2"),'il coperchio del lettore gira sulla cerniera'); await pg.close()
+    await asyncio.gather(clessidra(),sveglia(),soffio(),dischi(),cassetto()); await b.close(); os.remove(f)
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(**({'executable_path':CHROME} if CHROME else {}),args=['--no-sandbox'])

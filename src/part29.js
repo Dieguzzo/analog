@@ -10,10 +10,9 @@ const SEAT={was:null,t:-9,x:0,y:0};
 cv.addEventListener('pointerup',()=>{SEAT.was=S.view==='music'&&MS.mode==='drag'&&MS.disc?{a:MS.disc.a,x:MS.disc.x,y:MS.disc.y}:null;},true);
 cv.addEventListener('pointerup',()=>{const w=SEAT.was;SEAT.was=null;if(!w||MS.disc||MS.inDisc!==w.a)return;const t=performance.now()/1000;SEAT.t=t;SEAT.x=w.x;SEAT.y=w.y;MS.ejectT=t+0.45;});
 // whenever the lid is open (or on its way) the disc is seen in the well, under the keys
-{const _du=discmanUI;discmanUI=function(out,t,lidOpen){const p=(t-(MS.lidT||-9))/0.22;
-  if(MS.inDisc!==null&&(lidOpen||p<1)){const d=t-SEAT.t,q=ease(clamp(d/0.14,0,1)),x=SEAT.x+(DM.cx-SEAT.x)*q,y=SEAT.y+(DM.cy-SEAT.y)*q,spin=S.playing&&!SET.calm&&d<1.5?Math.max(0,d-0.14)**2*9:0;
-    const keep=out.slice(0,EDGE*W*3);blitDisc(out,discCached(51,spin%(2*Math.PI),ALB[MS.inDisc].col,0),d<0.14?x:DM.cx,d<0.14?y:DM.cy);
-    if(p<1)for(let yy=0;yy<EDGE;yy++)for(let xx=0;xx<W;xx++)if((bay(xx,yy)>=p)===lidOpen){const j=(yy*W+xx)*3;out[j]=keep[j];out[j+1]=keep[j+1];out[j+2]=keep[j+2];}}
+{const _du=discmanUI;discmanUI=function(out,t,lidOpen){
+  if(MS.inDisc!==null&&(lidOpen||LID.q>0)){const d=t-SEAT.t,q=ease(clamp(d/0.14,0,1)),x=SEAT.x+(DM.cx-SEAT.x)*q,y=SEAT.y+(DM.cy-SEAT.y)*q,spin=S.playing&&!SET.calm&&d<1.5?Math.max(0,d-0.14)**2*9:0;
+    blitDisc(out,discCached(51,spin%(2*Math.PI),ALB[MS.inDisc].col,0),d<0.14?x:DM.cx,d<0.14?y:DM.cy);}
   _du(out,t,lidOpen);};}
 
 // ---------- a case taken out of the drawer lies in front of its walls ----------

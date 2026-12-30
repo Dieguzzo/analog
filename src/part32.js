@@ -12,7 +12,7 @@ const glow=(x,y,r,g,b)=>g>90&&g>r*1.25&&g>b*1.15; // green light
 {const _r=renderMusic;renderMusic=function(t,out){_r(t,out);if(isDark())darken(out,0.42,(x,y,r,g,b)=>x>=107&&x<=139&&y>=129&&y<=138);};}
 {const _r=renderClock;renderClock=function(t,out){_r(t,out);if(isDark())darken(out,0.4,(x,y,r,g,b)=>g>60&&g>r*1.25&&g>b*1.25);};}
 {const _r=renderHourglass;renderHourglass=function(t,out){_r(t,out);if(isDark())darken(out,0.42);};}
-{const _r=renderPC;renderPC=function(t,out){_r(t,out);if(isDark()&&S.pc!=='on')darken(out,0.4,(x,y)=>(x>=143&&x<=148&&y>=203&&y<=208)||(S.pc==='boot'&&x>=PCS.x0&&x<PCS.x0+PCS.w&&y>=PCS.y0&&y<PCS.y0+PCS.h));};}
+{const _r=renderPC;renderPC=function(t,out){_r(t,out);if(isDark()&&S.pc!=='on')darken(out,0.4,(x,y)=>PCD.lit(x,y)||(S.pc==='boot'&&x>=PCS.x0&&x<PCS.x0+PCS.w&&y>=PCS.y0&&y<PCS.y0+PCS.h));};}
 {const _r=renderDiscman;renderDiscman=function(t,out){_r(t,out);if(isDark())darken(out,0.42,(x,y,r,g,b)=>glow(x,y,r,g,b)||(g>r*1.15&&g>b*1.05&&x>120&&y>215));};}
 {const _r=renderFloppy;renderFloppy=function(t,out){_r(t,out);if(isDark())darken(out,0.17);};}
 {const _d=drawFloppyOverlay;drawFloppyOverlay=function(t,out){_d(t,out);if(isDark()&&FL.open)darken(out,0.5,(x,y)=>FL.ask&&x>=22&&x<=160&&y>=214&&y<=284);};}

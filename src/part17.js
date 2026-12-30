@@ -32,15 +32,20 @@ function drawerFront(s,y0,t){const y1=Math.min(H-1,y0+DRW.front);s.fill(DX0-6,y0
 // pull the handle (drag down) or tap the front: the drawer slides out with the old wooden sound
 const drawerOpen=()=>MS.drawer>0.95;
 function drawerHit(y){const fy=EDGE+Math.round(MS.drawer*DRW.span);return y>=fy-6&&y<=fy+DRW.front+8;}
-cv.addEventListener('pointerdown',e=>{if(S.view!=='music'||S.trans||drawerOpen())return;const [,y]=toInt(e);if(drawerHit(y)){MS.dragDrawer={y0:y,o0:MS.drawer};}},true);
+// open, you push it back by its handle, everywhere else you still browse: only when nothing is out of it
+const drawerFree=()=>MS.mode==='pile'&&MS.front===null&&MS.open===null&&!MS.win&&!MS.hand&&!MS.fly.length;
+cv.addEventListener('pointerdown',e=>{if(S.view!=='music'||S.trans||MS.win)return;const [x,y]=toInt(e);if(drawerOpen()&&(!drawerFree()||x<56||x>124||y<EDGE+DRW.span-4||y>EDGE+DRW.span+20))return;if(drawerHit(y)){MS.dragDrawer={y0:y,o0:MS.drawer};}},true);
 cv.addEventListener('pointermove',e=>{if(!MS.dragDrawer||!P)return;const [,y]=toInt(e);MS.drawerTarget=clamp(MS.dragDrawer.o0+(y-MS.dragDrawer.y0)/DRW.span,0,1);MS.drawer=MS.drawerTarget;});
 cv.addEventListener('pointerup',e=>{if(S.view!=='music')return;if(MS.dragDrawer){const was=MS.dragDrawer;MS.dragDrawer=null;const moved=P&&P.moved;
-    if(!moved||MS.drawer>0.25){MS.drawerTarget=1;SFX.drawerWood();UI.seen.drawer=true;}else MS.drawerTarget=0;if(P)P.moved=true;}},true);
-SFX.drawerWood=function(){if(!AC)return;nz(0.45,260,700,0.08,0.8);nz(0.05,180,110,0.12,1,AC.currentTime+0.42);buzz(18);};
+    const to=was.o0>0.95?(!moved||MS.drawer<0.75?0:1):(!moved||MS.drawer>0.25?1:0);
+    MS.drawerTarget=to;if(to||was.o0>0.95)SFX.drawerWood(!to);if(to)UI.seen.drawer=true;else if(was.o0>0.95)UI.seen.shut=true;if(P)P.moved=true;}},true);
+cv.addEventListener('pointercancel',()=>{if(MS.dragDrawer){MS.dragDrawer=null;MS.drawerTarget=MS.drawer>0.5?1:0;}});
+SFX.drawerWood=function(shut){buzz(shut?[10,220,30]:18);if(!AC)return;if(shut){nz(0.3,700,240,0.08,0.8);nz(0.07,150,80,0.2,1,AC.currentTime+0.27);return;}nz(0.45,260,700,0.08,0.8);nz(0.05,180,110,0.12,1,AC.currentTime+0.42);};
 // while the drawer is closed nothing in it can be touched
 {const _tm=tapMusic;tapMusic=function(x,y,t){if(!drawerOpen()&&y>EDGE)return;
   // the Discman lid opens and closes with a tap, like the real one; opening it stops the music
   if(MS.mode==='pile'&&MS.front===null&&y<EDGE&&Math.hypot(x-DM.cx,y-DM.cy)<50){MS.lid=!MS.lid;if(MS.lid&&S.playing)play(false);UI.seen.lid=true;return;}
   _tm(x,y,t);};}
-{const _ht=hintText;hintText=function(t){if(S.view==='music'&&!S.trans&&!MS.win&&!drawerOpen())return 'Tira la maniglia per aprire il cassetto';return _ht(t);};}
+{const _ht=hintText;hintText=function(t){if(S.view==='music'&&!S.trans&&!MS.win&&!drawerOpen())return MS.dragDrawer?null:'Tira la maniglia per aprire il cassetto';const r=_ht(t);
+  return !r&&S.view==='music'&&!S.trans&&drawerOpen()&&drawerFree()&&UI.seen.pile&&!UI.seen.shut?'Spingi su la maniglia per richiudere il cassetto':r;};}
 {const _hf=handFx;handFx=function(out,t){if(S.view==='music'&&!drawerOpen()&&TH.txt&&TH.txt.indexOf('maniglia')>=0){const p=(t%1.8)/1.8,q=ease(Math.min(1,p*1.3));ghost(out,88,EDGE+10+q*60,0.75*(p<0.85?1:0.3));return;}_hf(out,t);};}

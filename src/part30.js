@@ -19,13 +19,13 @@ function relit(map,F,amb,f,out){for(let i=0,j=0;i<W*H;i++,j+=3){const m=map.m[i]
 {let F=null;const _rp=renderPC;renderPC=function(t,out){if(S.pc!=='on'){if(!MPC)prepPC();if(!F)F=lightField([[200,180,1.0,80],[90,140,0.55,70]]);relit(MPC.map,F,candleAmb(0.08),candleK(t),MPC.base);}_rp(t,out);};}
 
 // ---------- the CDs: desk, Discman, drawer, cases and floor under the same light ----------
-const MLT={f:1,amb:0.14,F:null,c:null,o:null,sh:null};
+const MLT={f:1,amb:0.14,F:null,maps:null,lid:null,sh:null};
 function mltPrep(){MLT.F=lightField(MLIGHTS);
   // the inside of the drawer is one board of wood, from wall to wall
   const inside=r=>{for(let y=EDGE+5;y<H;y++)for(let x=DX0-2;x<=DX1+2;x++){const g=((x*5+((y*0.35)|0)*17)%29)<3;r.m[y*W+x]=3;r.o[y*W+x]=(x<DX0||x>DX1||g)?-2:-1;}return r;};
-  MLT.c=inside(musicMap(false));MLT.o=inside(musicMap(true));
+  MLT.lid=k=>MLT.maps[k]||(MLT.maps[k]=inside(musicMap(k/10)));MLT.maps=[];MLT.lid(0);MLT.lid(10);
   MLT.sh=[];for(let y=EDGE+5;y<EDGE+18;y++)for(let x=DX0-2;x<=DX1+2;x++)if(bay(x,y)<1-(y-EDGE-4)/14)MLT.sh.push((y*W+x)*3);}
-function mltBase(open){const b=open?MB.open:MB.closed;relit(open?MLT.o:MLT.c,MLT.F,MLT.amb,MLT.f,b);for(const j of MLT.sh)for(let k=0;k<3;k++)b[j+k]=b[j+k]*0.45+DARK[k]*0.55;}
+function mltBase(open){const b=open?MB.open:MB.closed;relit(MLT.lid(Math.round(LID.q*10)),MLT.F,MLT.amb,MLT.f,b);for(const j of MLT.sh)for(let k=0;k<3;k++)b[j+k]=b[j+k]*0.45+DARK[k]*0.55;}
 const mltLv=(x,y,o)=>clamp(Math.floor((MLT.amb+MLT.F[y*W+x]*MLT.f)*4.2+o*0.9+bay(x,y)),0,5);
 // things painted with their own light (cases, discs) follow the flame: 1 with a full candle, in dithered steps
 const mltMul=(x,y,w=1)=>{const F=MLT.F[y*W+x],m=1+((MLT.amb+F*MLT.f)/(0.14+F)-1)*w;return Math.floor(m*14+bay(x,y))/14;};
@@ -47,9 +47,10 @@ drawerFront=function(s,y0){
 // the pile, before anything is drawn over it; then the disc in the well
 {const _du=discmanUI;discmanUI=function(out,t,open){const b=open?MB.open:MB.closed;
   for(let y=EDGE+5;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(out[j]!==b[j]||out[j+1]!==b[j+1]||out[j+2]!==b[j+2])mltPx(out,x,y);}
-  _du(out,t,open);if(MS.inDisc!==null&&open)mltDisc(out,DM.cx,DM.cy);};}
+  _du(out,t,open);if(MS.inDisc!==null&&(open||LID.q>0)){mltDisc(out,DM.cx,DM.cy);if(LID.q<1)lidCover(out,open?MB.open:MB.closed,DM.cx,DM.cy-52,52,LID.q);}};}
 {const _rm=renderMusic;renderMusic=function(t,out){if(!MLT.F)mltPrep();MLT.f=candleK(t);MLT.amb=candleAmb(0.14);
-  const open=!!(MS.mode==='drag'||(MS.mode==='open'&&MS.lid)||(MS.mode==='pile'&&MS.lid)||(MS.ejectT&&t<MS.ejectT));mltBase(open);if(open!==MS.lidWas||t-(MS.lidT||-9)<0.25)mltBase(!open);
+  const open=!!(MS.mode==='drag'||(MS.mode==='open'&&MS.lid)||(MS.mode==='pile'&&MS.lid)||(MS.ejectT&&t<MS.ejectT));lidQ(open,t);mltBase(open);
+  if(LID.q===0||LID.q===1)for(let k=1;k<10;k++)if(!MLT.maps[k]){MLT.lid(k);break;} // the steps of the lid are drawn one per frame, before they are needed
   _rm(t,out);if(MS.drawer<0.98)return;
   // what you took out of the drawer
   if(MS.open!==null)for(let y=205;y<=311;y++)for(let x=0;x<=151;x++)mltPx(out,x,y);

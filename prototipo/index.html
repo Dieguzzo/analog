@@ -56,6 +56,13 @@ function litInto(map,lights,amb,out,ox=0,oy=0,ow=W){ // out: Float32 RGB with wi
 const PROPIC_PAPA="data:image/jpeg;base64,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";
 const VOL=(()=>{try{const m=location.search.match(/volumi=(piatti|rilievo|avanti|davanti)/);return m?m[1]:'avanti';}catch(e){return 'avanti';}})();
 const PIANTA=(()=>{try{const m=location.search.match(/pianta=(vecchia|viva|media|folta)/);return m?m[1]:LS('pianta','viva');}catch(e){return 'viva';}})();
+// ---------- the power button and the floppy slot of the PC, on one line and flush with the screen; [close-up, room] ----------
+const PCD=(()=>{const SL=[[80,222,138,225],[112,234,146,236]],BT=[[147,216,162,231],[151,231,160,240]],LD=[[152,221,157,226],[154,234,157,237]],n=room=>room?1:0;
+  return {slot:room=>SL[n(room)],led:room=>LD[n(room)],mid:room=>{const b=BT[n(room)];return [(b[0]+b[2])>>1,(b[1]+b[3])>>1];},
+    hit(x,y,room){const b=BT[n(room)],m=room?6:9;return x>=b[0]-m&&x<=b[2]+m&&y>=b[1]-m&&y<=b[3]+m;},lit(x,y){const l=LD[0];return x>=l[0]&&x<=l[2]&&y>=l[1]&&y<=l[3];},
+    // the light in the button: slow when it waits, still when it is on, quick while the drive works
+    col(t){if(FL.ins&&FL.ins.st==='read'&&Math.floor(t*8)%2)return [40,90,40];return S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:Math.sin(t*2.2)>0?[230,150,40]:[120,70,20];},
+    draw(r,room){const s=SL[n(room)];r.rect(...s,45);r.orow(s[0],s[2],s[3]+1,1);r.box(...BT[n(room)],10,true);}};})();
 // ---------- old OS (palette C) ----------
 const PW={desk:[34,88,90],face:[178,168,146],hi:[232,222,196],sh:[106,96,82],dk:[30,24,26],t1:[44,44,96],t2:[92,84,130],tt:[240,230,206],tx:[34,28,30],ic1:[226,186,80],ic2:[96,150,80],ic3:[196,70,52],ic4:[70,110,160]};
 class RGB{constructor(w,h,b){this.w=w;this.h=h;this.d=b||new Float32Array(w*h*3);}
@@ -133,7 +140,7 @@ function buildRoom(life){
   const PCST=(()=>{try{const m=location.search.match(/pc=(attuale|a|b|c|mac)/);return m?m[1]:'a';}catch(e){return 'a';}})();ROOM.pcst=PCST;
   if(PCST==='a'){ // compact all-in-one: screen on top, floppy slot and vents below, small feet, no neck
     r.box(68,128,168,250,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);r.orow(70,166,218,-1);r.orow(70,166,219,1);
-    for(let x=78;x<104;x+=3)r.rect(x,226,x+1,244,11);r.rect(118,232,152,234,45);r.orow(118,152,235,1);r.box(147,221,156,230,10,true);}
+    for(let x=78;x<104;x+=3)r.rect(x,226,x+1,244,11);PCD.draw(r,true);}
   else if(PCST==='mac'){ // first-Mac-like all-in-one: tall beige box, small screen set high, floppy slot low on the right, no feet
     r.box(70,116,166,252,10);r.orow(72,164,118,1);r.rect(76,128,160,212,11);r.rect(79,139,158,211,12);r.rect(76,128,160,136,10);r.orow(76,160,136,-1);
     r.rect(122,232,152,234,45);r.orow(122,152,235,1);r.rect(146,236,150,237,11);r.box(84,238,92,244,10,true);r.orow(70,166,250,-1);}
@@ -292,7 +299,7 @@ function renderRoom(t,out){
   // pending wax drips, one after the other, on the side of the candle
   if(S.drips>0){if(!S.dripT)S.dripT=t;const p=(t-S.dripT)/1.1;if(p>=1){S.drips--;S.dripT=S.drips>0?t:0;}else{const y=Math.round(ROOM.candleTop+2+p*(250-ROOM.candleTop));P(195,y,[232,222,196]);P(195,y-1,[214,204,180]);}}
   P(ROOM.flameX,ROOM.candleTop-2,[40,30,30]);P(ROOM.flameX,ROOM.candleTop-1,[40,30,30]);
-  {const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);for(let y=224;y<228;y++)for(let x=150;x<154;x++)P(x,y,c);}
+  {const c=PCD.col(t),[lx,ly,lx1,ly1]=PCD.led(true);for(let y=ly;y<=ly1;y++)for(let x=lx;x<=lx1;x++)P(x,y,c);}
   if(S.playing){P(38,247,[120,255,120]);P(39,247,[120,255,120]);}
   {const PB=(wx,y,c,a)=>{const x=wx-cam;if(x>=0&&x<W&&y>=0&&y<H){const j=(y*W+x)*3;out[j]=out[j]*(1-a)+c[0]*a;out[j+1]=out[j+1]*(1-a)+c[1]*a;out[j+2]=out[j+2]*(1-a)+c[2]*a;}};if(isNight()){for(const [x,y] of [[86,20],[100,44],[150,12],[172,34],[92,100],[178,112],[112,88],[162,56],[142,122],[120,30]])P(x,y,[200,200,230]);moonFx(P,t,PB);}skyFx(PB);cloudsFx(P,t,PB);weatherFx(P,PB,t,cam);}
   hourglassOverlay(t,P);
@@ -445,12 +452,12 @@ const LEAF_B=[".##..##.","########","########","########",".######.","..####..",
 // live plant: the same vines as the first version, drawn every frame so they take the room light and the tips sway
 const PLANT=(()=>{const L=[],V=[];if(PIANTA==='vecchia')return {V,L};
   const old=PIANTA==='viva',small=PIANTA==='media';
-  const mk=(pts)=>{const v=[];for(let i=0;i<pts.length;i++){const [x,y,b]=pts[i];v.push([x,y,i/(pts.length-1)]);if(i>0&&(PIANTA!=='media'||i%2===1||b))L.push({x:x+(i%2?3:-3),y,big:!!b,flip:i%2?1:-1,u:i/(pts.length-1),var:hsh(x,y)});}V.push(v);};
+  const mk=(pts)=>{const v=[];for(let i=0;i<pts.length;i++){const [x,y,b]=pts[i];v.push([x,y,old?Math.max(0,i-2)/(pts.length-3):i/(pts.length-1)]);if(i>0&&(PIANTA!=='media'||i%2===1||b))L.push({x:x+(i%2?3:-3),y,big:!!b,flip:i%2?1:-1,u:i/(pts.length-1),var:hsh(x,y)});}V.push(v);};
   if(PIANTA==='folta'){const vine=(x0,y0,len,bend,seed)=>{const pts=[];for(let k=0;k<=len;k+=2){const u=k/len;pts.push([x0+Math.sin(u*2.4+seed)*bend-u*2,y0+k,u]);}
       pts.forEach(([x,y,u],k)=>{if(k%3===1){const side=(k/3|0)%2?1:-1;L.push({x:x+side*4,y,big:hsh(k,seed*10|0)>0.35,flip:side,u,var:hsh(k*3,seed*7|0)});}});V.push(pts);};
     vine(7,118,68,3,0.3);vine(14,118,46,2.5,1.7);vine(10,118,28,2,3.1);
     for(const [x,y,b] of [[10,100,1],[3,103,1],[17,102,1],[11,93,0],[5,96,0],[16,95,0],[9,106,1]])L.push({x,y,big:!!b,flip:x<10?-1:1,u:0,up:true,var:hsh(x,y)});}
-  else{mk([[6,118],[4,128,1],[6,138,0],[3,148,1],[5,158,0],[3,168,1],[6,177,0],[4,186,0]]);mk([[14,118],[17,130,0],[15,142,1],[18,153,0],[16,163,1]]);
+  else{mk([[8,105],[6,110,0],[6,118,0],[4,128,1],[6,138,0],[3,148,1],[5,158,0],[3,168,1],[6,177,0],[4,186,0]]);mk([[12,105],[15,111,0],[14,118,0],[17,130,0],[15,142,1],[18,153,0],[16,163,1]]);
     for(const [lx,ly,b] of [[10,101,1],[5,103,0],[15,102,0],[11,96,0]]){V.push([[10,106,0],[lx,ly,0]]);L.push({x:lx,y:ly,big:!!b,flip:lx<10?-1:1,u:0,up:true,var:hsh(lx,ly)});}}
   L.forEach(l=>{l.shape=old?(l.big?LEAF_O3:LEAF_O2):(PIANTA==='media'?(l.big?LEAF_S:LEAF_O2):(l.big?LEAF_B:LEAF_S));});return {V,L};})();
 function plantFx(out,t,cam,fl){if(PIANTA==='vecchia')return;const lit=S.life>0?fl:0;
@@ -497,12 +504,21 @@ const ALB=[
 const EDGE=152,DX0=12,DX1=168,DBOT=384,CW=121,CH=106;
 const DM={cx:90,cy:76,r:52};
 let MB={};
+// the lid turns on a hinge at the top edge: q goes from shut (0) to standing up (1). Seen from above it gets shorter, then shows its inside
+function lidGeo(hy,R,q){const a=q*1.78,c=Math.cos(a),ry=Math.max(1.5,Math.abs(R*c));return {gx:R*(1+.05*Math.sin(Math.min(a,1.57))),ry,my:c>=0?hy+ry:hy-ry,c};}
+function lidOn(r,cx,hy,R,q,hub){const g=lidGeo(hy,R,q),k=Math.abs(g.c),e=(rx,m,rim)=>r.ell(cx-rx,g.my-rx*k*g.ry/Math.max(1.5,R*k),cx+rx,g.my+rx*k*g.ry/Math.max(1.5,R*k),m,rim);
+  r.ell(cx-g.gx,g.my-g.ry,cx+g.gx,g.my+g.ry,30);if(g.c<0)r.ell(cx-g.gx+6,g.my-g.ry+2,cx+g.gx-6,g.my+g.ry-2,39,false);if(k>.12)e(hub,g.c<0?43:39,false);
+  r.box(cx-Math.round(R*.27),hy-3,cx+Math.round(R*.27),hy,43);} // the hinge, always there
+// what the lid covers comes back over the disc
+function lidCover(out,src,cx,hy,R,q){const g=lidGeo(hy,R,q);for(let y=Math.max(0,Math.floor(g.my-g.ry));y<=g.my+g.ry;y++)for(let x=Math.floor(cx-g.gx);x<=cx+g.gx;x++){if(x<0||x>=W||((x-cx)/(g.gx+.5))**2+((y-g.my)/(g.ry+.5))**2>1)continue;const j=(y*W+x)*3;out[j]=src[j];out[j+1]=src[j+1];out[j+2]=src[j+2];}}
+const LID={o:null,t:-9,q:0};
+function lidQ(open,t){if(open!==LID.o){if(LID.o!==null)LID.t=t;LID.o=open;}const p=SET.calm?1:clamp((t-LID.t)/.4,0,1),e=ease(p);return LID.q=Math.round((open?e:1-e)*10)/10;}
 function discmanMap(r,cx,cy,open){
   const x0=cx-55,y0=cy-54,x1=cx+55,y1=cy+64;r.box(x0,y0,x1,y1,43);
   for(let i=0;i<3;i++)r.box(x0+9+i*16,y1-10,x0+21+i*16,y1-3,42);r.box(x1-38,y1-11,x1-6,y1-2,42,true);
   r.line(x1-6,y0,x1-6,y0-12,18);r.line(x1-6,y0-12,x1+14,y0-20,18);
-  if(!open){r.ell(cx-52,cy-52,cx+52,cy+52,30);r.ell(cx-10,cy-10,cx+10,cy+10,39,false);}
-  else{r.ell(cx-52,y0-22,cx+52,y0-2,30);r.rect(cx-44,y0-5,cx+44,y0+1,42);r.ell(cx-51,cy-51,cx+51,cy+51,11);r.rect(cx+8,cy-3,cx+46,cy+3,30);r.ell(cx-5,cy-5,cx+5,cy+5,43,false);}}
+  if(open){r.ell(cx-51,cy-51,cx+51,cy+51,11);r.rect(cx+8,cy-3,cx+46,cy+3,30);r.ell(cx-5,cy-5,cx+5,cy+5,43,false);}
+  lidOn(r,cx,cy-52,52,+open,10);}
 function musicMap(open){
   const r=new M(W,H);r.rect(0,0,W-1,H-1,44);for(let y=EDGE+6;y<H;y+=9)r.orow(0,W-1,y,-1);
   r.box(DX0,EDGE-30,DX1,DBOT,9);r.rect(DX0+5,EDGE-30,DX1-5,DBOT-7,45);
@@ -559,7 +575,6 @@ function discCached(r,ang,label,dust){const key=r+'_'+Math.round(ang*8)%50+'_'+l
 function renderMusic(t,out){
   const lidOpen=MS.mode==='drag'||(MS.mode==='open'&&MS.lid)||(MS.mode==='pile'&&MS.lid)||(MS.ejectT&&t<MS.ejectT);const base=lidOpen?MB.open:MB.closed;out.set(base);
   if(MS.lidWas!==lidOpen){if(MS.lidWas!==undefined){MS.lidT=t;SFX.lid();}MS.lidWas=lidOpen;}
-  {const p=(t-(MS.lidT||-9))/0.22;if(p<1){const prev=lidOpen?MB.closed:MB.open;for(let y=0;y<EDGE;y++)for(let x=0;x<W;x++)if(bay(x,y)>=p){const j=(y*W+x)*3;out[j]=prev[j];out[j+1]=prev[j+1];out[j+2]=prev[j+2];}}}
   // the pile: the case on top leaves (MS.fly) and the others climb one place; the last one was already there, under them
   if(MS.mode==='flip'){const a=MS.order.shift();MS.order.push(a);MS.fly.push({a,t:MS.flipT,d:0.95/habit('flip')});MS.mode='pile';}
   MS.fly=MS.fly.filter(f=>t-f.t<f.d);MS.off=MS.fly.reduce((s,f)=>s+1-ease(clamp(((t-f.t)/f.d-0.5)/0.5,0,1)),0);handTick(t);
@@ -617,7 +632,7 @@ function prepPC(){const r=new M(W,H); // the same monitor as in the room, 1.7 ti
   r.rect(0,263,W-1,H-1,8);r.orow(0,W-1,263,-1);for(let y=268;y<H;y+=6)r.orow(0,W-1,y,1);
   if(ROOM.pcst==='a'){ // the all-in-one of the room, same proportions x1.7: screen, seam, vents on the left, floppy slot, power button, sitting on the desk
     r.box(5,40,175,258,10);r.rect(18,53,162,186,11);r.rect(PCS.x0,PCS.y0,PCS.x0+PCS.w-1,PCS.y0+PCS.h-1,12);r.orow(8,172,193,-1);r.orow(8,172,194,1);
-    for(let x=22;x<66;x+=5)r.rect(x,207,x+1,238,11);r.rect(90,218,148,221,45);r.orow(90,148,222,1);r.box(138,198,154,213,10,true);
+    for(let x=22;x<66;x+=5)r.rect(x,207,x+1,238,11);PCD.draw(r,false);
     r.orow(5,175,259,-2);r.orow(3,177,260,-2);r.orow(5,175,261,-1);}
   else{r.box(5,40,175,224,10);r.rect(18,53,162,186,11);r.rect(PCS.x0,PCS.y0,PCS.x0+PCS.w-1,PCS.y0+PCS.h-1,12);
   for(let x=36;x<132;x+=7)r.rect(x,200,x+2,213,11);r.box(138,198,154,213,10,true);
@@ -649,10 +664,10 @@ function drawOSBig(t){const s=new RGB(PCS.w,PCS.h);
 function hgBig(s,x,y){HG.forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='#')s.p(x+i,y+j,PW.tx);}));}
 function renderPC(t,out){if(S.pc==='on'){renderPCFull(t,out);return;}if(!MPC)prepPC();out.set(MPC.base);const scr=drawOSBig(t),o=new RGB(W,H,out);
   for(let y=0;y<PCS.h;y++)for(let x=0;x<PCS.w;x++){const j=(y*PCS.w+x)*3;const v=S.pc==='off'?1:(y&1?0.92:1)*(1-0.3*(((x-67)/67)**2+((y-61)/61)**2)/2);o.p(PCS.x0+x,PCS.y0+y,[scr.d[j]*v,scr.d[j+1]*v,scr.d[j+2]*v]);}
-  const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);o.fill(143,203,148,208,c);
-  if(S.pc==='off'&&!UI.seen.power){ghost(out,144,206,0.75);}}
+  o.fill(...PCD.led(false),PCD.col(t));
+  if(S.pc==='off'&&!UI.seen.power){ghost(out,PCD.mid(false)[0]-2,PCD.mid(false)[1]+1,0.75);}}
 function tapPC(x,y,t){if(S.pc==='on'){tapPCFull(x,y,t);return;}
-  if(x>=130&&x<=162&&y>=190&&y<=222){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';PCV.app=null;}return;}
+  if(PCD.hit(x,y,false)){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';PCV.app=null;}return;}
   if(S.pc!=='on')return;const sx=x-PCS.x0,sy=y-PCS.y0;
   if(PCV.app){const p=t-PCV.app.t0;if(p>=2.4&&sx>=124&&sx<=136&&sy>=14&&sy<=28)PCV.app=null;return;}
   if(PCV.popup){if(sy>=96&&sy<=118){if(sx>=30&&sx<=82){renew();PCV.popup=false;}else if(sx>=80&&sx<=130)PCV.popup=false;}return;}
@@ -682,6 +697,8 @@ function doorLogo(s,t){
   else if(TARGA==='ottone'){logoBlit(s,LOGO_C[0]+1,LOGO_C[1]+2,[46,28,16],t,false,2,[46,28,16]);logoBlit(s,LOGO_C[0],LOGO_C[1],[222,178,86],t,false,2,[222,178,86]);}
   else if(TARGA==='incisa'){logoBlit(s,LOGO_C[0],LOGO_C[1]+1,[176,120,74],t,false,2,[176,120,74]);logoBlit(s,LOGO_C[0],LOGO_C[1],[44,26,16],t,false,2,[44,26,16]);}
   else {logoBlit(s,LOGO_C[0],LOGO_C[1]+1,[40,34,34],t,false,1,[40,34,34]);}}
+// the same drawing, let in little by little: k 0..1
+function fadeIn(s,k){return {fill(x0,y0,x1,y1,c){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(x<0||y<0||x>=W||y>=H)continue;const j=(y*W+x)*3;for(let i=0;i<3;i++)s.d[j+i]+=(c[i]-s.d[j+i])*k;}}};}
 function logoBlit(s,cx,cy,col,t,lit,k,lcol){const L=new RGB(48,16),KEY=[1,2,3];L.fill(0,0,47,15,KEY);drawLogo(L,Math.floor(24-logoW()/2),7,col,t,lit,lcol);
   const x0=Math.round(cx-24*k),y0=Math.round(cy-10*k);for(let y=0;y<16;y++)for(let x=0;x<48;x++){const j=(y*48+x)*3;if(L.d[j]===1&&L.d[j+1]===2&&L.d[j+2]===3)continue;s.fill(x0+x*k,y0+y*k,x0+x*k+k-1,y0+y*k+k-1,[L.d[j],L.d[j+1],L.d[j+2]]);}}
 const PORTA=(()=>{try{const m=location.search.match(/porta=(dentro|fuori)/);return m?m[1]:LS('porta','fuori');}catch(e){return 'fuori';}})();
@@ -795,25 +812,25 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
   out.set(MDOOR.base);
   // intro: black, the candle of the logo lights up and reveals the door, then it goes out and the name stays on the plate
   if(ip<INTRO){const fx=LOGO_C[0]-48+(Math.floor(24-logoW()/2)+txtTrim({p(){}},0,0,'Ana',[0,0,0]))*2,fy=LOGO_C[1]-12;
-    doorHW(s,t);const lit=ip>0.6&&ip<3.9,rad=ip<1.9?0:ease((ip-1.9)/2.4)*420;
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(rad<=0){out[j]=6;out[j+1]=5;out[j+2]=7;continue;}const d=Math.hypot(x-fx,y-fy)/rad,k=clamp(1.15-d,0,1);
+    doorHW(s,t);const lit=ip>0.6&&ip<3.9,rad=ip<1.9?0:ease((ip-1.9)/2.4)*420,settle=ease(clamp((ip-4)/0.95,0,1));
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(rad<=0){out[j]=6;out[j+1]=5;out[j+2]=7;continue;}const d=Math.hypot(x-fx,y-fy)/rad,k=clamp(1.15-d+settle,0,1);
       if(bay(x,y)>=k){out[j]=6;out[j+1]=5;out[j+2]=7;}else if(lit){const w=0.75+0.4*k;out[j]=Math.min(255,out[j]*w);out[j+1]=Math.min(255,out[j+1]*w*0.94);out[j+2]=out[j+2]*w*0.82;}}
     // the name lights up white first, then settles to cream when the flame goes out
     const W1=[255,250,236],C0=TARGA==='ottone'?[222,178,86]:TARGA==='incisa'?[44,26,16]:TARGA==='cartellino'?[40,34,34]:[238,226,198],D0=[24,20,18];let col;
     if(ip<0.6)col=null;else if(ip<1.9){const q=ease((ip-0.6)/1.3);col=D0.map((v,i)=>v+(W1[i]-v)*q);}else if(ip<3.9)col=W1;else{const q=ease((ip-3.9)/0.8);col=W1.map((v,i)=>v+(C0[i]-v)*q);}
+    if(TARGA==='incisa'&&ip>4)logoBlit(fadeIn(s,settle),LOGO_C[0],LOGO_C[1]+1,[176,120,74],t,false,2,[176,120,74]); // the lit edge of the engraving comes in slowly
     if(col)logoBlit(s,LOGO_C[0],LOGO_C[1],col,t,false,2,col);
     if(lit){const fl=Math.floor(t*6)%3===0?1:0,y0=LOGO_C[1]-20,a=clamp((ip-0.6)/0.25,0,1);[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>{if(dy<-2&&a<1)return;const yy=y0+(5+dy)*2;s.fill(fx+dx*2,yy,fx+dx*2+1,yy+1,(fl&&dy===-4)?[255,240,190]:(fl&&dy===-3)?[255,212,120]:c);});
       if(fl&&a>=1){const yy=y0+(5-5)*2;s.fill(fx,yy+1,fx+1,yy+1,[255,190,80]);}}
     if(ip>3.9&&ip<4.8){const q=(ip-3.9)/0.9;for(let i=0;i<4;i++)s.p(fx+Math.round(Math.sin(q*6+i)*1.5),fy-2-Math.round(q*16)-i*2,[150,146,140]);}
     if(!S.introSnd&&ip>0.6){S.introSnd=true;if(AC){nz(0.12,3000,800,0.15,1);tone(200,90,0.5,0.02,'sine');}}
-    return;}
-  doorLogo(s,t);
-  const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');txt7big(s,90-tw7(hm),6+(typeof SAFE!=='undefined'?SAFE:0),hm,[240,230,206],2);
+    doorTime(fadeIn(s,settle));return;}
+  doorLogo(s,t);doorTime(s);
   if(doorKind()==='fuori'){ // you are outside, coming home: a letterbox instead of the peephole, letters are the notifications
-    doorHW(s,t);
+    const ga=clamp((ip-INTRO)/0.5,0,1);doorHW(s,t);
     if(DOOR.mail)renderMail(t,out,s);
-    if(!UI.seen.door&&!DOOR.mail&&UI.seen.mail){const p=(t%1.8)/1.8;ghost(out,144,200+ease(Math.min(1,p*1.3))*18,0.75);}
-    if(!UI.seen.mail&&!DOOR.mail){ghost(out,92,258+((t%1.4)<0.3?2:0),0.75);}
+    if(!UI.seen.door&&!DOOR.mail&&UI.seen.mail){const p=(t%1.8)/1.8;ghost(out,144,200+ease(Math.min(1,p*1.3))*18,0.75*ga);}
+    if(!UI.seen.mail&&!DOOR.mail){ghost(out,92,258+((t%1.4)<0.3?2:0),0.75*ga);}
     return;}
   doorHW(s,t);
   {if(!UI.seen.door&&!DOOR.peep&&UI.seen.peep){const p=(t%1.8)/1.8;ghost(out,146-ease(Math.min(1,p*1.3))*20,198,0.75);}}
@@ -824,6 +841,7 @@ function doorHW(s,t){if(doorKind()==='fuori'){s.fill(62,244,118,264,RW[15][2]);s
     const a=DOOR.ang*Math.PI/180;thickLine(s,134,199,134+22*Math.cos(a),199+22*Math.sin(a),RW[15][4],3);s.fill(132,197,136,201,RW[15][5]);return;}
   if(!DOOR.peep){const pu=0.5+0.5*Math.sin(t*3);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(x*x+y*y<=4)s.p(90+x,118+y,[120+120*pu,110+100*pu,80+60*pu]);}
   const bx=Math.round(132-DOOR.bolt*14);s.fill(126,190,154,210,RW[15][2]);s.fill(127,191,153,209,RW[15][4]);s.fill(bx-6,197,bx+12,203,RW[15][5]);s.fill(bx-6,197,bx+12,197,[255,240,190]);s.fill(bx+8,194,bx+12,206,RW[15][3]);}
+function doorTime(s){const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');txt7big(s,90-tw7(hm),6+(typeof SAFE!=='undefined'?SAFE:0),hm,[240,230,206],2);}
 function renderMail(t,out,s){s.dim(0,0,W-1,H-1,0.3);if(ANDROID){drawLetter(s,t);return;}const v=VISIT[DOOR.pi%VISIT.length],x0=16,y0=120,x1=164,y1=250;
   if(v.photo&&PIMG[v.who]){ // postcard: the profile photo is the stamp
     s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.fill(x0,y0,x1,y1,[238,230,210]);for(let x=x0+4;x<x1-4;x+=2)s.p(x,y0+70,[200,190,170]);s.fill(96,y0+8,97,y1-8,[200,190,170]);
@@ -1262,12 +1280,12 @@ const HAND=["..##....",".#11#...",".#11#...",".#11###.",".#11111#","#111111#","#
 function ghost(out,x,y,alpha){x=Math.round(x);y=Math.round(y);HAND.forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='.')return;const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)return;const jj=(Y*W+X)*3,col=c==='#'?[30,26,28]:[240,232,206];for(let k=0;k<3;k++)out[jj+k]=out[jj+k]*(1-alpha)+col[k]*alpha;}));}
 function hints(out,t){const a=0.75;
   if(S.view==='room'&&!S.focus&&!UI.seen.room){if(UI.roomT===undefined)UI.roomT=t;const p=(t-UI.roomT)%2.4/2.4;if(t-UI.roomT<7.2){const q=ease(p<0.5?p*2:2-p*2);ghost(out,60+q*60,300,a);}}
-  if(S.view==='room'&&S.focus&&S.focus.id==='pc'&&S.focusT>0.8&&S.pc==='off'&&!UI.seen.power){ghost(out,148-Math.round(S.camX),229,a);}
+  if(S.view==='room'&&S.focus&&S.focus.id==='pc'&&S.focusT>0.8&&S.pc==='off'&&!UI.seen.power){ghost(out,PCD.mid(true)[0]-3-Math.round(S.camX),PCD.mid(true)[1]+4,a);}
   if(S.view!=='music')return;
-  if(MS.mode==='pile'&&MS.front===null&&!UI.seen.pile){const p=(t%1.6)/1.6;ghost(out,96,320-ease(Math.min(1,p*1.4))*50,a*(p<0.85?1:0.3));}
+  if(MS.mode==='pile'&&MS.front===null&&!UI.seen.pile){const p=(t%1.6)/1.6;ghost(out,96,284-ease(Math.min(1,p*1.4))*50,a*(p<0.85?1:0.3));}
   else if(MS.mode==='pile'&&MS.front===null&&UI.seen.pile&&!UI.seen.front){const p=(t%1.4)/1.4;ghost(out,100,256+(p<0.3?2:0),a);}
   if(MS.front!==null&&!MS.win&&!MS.press&&!UI.seen.press){const p=(t%2)/2;ghost(out,104,258,a);if(p<0.7){const s=new RGB(W,H,out);const rad=3+p*12;for(let k=0;k<20;k++){const an=k/20*6.283;s.p(107+Math.cos(an)*rad,258+Math.sin(an)*rad,[240,232,206]);}}}
-  if(MS.mode==='open'&&MS.disc&&!UI.seen.disc){const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,96+(DM.cx-90)*q,262+(DM.cy-258)*q,a*(p<0.85?1:0.3));}}
+  if(MS.mode==='open'&&MS.disc&&!UI.seen.disc&&!dirtyOpen()){const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,96+(DM.cx-90)*q,262+(DM.cy-258)*q,a*(p<0.85?1:0.3));}}
 const GLINTS=[[160,130,'pc'],[219,226,'clock'],[195,0,'candle'],[41,239,'music'],[33,310,'music'],[184,24,'window'],[292,62,'board'],[57,220,'hourglass'],[56,100,'apps']];
 function glints(out,t){if(S.view!=='room'||S.trans||S.life<=0)return;
   if(S.focus&&S.focusT>=1){const F=S.focus,inside={clock:[219,226],board:[292,62],hourglass:[57,220],apps:[56,100],pc:[160,130]}[F.id];
@@ -1312,7 +1330,7 @@ cv.addEventListener('pointerup',e=>{if(!P)return;const [x,y]=toInt(e);const t=pe
   P=null;});
 function tapRoom(wx,y){if(S.knock&&!S.knock.done&&y>340){S.knock.done=true;answerKnock();return;}if(S.life<=0&&S.deadReady&&!S.qGone&&y>=272&&y<=360){S.deadReady=false;goView('board');return;}const id=hitRoom(wx,y);if(S.life<=0&&id==='candle'&&!S.focus){SFX.click();goView('board');return;}
   if(S.focus){const t=performance.now()/1000;
-    if(S.focus.id==='pc'&&wx>=142&&wx<=162&&y>=214&&y<=236){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';}return;}
+    if(S.focus.id==='pc'&&PCD.hit(wx,y,true)){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';}return;}
     if(S.focus.id==='pc'&&wx>=79&&wx<=158&&y>=139&&y<=211){UI.seen.in_pc=true;goPC();return;}
     if(S.focus.id==='clock'&&id==='clock'){UI.seen.in_clock=true;goView('clock');return;}
     if(S.focus.id==='board'&&id==='board'){UI.seen.in_board=true;goView('board');return;}
@@ -1879,17 +1897,22 @@ function drawerFront(s,y0,t){const y1=Math.min(H-1,y0+DRW.front);s.fill(DX0-6,y0
 // pull the handle (drag down) or tap the front: the drawer slides out with the old wooden sound
 const drawerOpen=()=>MS.drawer>0.95;
 function drawerHit(y){const fy=EDGE+Math.round(MS.drawer*DRW.span);return y>=fy-6&&y<=fy+DRW.front+8;}
-cv.addEventListener('pointerdown',e=>{if(S.view!=='music'||S.trans||drawerOpen())return;const [,y]=toInt(e);if(drawerHit(y)){MS.dragDrawer={y0:y,o0:MS.drawer};}},true);
+// open, you push it back by its handle, everywhere else you still browse: only when nothing is out of it
+const drawerFree=()=>MS.mode==='pile'&&MS.front===null&&MS.open===null&&!MS.win&&!MS.hand&&!MS.fly.length;
+cv.addEventListener('pointerdown',e=>{if(S.view!=='music'||S.trans||MS.win)return;const [x,y]=toInt(e);if(drawerOpen()&&(!drawerFree()||x<56||x>124||y<EDGE+DRW.span-4||y>EDGE+DRW.span+20))return;if(drawerHit(y)){MS.dragDrawer={y0:y,o0:MS.drawer};}},true);
 cv.addEventListener('pointermove',e=>{if(!MS.dragDrawer||!P)return;const [,y]=toInt(e);MS.drawerTarget=clamp(MS.dragDrawer.o0+(y-MS.dragDrawer.y0)/DRW.span,0,1);MS.drawer=MS.drawerTarget;});
 cv.addEventListener('pointerup',e=>{if(S.view!=='music')return;if(MS.dragDrawer){const was=MS.dragDrawer;MS.dragDrawer=null;const moved=P&&P.moved;
-    if(!moved||MS.drawer>0.25){MS.drawerTarget=1;SFX.drawerWood();UI.seen.drawer=true;}else MS.drawerTarget=0;if(P)P.moved=true;}},true);
-SFX.drawerWood=function(){if(!AC)return;nz(0.45,260,700,0.08,0.8);nz(0.05,180,110,0.12,1,AC.currentTime+0.42);buzz(18);};
+    const to=was.o0>0.95?(!moved||MS.drawer<0.75?0:1):(!moved||MS.drawer>0.25?1:0);
+    MS.drawerTarget=to;if(to||was.o0>0.95)SFX.drawerWood(!to);if(to)UI.seen.drawer=true;else if(was.o0>0.95)UI.seen.shut=true;if(P)P.moved=true;}},true);
+cv.addEventListener('pointercancel',()=>{if(MS.dragDrawer){MS.dragDrawer=null;MS.drawerTarget=MS.drawer>0.5?1:0;}});
+SFX.drawerWood=function(shut){buzz(shut?[10,220,30]:18);if(!AC)return;if(shut){nz(0.3,700,240,0.08,0.8);nz(0.07,150,80,0.2,1,AC.currentTime+0.27);return;}nz(0.45,260,700,0.08,0.8);nz(0.05,180,110,0.12,1,AC.currentTime+0.42);};
 // while the drawer is closed nothing in it can be touched
 {const _tm=tapMusic;tapMusic=function(x,y,t){if(!drawerOpen()&&y>EDGE)return;
   // the Discman lid opens and closes with a tap, like the real one; opening it stops the music
   if(MS.mode==='pile'&&MS.front===null&&y<EDGE&&Math.hypot(x-DM.cx,y-DM.cy)<50){MS.lid=!MS.lid;if(MS.lid&&S.playing)play(false);UI.seen.lid=true;return;}
   _tm(x,y,t);};}
-{const _ht=hintText;hintText=function(t){if(S.view==='music'&&!S.trans&&!MS.win&&!drawerOpen())return 'Tira la maniglia per aprire il cassetto';return _ht(t);};}
+{const _ht=hintText;hintText=function(t){if(S.view==='music'&&!S.trans&&!MS.win&&!drawerOpen())return MS.dragDrawer?null:'Tira la maniglia per aprire il cassetto';const r=_ht(t);
+  return !r&&S.view==='music'&&!S.trans&&drawerOpen()&&drawerFree()&&UI.seen.pile&&!UI.seen.shut?'Spingi su la maniglia per richiudere il cassetto':r;};}
 {const _hf=handFx;handFx=function(out,t){if(S.view==='music'&&!drawerOpen()&&TH.txt&&TH.txt.indexOf('maniglia')>=0){const p=(t%1.8)/1.8,q=ease(Math.min(1,p*1.3));ghost(out,88,EDGE+10+q*60,0.75*(p<0.85?1:0.3));return;}_hf(out,t);};}
 
 // ---------- back stays the side tab (part11); hints alone at the bottom, centred ----------
@@ -1939,12 +1962,12 @@ function SRH(){return SETROWS().length>9?26:30;}
 
 // ---------- one hand at a time: the old ghost layer only where nothing else shows the gesture ----------
 hints=function(out,t){const a=0.75;
-  if(S.view==='room'&&S.focus&&S.focus.id==='pc'&&S.focusT>0.8&&S.pc==='off'&&!UI.seen.power){ghost(out,148-Math.round(S.camX),229,a);}
+  if(S.view==='room'&&S.focus&&S.focus.id==='pc'&&S.focusT>0.8&&S.pc==='off'&&!UI.seen.power){ghost(out,PCD.mid(true)[0]-3-Math.round(S.camX),PCD.mid(true)[1]+4,a);}
   if(S.view!=='music'||(typeof drawerOpen==='function'&&!drawerOpen()))return;
-  if(MS.mode==='pile'&&MS.front===null&&!UI.seen.pile){const p=(t%1.6)/1.6;ghost(out,96,320-ease(Math.min(1,p*1.4))*50,a*(p<0.85?1:0.3));}
+  if(MS.mode==='pile'&&MS.front===null&&!UI.seen.pile){const p=(t%1.6)/1.6;ghost(out,96,284-ease(Math.min(1,p*1.4))*50,a*(p<0.85?1:0.3));}
   else if(MS.mode==='pile'&&MS.front===null&&UI.seen.pile&&!UI.seen.front){const p=(t%1.4)/1.4;ghost(out,100,256+(p<0.3?2:0),a);}
   if(MS.front!==null&&!MS.win&&!MS.press&&!UI.seen.press){ghost(out,104,258,a);}
-  if(MS.mode==='open'&&MS.disc&&!UI.seen.disc){const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,96+(DM.cx-90)*q,262+(DM.cy-258)*q,a*(p<0.85?1:0.3));}};
+  if(MS.mode==='open'&&MS.disc&&!UI.seen.disc&&!dirtyOpen()){const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,96+(DM.cx-90)*q,262+(DM.cy-258)*q,a*(p<0.85?1:0.3));}};
 
 // ---------- the candle: one a day, it burns while you use the phone, and it is remembered ----------
 // One candle = about 3 hours of screen time plus the rituals. A new one is lit every morning (from 5:00).
@@ -2294,7 +2317,7 @@ wrap7=(o=>function(str,w,max){return o(T7(String(str||'')),w,max);})(wrap7);
 // =====================================================================
 var DMV={vol:clamp(+LS('vol',0.8),0,1),cx:90,cy:166,R:68,map:{}};
 const DMB=()=>{const x0=DMV.cx-82,y1=DMV.cy+96;return [[x0+10,y1-21,x0+34,y1-7],[x0+40,y1-21,x0+64,y1-7],[x0+70,y1-21,x0+94,y1-7]];};
-function dmvMap(open){const k=open?1:0;if(DMV.map[k])return DMV.map[k];const r=new M(W,H),{cx,cy,R}=DMV,x0=cx-82,y0=cy-81,x1=cx+82,y1=cy+96;
+function dmvMap(open){const k=Math.round(open*10);if(DMV.map[k])return DMV.map[k];const r=new M(W,H),{cx,cy,R}=DMV,x0=cx-82,y0=cy-81,x1=cx+82,y1=cy+96;
   // desk, as in the music view
   r.rect(0,0,W-1,H-1,8);for(let y=4;y<H;y+=6)r.orow(0,W-1,y,((y/6|0)%2)?1:-1);
   // the body, a rounded slab, and its shadow side
@@ -2304,20 +2327,20 @@ function dmvMap(open){const k=open?1:0;if(DMV.map[k])return DMV.map[k];const r=n
   // latch on the top edge, right side: a little slider with ridges
   r.box(cx+36,y0-4,cx+58,y0+3,42);for(let x=cx+40;x<=cx+54;x+=3)r.ocol(x,y0-3,y0+2,-1);
   // lid or the open well
-  if(!open){r.ell(cx-R,cy-R,cx+R,cy+R,30);r.ell(cx-R+6,cy-R+6,cx+R-6,cy+R-6,30,false);r.ell(cx-15,cy-15,cx+15,cy+15,39,false);r.ell(cx-6,cy-6,cx+6,cy+6,43,false);
+  if(open){r.ell(cx-R+1,cy-R+1,cx+R-1,cy+R-1,11);r.rect(cx+12,cy-4,cx+70,cy+4,30);r.orow(cx+12,cx+70,cy-4,1);r.ell(cx-8,cy-8,cx+8,cy+8,43,false);}
+  lidOn(r,cx,cy-R,R,open,15);
+  if(!open){r.ell(cx-6,cy-6,cx+6,cy+6,43,false);
     for(let a=0;a<6.28;a+=0.21){const x=Math.round(cx+Math.cos(a)*(R-14)),y=Math.round(cy+Math.sin(a)*(R-14));r.set(x,y,null,a<3.14?-1:1);}}
-  else{r.ell(cx-R,y0-34,cx+R,y0-2,30);r.rect(cx-66,y0-6,cx+66,y0+2,42);r.ell(cx-R+1,cy-R+1,cx+R-1,cy+R-1,11);r.rect(cx+12,cy-4,cx+70,cy+4,30);r.orow(cx+12,cx+70,cy-4,1);r.ell(cx-8,cy-8,cx+8,cy+8,43,false);}
   // the three keys and the display, from the music view, bigger
   for(const b of DMB()){r.box(b[0],b[1],b[2],b[3],42);r.orow(b[0]+1,b[2]-1,b[1]+1,1);}
   r.box(x1-58,y1-22,x1-10,y1-5,42,true);
   // headphone cable from the top right corner, out of the frame
   r.line(x1-8,y0,x1-8,y0-10,18);r.line(x1-8,y0-10,W-1,y0-24,18);
   DMV.map[k]=r;return r;}
-function renderDiscman(t,out){const open=!!MS.lid,map=dmvMap(open),lit=S.life>0?flameFlicker(t):0.25;
+function renderDiscman(t,out){const open=!!MS.lid,q=lidQ(open,t),map=dmvMap(q),lit=S.life>0?flameFlicker(t):0.25;
   litInto(map,[[176,10,1.05*lit,120],[40,330,0.35*lit,90]],S.life>0?0.12:0.04,out);const s=new RGB(W,H,out),{cx,cy}=DMV;
   // the disc, bigger, turning when it plays
-  if(open||MS.inDisc!==null&&open){}
-  if(MS.inDisc!==null&&open){PL.ang=(PL.ang||0)+(S.playing?0.25:0);blitDisc(out,discCached(DMV.R-5,PL.ang,ALB[MS.inDisc].col,0),cx,cy);}
+  if(MS.inDisc!==null&&q>0){const keep=q<1?out.slice():null;PL.ang=(PL.ang||0)+(S.playing?0.25:0);blitDisc(out,discCached(DMV.R-5,PL.ang,ALB[MS.inDisc].col,0),cx,cy);if(keep)lidCover(out,keep,cx,cy-DMV.R,DMV.R,q);}
   else if(MS.inDisc!==null&&!open&&S.playing){const a=t*6;for(let i=0;i<3;i++){const an=a+i*2.09,x=Math.round(cx+Math.cos(an)*9),y=Math.round(cy+Math.sin(an)*9);s.p(x,y,[230,226,214]);}}
   // key icons, pressed state
   const ic=[206,200,186],B=DMB();B.forEach((b,i)=>{const down=UI.btn&&UI.btn.i===i&&t-UI.btn.t<0.18;if(down)s.dim(b[0],b[1],b[2],b[3],0.6);const bx=(b[0]+b[2])>>1,by=((b[1]+b[3])>>1)+(down?1:0);
@@ -2362,10 +2385,9 @@ const SEAT={was:null,t:-9,x:0,y:0};
 cv.addEventListener('pointerup',()=>{SEAT.was=S.view==='music'&&MS.mode==='drag'&&MS.disc?{a:MS.disc.a,x:MS.disc.x,y:MS.disc.y}:null;},true);
 cv.addEventListener('pointerup',()=>{const w=SEAT.was;SEAT.was=null;if(!w||MS.disc||MS.inDisc!==w.a)return;const t=performance.now()/1000;SEAT.t=t;SEAT.x=w.x;SEAT.y=w.y;MS.ejectT=t+0.45;});
 // whenever the lid is open (or on its way) the disc is seen in the well, under the keys
-{const _du=discmanUI;discmanUI=function(out,t,lidOpen){const p=(t-(MS.lidT||-9))/0.22;
-  if(MS.inDisc!==null&&(lidOpen||p<1)){const d=t-SEAT.t,q=ease(clamp(d/0.14,0,1)),x=SEAT.x+(DM.cx-SEAT.x)*q,y=SEAT.y+(DM.cy-SEAT.y)*q,spin=S.playing&&!SET.calm&&d<1.5?Math.max(0,d-0.14)**2*9:0;
-    const keep=out.slice(0,EDGE*W*3);blitDisc(out,discCached(51,spin%(2*Math.PI),ALB[MS.inDisc].col,0),d<0.14?x:DM.cx,d<0.14?y:DM.cy);
-    if(p<1)for(let yy=0;yy<EDGE;yy++)for(let xx=0;xx<W;xx++)if((bay(xx,yy)>=p)===lidOpen){const j=(yy*W+xx)*3;out[j]=keep[j];out[j+1]=keep[j+1];out[j+2]=keep[j+2];}}
+{const _du=discmanUI;discmanUI=function(out,t,lidOpen){
+  if(MS.inDisc!==null&&(lidOpen||LID.q>0)){const d=t-SEAT.t,q=ease(clamp(d/0.14,0,1)),x=SEAT.x+(DM.cx-SEAT.x)*q,y=SEAT.y+(DM.cy-SEAT.y)*q,spin=S.playing&&!SET.calm&&d<1.5?Math.max(0,d-0.14)**2*9:0;
+    blitDisc(out,discCached(51,spin%(2*Math.PI),ALB[MS.inDisc].col,0),d<0.14?x:DM.cx,d<0.14?y:DM.cy);}
   _du(out,t,lidOpen);};}
 
 // ---------- a case taken out of the drawer lies in front of its walls ----------
@@ -2431,13 +2453,13 @@ function relit(map,F,amb,f,out){for(let i=0,j=0;i<W*H;i++,j+=3){const m=map.m[i]
 {let F=null;const _rp=renderPC;renderPC=function(t,out){if(S.pc!=='on'){if(!MPC)prepPC();if(!F)F=lightField([[200,180,1.0,80],[90,140,0.55,70]]);relit(MPC.map,F,candleAmb(0.08),candleK(t),MPC.base);}_rp(t,out);};}
 
 // ---------- the CDs: desk, Discman, drawer, cases and floor under the same light ----------
-const MLT={f:1,amb:0.14,F:null,c:null,o:null,sh:null};
+const MLT={f:1,amb:0.14,F:null,maps:null,lid:null,sh:null};
 function mltPrep(){MLT.F=lightField(MLIGHTS);
   // the inside of the drawer is one board of wood, from wall to wall
   const inside=r=>{for(let y=EDGE+5;y<H;y++)for(let x=DX0-2;x<=DX1+2;x++){const g=((x*5+((y*0.35)|0)*17)%29)<3;r.m[y*W+x]=3;r.o[y*W+x]=(x<DX0||x>DX1||g)?-2:-1;}return r;};
-  MLT.c=inside(musicMap(false));MLT.o=inside(musicMap(true));
+  MLT.lid=k=>MLT.maps[k]||(MLT.maps[k]=inside(musicMap(k/10)));MLT.maps=[];MLT.lid(0);MLT.lid(10);
   MLT.sh=[];for(let y=EDGE+5;y<EDGE+18;y++)for(let x=DX0-2;x<=DX1+2;x++)if(bay(x,y)<1-(y-EDGE-4)/14)MLT.sh.push((y*W+x)*3);}
-function mltBase(open){const b=open?MB.open:MB.closed;relit(open?MLT.o:MLT.c,MLT.F,MLT.amb,MLT.f,b);for(const j of MLT.sh)for(let k=0;k<3;k++)b[j+k]=b[j+k]*0.45+DARK[k]*0.55;}
+function mltBase(open){const b=open?MB.open:MB.closed;relit(MLT.lid(Math.round(LID.q*10)),MLT.F,MLT.amb,MLT.f,b);for(const j of MLT.sh)for(let k=0;k<3;k++)b[j+k]=b[j+k]*0.45+DARK[k]*0.55;}
 const mltLv=(x,y,o)=>clamp(Math.floor((MLT.amb+MLT.F[y*W+x]*MLT.f)*4.2+o*0.9+bay(x,y)),0,5);
 // things painted with their own light (cases, discs) follow the flame: 1 with a full candle, in dithered steps
 const mltMul=(x,y,w=1)=>{const F=MLT.F[y*W+x],m=1+((MLT.amb+F*MLT.f)/(0.14+F)-1)*w;return Math.floor(m*14+bay(x,y))/14;};
@@ -2459,9 +2481,10 @@ drawerFront=function(s,y0){
 // the pile, before anything is drawn over it; then the disc in the well
 {const _du=discmanUI;discmanUI=function(out,t,open){const b=open?MB.open:MB.closed;
   for(let y=EDGE+5;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(out[j]!==b[j]||out[j+1]!==b[j+1]||out[j+2]!==b[j+2])mltPx(out,x,y);}
-  _du(out,t,open);if(MS.inDisc!==null&&open)mltDisc(out,DM.cx,DM.cy);};}
+  _du(out,t,open);if(MS.inDisc!==null&&(open||LID.q>0)){mltDisc(out,DM.cx,DM.cy);if(LID.q<1)lidCover(out,open?MB.open:MB.closed,DM.cx,DM.cy-52,52,LID.q);}};}
 {const _rm=renderMusic;renderMusic=function(t,out){if(!MLT.F)mltPrep();MLT.f=candleK(t);MLT.amb=candleAmb(0.14);
-  const open=!!(MS.mode==='drag'||(MS.mode==='open'&&MS.lid)||(MS.mode==='pile'&&MS.lid)||(MS.ejectT&&t<MS.ejectT));mltBase(open);if(open!==MS.lidWas||t-(MS.lidT||-9)<0.25)mltBase(!open);
+  const open=!!(MS.mode==='drag'||(MS.mode==='open'&&MS.lid)||(MS.mode==='pile'&&MS.lid)||(MS.ejectT&&t<MS.ejectT));lidQ(open,t);mltBase(open);
+  if(LID.q===0||LID.q===1)for(let k=1;k<10;k++)if(!MLT.maps[k]){MLT.lid(k);break;} // the steps of the lid are drawn one per frame, before they are needed
   _rm(t,out);if(MS.drawer<0.98)return;
   // what you took out of the drawer
   if(MS.open!==null)for(let y=205;y<=311;y++)for(let x=0;x<=151;x++)mltPx(out,x,y);
@@ -2575,7 +2598,7 @@ const glow=(x,y,r,g,b)=>g>90&&g>r*1.25&&g>b*1.15; // green light
 {const _r=renderMusic;renderMusic=function(t,out){_r(t,out);if(isDark())darken(out,0.42,(x,y,r,g,b)=>x>=107&&x<=139&&y>=129&&y<=138);};}
 {const _r=renderClock;renderClock=function(t,out){_r(t,out);if(isDark())darken(out,0.4,(x,y,r,g,b)=>g>60&&g>r*1.25&&g>b*1.25);};}
 {const _r=renderHourglass;renderHourglass=function(t,out){_r(t,out);if(isDark())darken(out,0.42);};}
-{const _r=renderPC;renderPC=function(t,out){_r(t,out);if(isDark()&&S.pc!=='on')darken(out,0.4,(x,y)=>(x>=143&&x<=148&&y>=203&&y<=208)||(S.pc==='boot'&&x>=PCS.x0&&x<PCS.x0+PCS.w&&y>=PCS.y0&&y<PCS.y0+PCS.h));};}
+{const _r=renderPC;renderPC=function(t,out){_r(t,out);if(isDark()&&S.pc!=='on')darken(out,0.4,(x,y)=>PCD.lit(x,y)||(S.pc==='boot'&&x>=PCS.x0&&x<PCS.x0+PCS.w&&y>=PCS.y0&&y<PCS.y0+PCS.h));};}
 {const _r=renderDiscman;renderDiscman=function(t,out){_r(t,out);if(isDark())darken(out,0.42,(x,y,r,g,b)=>glow(x,y,r,g,b)||(g>r*1.15&&g>b*1.05&&x>120&&y>215));};}
 {const _r=renderFloppy;renderFloppy=function(t,out){_r(t,out);if(isDark())darken(out,0.17);};}
 {const _d=drawFloppyOverlay;drawFloppyOverlay=function(t,out){_d(t,out);if(isDark()&&FL.open)darken(out,0.5,(x,y)=>FL.ask&&x>=22&&x<=160&&y>=214&&y<=284);};}
@@ -2721,7 +2744,6 @@ function printInk(s,X,Y,g,paper){const {w,h,id,t,r}=g;for(let y=0;y<h;y++)for(le
 
 // ---------- one sheet of paper, drawn once and kept; alpha 0 where there is no paper ----------
 const SHEETS={};
-const biteR=y=>{const k=y-FLY.y0;return k<0||k>10?-1:Math.round(11-k*.75+[0,2,-1,1,2,0,-1,1,0,1,0][k]);};
 const BLK=[34,30,30],PAPERS={candle:[232,214,140],human:[232,178,168],dustauth:[198,204,196],spring:[176,204,170],all:[240,204,84]},paperOf=o=>PAPERS[o.k];
 ['candle','human','dustauth','spring'].forEach((k,i)=>{RW[60+i]=ramp(PAPERS[k]);RC[60+i]=ramp(PAPERS[k],true);}); // the same papers seen from the room
 const POSE={candle:[1.2,101],human:[1.14,91],dustauth:[1.16,98],spring:[1.2,92],all:[1.1,90]}; // how big and where
@@ -2751,9 +2773,9 @@ function sheet(o){const on=prem(o.k),torn=Math.min(6,(on?1:0)+(TORN[o.k]||0)),ke
   if(on){const l=T7('PAGATO'),sw=tw7(l)*2+12,sx=90-(sw>>1),sy=y0+80,c=[190,34,34];for(let y=0;y<24;y++)for(let x=0;x<sw;x++){const e=x<2||y<2||x>=sw-2||y>=22;s.p(sx+x,sy+y-Math.round(x*.06),e?c:[250,236,226]);}
     glyphs7(l,(gx,gy)=>{for(let u=0;u<2;u++)for(let v=0;v<2;v++){const x=6+gx*2+u,y=5+gy*2+v;if(bay(x,y)<.92)s.p(sx+x,sy+y-Math.round(x*.06),c);}},0,0);}
   return SHEETS[o.k]={key,d:s.d,A};}
-// lay a sheet on the board, turned around the pin; torn = the corner under the pin stays behind; rip 0..1 = how far the tear has gone
+// lay a sheet on the board, turned around the pin; torn = the pin has cut through the paper, from its hole to the top edge
 const WAVE=new Float32Array(H+80);
-function laySheet(out,sh,ang,dx,dy,torn,rip,wave){const {x0,y0,x1,y1}=FLY,px=PIN.x,py=PIN.y,A=sh.A,D=sh.d;
+function laySheet(out,sh,ang,dx,dy,torn,wave){const {x0,y0,x1,y1}=FLY,px=PIN.x,py=PIN.y,A=sh.A,D=sh.d;
   if(!ang&&!dx&&!dy&&!wave){for(let y=y0;y<=y1+2;y++)for(let x=x0;x<=x1+2;x++){const k=y*W+x,j=k*3;if(y<=y1&&x<=x1&&A[k]){out[j]=D[j];out[j+1]=D[j+1];out[j+2]=D[j+2];}else if(A[k-2*W-2]){out[j]*=.55;out[j+1]*=.55;out[j+2]*=.55;}}return;}
   const ca=Math.cos(ang),sa=Math.sin(ang),lift=Math.round(2+Math.min(6,Math.abs(dx)*.12+Math.abs(ang)*14));
   // the box the turned sheet falls in, so the rest of the screen is not even looked at
@@ -2761,7 +2783,7 @@ function laySheet(out,sh,ang,dx,dy,torn,rip,wave){const {x0,y0,x1,y1}=FLY,px=PIN
   bx0=Math.max(0,Math.floor(bx0)-3);bx1=Math.min(W-1,Math.ceil(bx1)+3);by0=Math.max(0,Math.floor(by0)-3);by1=Math.min(H-1,Math.ceil(by1)+3);
   if(wave)for(let v=0;v<H;v++)WAVE[v]=Math.sin(v*.05+wave)*2.2;
   for(const L of [lift,0]){const ey=Math.min(H-1,by1+L),ex=Math.min(W-1,bx1+L);for(let y=Math.max(0,by0+L);y<=ey;y++){const b=y-L-py-dy;let j=(y*W+bx0+L)*3;for(let x=bx0+L;x<=ex;x++,j+=3){const a=x-L-px-dx,v=Math.round(py-a*sa+b*ca);if(v<y0||v>y1)continue;
-    const u=Math.round(px+a*ca+b*sa+(wave?WAVE[v]:0));if(u<x0||u>x1)continue;const k=v*W+u;if(!A[k])continue;if(v<=y0+10&&(torn||rip>0)){const w=biteR(v),e=Math.abs(u-px);if(torn&&e<=w)continue;if(!L&&rip>0&&Math.abs(e-w)<1.2&&1-(v-y0)/11<=rip){out[j]=D[k*3]*.25;out[j+1]=D[k*3+1]*.25;out[j+2]=D[k*3+2]*.25;continue;}}
+    const u=Math.round(px+a*ca+b*sa+(wave?WAVE[v]:0));if(u<x0||u>x1)continue;const k=v*W+u;if(!A[k])continue;if(torn&&v<=py&&Math.abs(u-px)<=1)continue;
     if(L){out[j]*=.55;out[j+1]*=.55;out[j+2]*=.55;}else{const i=k*3;out[j]=D[i];out[j+1]=D[i+1];out[j+2]=D[i+2];}}}}}
 // lines of a similar length: no single word left alone on the last one
 function balance7(txt,w){const L=wrap7(txt,w);if(L.length<2)return L;{const q=T7(txt).match(/^(.+?[.])\s+(.+)$/);if(L.length===2&&q&&tw7(q[1])<=w&&tw7(q[2])<=w)return [q[1],q[2]];}let lo=Math.round(w*.45),best=L;for(let k=w-4;k>=lo;k-=4){const q=wrap7(txt,k);if(q.length>L.length)break;best=q;}return best;}
@@ -2769,21 +2791,20 @@ function balance7(txt,w){const L=wrap7(txt,w);if(L.length<2)return L;{const q=T7
 prepBoard=function(){const r=new M(W,H);for(let x=0;x<W;x+=8){r.rect(x,0,x+3,H-1,1);r.rect(x+4,0,x+7,H-1,2);}r.box(4,20,175,346,19);r.box(9,25,170,341,46,true);
   const rng=mulberry(5);for(let i=0;i<1400;i++)r.set(10+Math.floor(rng()*160),26+Math.floor(rng()*315),null,rng()<0.5?2:-2);
   const out=new Float32Array(W*H*3);litInto(r,[[150,20,1.0,110],[30,300,0.4,80]],0.1,out);MBRD={map:r,base:out};};
-BD.scraps=[];BD.fly=null;BD.back=null;BD.step=0;
+BD.fly=null;BD.back=null;BD.step=0;
 // both ways you tear: under the first sheet there is always another
-bdGo=function(d,from,t){BD.fly={o:OFFERS[BD.i],dx:from,ang:-from*.0042,t0:t,dir:d>0?-1:1};BD.scraps.push(paperOf(OFFERS[BD.i]));if(BD.scraps.length>3)BD.scraps.shift();
+bdGo=function(d,from,t){BD.fly={o:OFFERS[BD.i],dx:from,ang:-from*.0042,t0:t,dir:d>0?-1:1};
   BD.i=bdMod(BD.i+d);BD.t0=-9;SFX.tear();buzz([14,20,28]);UI.seen.bswipe=true;};
 renderBoard=function(t,out){if(!MBRD)prepBoard();out.set(MBRD.base);const s=new RGB(W,H,out),n=OFFERS.length,{x0,y0,x1,y1}=FLY;
   let drag=P&&P.x0>=12&&!S.trans&&S.view==='board'?P.x-P.x0:0;if(Math.abs(drag)<5)drag=0;
   if(drag){BD.back={dx:drag,t0:t};const st=Math.floor(Math.abs(drag)/7);if(st!==BD.step){if(st>BD.step&&st<7){nz(0.05,1800+st*260,900,0.05,1.4);buzz(5);}BD.step=st;}}else BD.step=0;
   // the others waiting behind
   for(const [d,i] of [[5,2],[2,1]]){const c=paperOf(OFFERS[bdMod(BD.i+i)]).map(v=>v*(d>2?.62:.76));shadowBox(s,x0+d,y0+d,x1+d,y1-3+d);s.fill(x0+d,y0+d,x1+d,y1-3+d,c);}
-  if(drag){const rip=clamp(Math.abs(drag)/46,0,1);laySheet(out,sheet(OFFERS[bdMod(BD.i+(drag<0?1:-1))]),0,0,0,false,0,0);laySheet(out,sheet(OFFERS[BD.i]),-drag*.0042,drag*.1*rip,rip*3,false,rip,0);}
-  else{let a=0;if(BD.back){const p=t-BD.back.t0;if(p<.7&&!SET.calm)a=-BD.back.dx*.0042*Math.exp(-p*7)*Math.cos(p*22);else BD.back=null;}laySheet(out,sheet(OFFERS[BD.i]),Math.abs(a)<.002?0:a,0,0,false,0,0);}
-  BD.scraps.forEach((c,i)=>{const ox=[0,-3,3][i%3];for(let y=y0;y<=y0+10;y++){const w=biteR(y);for(let x=-w;x<=w;x++){const e=Math.abs(x)===w;s.p(PIN.x+x+ox,y+(i%2),e?c:BLK);}}});
+  if(drag){const rip=clamp(Math.abs(drag)/46,0,1);laySheet(out,sheet(OFFERS[bdMod(BD.i+(drag<0?1:-1))]),0,0,0,false,0);laySheet(out,sheet(OFFERS[BD.i]),-drag*.0042,drag*.1*rip,rip*3,false,0);}
+  else{let a=0;if(BD.back){const p=t-BD.back.t0;if(p<.7&&!SET.calm)a=-BD.back.dx*.0042*Math.exp(-p*7)*Math.cos(p*22);else BD.back=null;}laySheet(out,sheet(OFFERS[BD.i]),Math.abs(a)<.002?0:a,0,0,false,0);}
   pin(s,PIN.x,PIN.y,[200,60,50]);
   for(let i=0;i<n;i++){const x=90-n*5+i*10+3;s.fill(x,BDOT,x+3,BDOT+3,i===BD.i?[255,240,206]:[120,84,54]);if(i!==BD.i)s.fill(x+1,BDOT+1,x+2,BDOT+2,[176,142,100]);}
-  if(BD.fly){const f=BD.fly,p=(t-f.t0)/.5;if(p>=1)BD.fly=null;else laySheet(out,sheet(f.o),f.ang+f.dir*(p*.5+p*p*.9),f.dx*.3+f.dir*(40*p+90*p*p),3-26*p+430*p*p,true,0,SET.calm?0:t*9+1);}
+  if(BD.fly){const f=BD.fly,p=(t-f.t0)/.5;if(p>=1)BD.fly=null;else laySheet(out,sheet(f.o),f.ang+f.dir*(p*.5+p*p*.9),f.dx*.3+f.dir*(40*p+90*p*p),3-26*p+430*p*p,true,SET.calm?0:t*9+1);}
   // the sign, pinned on the cork above the flyers, with what you are paying
   let tot=0;OFFERS.forEach(o=>{if(PREM[o.k]&&(!PREM.all||o.k==='all'))tot+=parseFloat(o.p.replace(',','.'));});const rt='Paghi '+tot.toFixed(2).replace('.',',')+' euro al mese',nm="Il negozio dell'attrito",a0=26,a1=154,b0=34,b1=65;
   s.dim(a0+2,b0+3,a1+3,b1+3,.5);s.fill(a0,b0,a1,b1,[150,36,30]);s.fill(a0,b0,a1,b0+1,[196,70,56]);s.fill(a0,b1-1,a1,b1,[96,20,18]);for(const x of [a0+5,a1-5])pin(s,x,b0+5,[216,176,84]);
@@ -3143,14 +3164,16 @@ function placeHi(R){const r=cv.getBoundingClientRect(),k=r.width/W,d=window.devi
   hi.style.left=l/d+'px';hi.style.top=t/d+'px';hi.style.width=w/d+'px';hi.style.height=h/d+'px';if(hi.width!==w||hi.height!==h){hi.width=w;hi.height=h;HI.a=-1;}}
 function hiLow(a,n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),d=x.createImageData(n,n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=(j*n+i)*4;let r=0,g=0,b=0;for(let m=0;m<16;m++){const q=ALB[a].f((i+(m&3)/4+.125)/n,(j+(m>>2)/4+.125)/n);r+=q[0];g+=q[1];b+=q[2];}d.data[k]=r/16;d.data[k+1]=g/16;d.data[k+2]=b/16;d.data[k+3]=255;}x.putImageData(d,0,0);return c;}
 // an invented cover is drawn at the size of the screen, a few rows at a time so nothing stops; a real one is asked to the phone
+// the number of an album is longer than a JavaScript number can hold: it travels as text
+const coverId=o=>String(o.key||o.id);
 function hiStart(a){HI.a=a;HI.key='';HI.full=null;HI.job=null;const o=ALB[a].real;
-  if(o){if(ANDROID&&o.art){try{AnalogAndroid.cover(String(o.id));}catch(e){}}return;}
+  if(o){if(ANDROID&&o.art){try{AnalogAndroid.cover(coverId(o));}catch(e){}}return;}
   const w=hi.width,h=hi.height,c=document.createElement('canvas');c.width=w;c.height=h;HI.job={a,c,x:c.getContext('2d'),w,h,y:0};}
 function hiWork(){const J=HI.job;if(!J)return;const f=ALB[J.a].f,end=performance.now()+7;do{const n=Math.min(6,J.h-J.y),d=J.x.createImageData(J.w,n);
     for(let y=0;y<n;y++)for(let x=0;x<J.w;x++){let r=0,g=0,b=0;for(let k=0;k<4;k++){const q=f((x+.25+(k&1)*.5)/J.w,(J.y+y+.25+(k>>1)*.5)/J.h);r+=q[0];g+=q[1];b+=q[2];}const i=(y*J.w+x)*4;d.data[i]=r/4;d.data[i+1]=g/4;d.data[i+2]=b/4;d.data[i+3]=255;}
     J.x.putImageData(d,0,J.y);J.y+=n;}while(J.y<J.h&&performance.now()<end);if(J.y>=J.h){HI.full=J.c;HI.job=null;}}
 // the phone answers with the cover that is inside the file of the song
-window.analogCover=(id,src)=>{const a=HI.a;if(a<0||!ALB[a]||!ALB[a].real||String(ALB[a].real.id)!==String(id)||!src)return;const im=new Image();im.onload=()=>{if(HI.a===a)HI.full=im;};im.src=src;};
+window.analogCover=(id,src)=>{const a=HI.a;if(a<0||!ALB[a]||!ALB[a].real||coverId(ALB[a].real)!==String(id)||!src)return;const im=new Image();im.onload=()=>{if(HI.a===a)HI.full=im;};im.src=src;};
 function drawHi(t,p,a,R){placeHi(R);if(HI.a!==a)hiStart(a);hiWork();const S_=CWP.steps,i=SET.calm?S_.length:Math.floor(p/CWP.each),full=i>=S_.length&&HI.full,key=full?'full':'s'+Math.min(i,S_.length-1);
   if(key!==HI.key){HI.key=key;hctx.imageSmoothingEnabled=!!full;hctx.imageSmoothingQuality='high';const im=full||hiLow(a,S_[Math.min(i,S_.length-1)]),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,m=Math.min(iw,ih);hctx.drawImage(im,(iw-m)/2,(ih-m)/2,m,m,0,0,hi.width,hi.height);}
   hi.style.display='block';}
@@ -3167,4 +3190,88 @@ function tapWin(x,y){const t=performance.now()/1000,r=cwRect(),K=cwKey();if(t-MS
 goBack=(_g=>function(){if(S.view==='music'&&!S.trans&&MS.win){SFX.click();closeWin(true);return;}_g();})(goBack);
 backVisible=(_b=>()=>S.view==='music'&&MS.win?false:_b())(backVisible);
 Object.assign(EN,{'Apri la custodia':'Open the case'});T7CACHE=new Map();
+
+// =====================================================================
+// part 38. The dirty CD always says how to clean it, and the words feel your breath; the floppy goes into the computer
+// of the room under your finger, and the line at the bottom says what you can do with it
+// =====================================================================
+
+// ---------- a dirty CD: every time, not only the first ----------
+// on: you have blown on this disc; last: when; k0: how dirty it was; fly: the letters in the air
+const BLW={on:false,last:-9,k0:0,k:1,at:-9,txt:'',w:[],fly:[]};
+const blwOn=()=>dirtyOpen()&&MIC.st==='on'&&!MS.rub;
+{const _h=hintText;hintText=function(t){const r=_h(t);if(!dirtyOpen()||MS.mode!=='open'||MS.rub||MIC.st==='ask'||(MS.errT&&t-MS.errT<4))return r;
+  return MIC.st==='on'&&t-BLW.last<1.2?null:'Il CD è sporco, passaci il dito';};}
+// bottom right, with an arrow towards the microphone. The words follow the dust, the letters shake as hard as you blow,
+// and with the last of the dust they leave too
+function blwLine(t){if(!BLW.on)return 'Soffia da qui';if(t-BLW.last>1.4)return 'Soffia ancora';return BLW.k>.6?'Continua così':BLW.k>.25?"Ancora un po'":'Quasi';}
+function blwGo(t){if(SET.calm)return;const n=BLW.w.length;[...BLW.w,{ch:'',x:163,y:H-17}].forEach((l,i)=>BLW.fly.push({ch:l.ch,x:l.x,y:l.y,vx:(i-n)*9-6-Math.random()*8,vy:-80-Math.random()*70,t:t+(n-i)*.02,d:.8+Math.random()*.3}));} // they open like a fan, the arrow with them
+const blwArrow=(x,y,put)=>{for(let k=0;k<8;k++){put(x+3,y+k);put(x+4,y+k);}for(let k=0;k<4;k++)for(const q of [k,k+1,6-k,7-k])put(x+q,y+5+k);};
+{const _hf=hintFx;hintFx=function(out,t){_hf(out,t);const s=new RGB(W,H,out),on=blwOn(),C=[246,236,210];
+  if(on){if(MIC.lv>.12){BLW.on=true;BLW.last=t;}if(t-BLW.at>.1){BLW.at=t;const d=dustCov(MS.open);BLW.k0=Math.max(BLW.k0,d);BLW.k=d/BLW.k0;}
+    const txt=blwLine(t);if(txt!==BLW.txt){if(!BLW.txt)BLW.t0=t;BLW.txt=txt;}
+    // blowing opens a little room between the letters, and they shake up and down: they never touch
+    const a=clamp((t-BLW.t0-.5)/.5,0,1),l=T7(txt),n=[...l],m=SET.calm?0:MIC.lv*2.1,g=!SET.calm&&MIC.lv>.12?1:0,X=160-tw7(l)-g*(n.length-1),c=C.map(v=>v*(.3+.7*a));BLW.w=[];
+    if(a>0){let x=X;n.forEach((ch,i)=>{const r=Math.sin(t*39+i*4.1);BLW.w.push({ch,x,y:H-16});glyphs7raw(ch,(px,py)=>s.p(px,py,c),x,H-16+Math.round(r*m-m*.5));x+=tw7raw(ch)+1+g;});
+      const y=H-10+(SET.calm||MIC.lv>.12?0:Math.round((Math.sin(t*4)+1)*1.5));blwArrow(163,y-7,(px,py)=>s.p(px,py,c));}}
+  else if(BLW.txt){if(BLW.on&&MS.cleanT&&t-MS.cleanT<.3)blwGo(t);BLW.txt='';BLW.on=false;BLW.k0=0;BLW.k=1;BLW.last=-9;}
+  if(BLW.fly.length){BLW.fly=BLW.fly.filter(f=>t-f.t<f.d);for(const f of BLW.fly){const p=Math.max(0,t-f.t),k=1-p/f.d,X=Math.round(f.x+f.vx*p+Math.sin(p*9+f.x)*2),Y=Math.round(f.y+f.vy*p-60*p*p),put=(px,py)=>{if(bay(px,py)<k*1.6)s.p(px,py,C);};if(f.ch)glyphs7raw(f.ch,put,X,Y);else blwArrow(X,Y,put);}}};}
+function tw7raw(ch){return (F7[ch]||F7['?'])[0].length;}
+
+// ---------- the floppy lies down in front of the slot, and you push it in ----------
+const FLS=new Map();
+function flSpr(f,i,k){const key=(f?f.l:'')+'|'+i%6+'|'+k;let s=FLS.get(key);if(!s){if(FLS.size>24)FLS.clear();s=new RGB(Math.round(120*k)+1,Math.round(124*k)+1);drawFloppy(s,0,0,k,f,FCOL[i%6]);FLS.set(key,s);}return s;}
+// yt far edge, yb near edge, wt and wb their widths, v0 how much of it is already inside. lip: the row where the case of the
+// computer begins to cover it; above it is in the dark of the slot, and just below the edge of the slot throws its shadow on it
+const FLSH=[.2,.34,.5,.66,.8,.92];
+function flopLay(s,f,i,xc,yt,yb,wt,wb,v0,lum,lip){const S0=flSpr(f,i,wb>60?1:wb>40?.5:.3),Y=Math.round(yt),n=Math.round(yb)-Y;
+  for(let y=0;y<=n;y++){const v=v0+(1-v0)*(y+.5)/(n+1),sy=Math.min(S0.h-1,Math.floor(v*S0.h)),w=Math.round(wt+(wb-wt)*v),x0=Math.round(xc-w/2),d=lip===null?9:Y+y-lip;
+    for(let x=0;x<w;x++){const j=(sy*S0.w+Math.floor((x+.5)/w*S0.w))*3;if(!S0.d[j]&&!S0.d[j+1]&&!S0.d[j+2])continue;
+      const k=lum*(d<0?.12:d<FLSH.length?FLSH[Math.max(0,d-(bay(x0+x,Y+y)<.4?1:0))]:1);s.p(x0+x,Y+y,[S0.d[j]*k,S0.d[j+1]*k*.94,S0.d[j+2]*k*.8]);}}
+  if(n<wb*.9){const x0=Math.round(xc-wb/2),k=lip!==null&&n<4?.3:.5;s.fill(x0,Y+n+1,x0+Math.round(wb)-1,Y+n+1,FCOL[i%6].map(v=>v*k*lum));}}
+// it slides under the finger, the spring resists near the end, then it clicks
+const flSnap=(v,p)=>v+(1-v)*clamp(p/.12,0,1)**2,FLP={len:22,way:34};
+const flSay=I=>I.st==='wait'?'Spingi il floppy nella fessura':I.st==='off'?(S.pc==='boot'?'Aspetta, si sta accendendo':'Il computer è spento, premi il tasto'):I.st==='read'?(I.f?'Il computer legge '+I.f.l:'Il computer legge il floppy'):I.st==='come'?null:TH.txt;
+drawFloppyOverlay=(_d=>function(t,out){const I=FL.ins;if(!I)return _d(t,out);const s=new RGB(W,H,out),cam=Math.round(S.camX),[x0,y0,x1,y1]=PCD.slot(true),tx=(x0+x1)/2-cam,lum=isDark()?.45:.95;
+  if(!I.st){I.st='come';I.v=0;I.stp=0;I.dx=FL.dx;}let p=t-I.t0,q=1,v=I.v;const to=st=>{I.st=st;I.t0=t;p=0;};
+  if(I.st==='come'){q=ease(clamp(p/.6,0,1));if(p>.65)to('wait');}
+  if(I.st==='wait'){const g=I.drag?clamp((I.drag.y0-I.drag.y)/FLP.way,0,1):0;I.v+=((g>.7?.7+(g-.7)*.4:g)-I.v)*(I.drag?.5:.2);v=I.v;const k=Math.floor(v*9);
+    if(I.drag&&k>I.stp){buzz(4);if(AC)nz(.03,2000,1200,.04,1);}I.stp=k;if(I.kick||I.drag&&g>=.97){I.drag=null;I.kick=false;to('push');SFX.flopIn();buzz([16,30,26]);}}
+  if(I.st==='push'){v=flSnap(I.v,p);if(p>.3)to(S.pc==='on'?'read':'off');}
+  // the drive works only with the computer on: until then the floppy waits inside, and Back takes it out
+  if(I.st==='off'){if(S.pc!=='on')return;to('read');}
+  if(I.st==='read'){v=1;const k=Math.floor(p*6);if(k!==I.sk){I.sk=k;SFX.seek();}if(p>1.6&&!I.done){I.done=true;I.after();}return;}
+  if(v>=1)return;
+  // in flight it faces you; then it lies down with its far edge already in the mouth of the slot
+  const L=(a,b)=>a+(b-a)*q,yt=L(70+FO,y0+1),yb=L(194+FO,y1+FLP.len)-v*(FLP.len-1);
+  if(q>.7)for(let y=y1+3;y<=yb+3;y++)for(let x=Math.round(tx-14);x<=tx+18;x++){if(x<0||x>=W||y>=H||bay(x,y)>.75)continue;const j=(y*W+x)*3;out[j]*=.55;out[j+1]*=.55;out[j+2]*=.55;}
+  flopLay(s,I.f,I.i,L(90+I.dx,tx),yt,yb,L(120,28),L(120,33),v,lum,q<1?null:y1+1);})(drawFloppyOverlay);
+// the finger: anywhere on the screen, upwards
+cv.addEventListener('pointerdown',e=>{const I=FL.ins;if(!I||I.st!=='wait'||S.view!=='room')return;const [x,y]=toInt(e);if(!hitBack(x,y))I.drag={y0:y,y};});
+cv.addEventListener('pointermove',e=>{const I=FL.ins;if(I&&I.drag)I.drag.y=toInt(e)[1];});
+// a quick push may end between two frames: it counts all the same
+cv.addEventListener('pointerup',()=>{const I=FL.ins;if(I&&I.drag){if((I.drag.y0-I.drag.y)/FLP.way>=.9)I.kick=true;I.drag=null;}});
+cv.addEventListener('pointercancel',()=>{if(FL.ins)FL.ins.drag=null;});
+const flWait=()=>!!FL.ins&&(FL.ins.st==='wait'||FL.ins.st==='off')&&S.view==='room'&&!S.trans;
+backVisible=(_b=>function(){return flWait()||_b();})(backVisible);
+goBack=(_g=>function(){if(flWait()){if(FL.ins.st==='off')SFX.flopOut();FL.ins=null;S.focus=Object.assign({id:'apps'},RFOCUS.apps);S.camTarget=clamp(S.focus.x-W/2,0,RW_-W);FL.open=true;FL.dx=0;SFX.flopTick();return;}_g();})(goBack);
+uiTick=(_u=>function(t){_u(t);if(FL.ins&&S.view==='door')FL.ins=null;})(uiTick);
+tapRoom=(_t=>function(wx,y){if(FL.ins){if(FL.ins.st==='off'&&S.pc==='off'&&PCD.hit(wx,y,true)){SFX.click();S.pc='boot';S.pcT0=performance.now()/1000;UI.seen.power=true;SFX.boot();ritual('pc');}return;}_t(wx,y);})(tapRoom);
+// while it reads, the computer says so: a small window like the others of this distance, bars for words, and the light of the button flickers
+const flReads=()=>!!FL.ins&&FL.ins.st==='read';
+pcScreen=(_p=>function(t,fo){if(!flReads())return _p(t,fo);const I=FL.ins,s=drawOS({popup:null,closed:PCV.closed}),k=clamp((t-I.t0)/1.45,0,1),x0=13,y0=17,x1=66,y1=47,c=FCOL[I.i%6];
+  s.dim(x0+2,y0+2,x1+2,y1+2,.5);s.bevel(x0,y0,x1,y1);for(let x=x0+2;x<=x1-2;x++){const u=(x-x0)/(x1-x0);s.fill(x,y0+2,x,y0+7,PW.t1.map((v,i)=>v*(1-u)+PW.t2[i]*u));}s.fill(x0+4,y0+4,x0+16,y0+5,PW.tt);
+  s.fill(x0+4,y0+11,x0+11,y0+18,c);s.fill(x0+6,y0+11,x0+9,y0+13,PW.hi);s.fill(x0+5,y0+15,x0+10,y0+18,PW.hi);s.fill(x0+15,y0+12,x0+15+Math.min(30,8+(I.f?I.f.l.length*2:10)),y0+13,PW.tx);s.fill(x0+15,y0+16,x0+31,y0+17,PW.sh);
+  s.bevel(x0+4,y1-9,x1-4,y1-3,true);s.fill(x0+5,y1-8,x1-5,y1-4,PW.hi);for(let i=0;i<Math.floor(11*k);i++)s.fill(x0+6+i*4,y1-7,x0+8+i*4,y1-5,PW.t1);return s;})(pcScreen);
+{const _g=handFx;handFx=function(out,t){if(FL.ins){if(!flWait()||FL.ins.drag)return;if(FL.ins.st==='off'){if(S.pc==='off')ghost(out,PCD.mid(true)[0]-3-Math.round(S.camX),PCD.mid(true)[1]+4+((t%1.4)<.4?2:0),.8);return;}const [x0,,x1,y1]=PCD.slot(true),p=(t%1.9)/1.9,q=ease(Math.min(1,p*1.3));ghost(out,(x0+x1)/2-Math.round(S.camX),y1+38-q*26,.8*(p<.85?1:.3));return;}_g(out,t);};}
+
+// ---------- what the line at the bottom says ----------
+{const _h=hintText;hintText=function(t){if(FL.ins)return flSay(FL.ins);
+  if(S.view==='room'&&!S.trans&&FL.open&&!FL.ask&&!isDark()){const f=flCur(),hold=f&&FL.fmt&&t-FL.fmt.t0>.35;if(hold)return 'Continua a premere e cancelli '+f.l;
+    const r=_h(t);if(f&&(!r||r==='Tieni premuto per cancellarlo'))return 'Tocca per aprire '+f.l+', tieni premuto per cancellarlo';return r;}
+  return _h(t);};}
+// these lines answer something you are doing: they do not wait before showing
+{const _hf=hintFx;hintFx=function(out,t){if(FL.ins||(FL.open&&FL.fmt)){const x=hintText(t);if(x&&x!==TH.txt){TH.txt=x;TH.t0=t-.8;}}_hf(out,t);};}
+ENRX.unshift([/^Il computer legge (?!il floppy)(.+)$/,'The computer is reading $1'],[/^Tocca per aprire (.+), tieni premuto per cancellarlo$/,'Tap to open $1, hold to erase it'],[/^Continua a premere e cancelli (.+)$/,'Keep holding and you erase $1']);
+Object.assign(EN,{'Il CD è sporco, passaci il dito':'The CD is dirty, rub it with your finger','Soffia da qui':'Blow here','Continua così':'Keep going',"Ancora un po'":'A bit more','Quasi':'Almost','Soffia ancora':'Blow again','Il computer legge il floppy':'The computer is reading the floppy','Il computer è spento, premi il tasto':'The computer is off, press the button','Spingi il floppy nella fessura':'Push the floppy into the slot','Spingi su la maniglia per richiudere il cassetto':'Push the handle up to close the drawer'});T7CACHE=new Map();
 </script></body></html>

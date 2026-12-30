@@ -50,6 +50,7 @@ class Music {
             while (c.moveToNext()) {
                 JSONObject o = new JSONObject();
                 o.put("id", c.getLong(0));
+                o.put("key", String.valueOf(c.getLong(0))); // up to 63 bits, JavaScript would round the number
                 o.put("album", c.getString(1) == null ? "" : c.getString(1));
                 o.put("artist", c.getString(2) == null ? "" : c.getString(2));
                 o.put("n", c.getInt(3));

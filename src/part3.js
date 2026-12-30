@@ -42,7 +42,7 @@ function renderRoom(t,out){
   // pending wax drips, one after the other, on the side of the candle
   if(S.drips>0){if(!S.dripT)S.dripT=t;const p=(t-S.dripT)/1.1;if(p>=1){S.drips--;S.dripT=S.drips>0?t:0;}else{const y=Math.round(ROOM.candleTop+2+p*(250-ROOM.candleTop));P(195,y,[232,222,196]);P(195,y-1,[214,204,180]);}}
   P(ROOM.flameX,ROOM.candleTop-2,[40,30,30]);P(ROOM.flameX,ROOM.candleTop-1,[40,30,30]);
-  {const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);for(let y=224;y<228;y++)for(let x=150;x<154;x++)P(x,y,c);}
+  {const c=PCD.col(t),[lx,ly,lx1,ly1]=PCD.led(true);for(let y=ly;y<=ly1;y++)for(let x=lx;x<=lx1;x++)P(x,y,c);}
   if(S.playing){P(38,247,[120,255,120]);P(39,247,[120,255,120]);}
   {const PB=(wx,y,c,a)=>{const x=wx-cam;if(x>=0&&x<W&&y>=0&&y<H){const j=(y*W+x)*3;out[j]=out[j]*(1-a)+c[0]*a;out[j+1]=out[j+1]*(1-a)+c[1]*a;out[j+2]=out[j+2]*(1-a)+c[2]*a;}};if(isNight()){for(const [x,y] of [[86,20],[100,44],[150,12],[172,34],[92,100],[178,112],[112,88],[162,56],[142,122],[120,30]])P(x,y,[200,200,230]);moonFx(P,t,PB);}skyFx(PB);cloudsFx(P,t,PB);weatherFx(P,PB,t,cam);}
   hourglassOverlay(t,P);
@@ -195,12 +195,12 @@ const LEAF_B=[".##..##.","########","########","########",".######.","..####..",
 // live plant: the same vines as the first version, drawn every frame so they take the room light and the tips sway
 const PLANT=(()=>{const L=[],V=[];if(PIANTA==='vecchia')return {V,L};
   const old=PIANTA==='viva',small=PIANTA==='media';
-  const mk=(pts)=>{const v=[];for(let i=0;i<pts.length;i++){const [x,y,b]=pts[i];v.push([x,y,i/(pts.length-1)]);if(i>0&&(PIANTA!=='media'||i%2===1||b))L.push({x:x+(i%2?3:-3),y,big:!!b,flip:i%2?1:-1,u:i/(pts.length-1),var:hsh(x,y)});}V.push(v);};
+  const mk=(pts)=>{const v=[];for(let i=0;i<pts.length;i++){const [x,y,b]=pts[i];v.push([x,y,old?Math.max(0,i-2)/(pts.length-3):i/(pts.length-1)]);if(i>0&&(PIANTA!=='media'||i%2===1||b))L.push({x:x+(i%2?3:-3),y,big:!!b,flip:i%2?1:-1,u:i/(pts.length-1),var:hsh(x,y)});}V.push(v);};
   if(PIANTA==='folta'){const vine=(x0,y0,len,bend,seed)=>{const pts=[];for(let k=0;k<=len;k+=2){const u=k/len;pts.push([x0+Math.sin(u*2.4+seed)*bend-u*2,y0+k,u]);}
       pts.forEach(([x,y,u],k)=>{if(k%3===1){const side=(k/3|0)%2?1:-1;L.push({x:x+side*4,y,big:hsh(k,seed*10|0)>0.35,flip:side,u,var:hsh(k*3,seed*7|0)});}});V.push(pts);};
     vine(7,118,68,3,0.3);vine(14,118,46,2.5,1.7);vine(10,118,28,2,3.1);
     for(const [x,y,b] of [[10,100,1],[3,103,1],[17,102,1],[11,93,0],[5,96,0],[16,95,0],[9,106,1]])L.push({x,y,big:!!b,flip:x<10?-1:1,u:0,up:true,var:hsh(x,y)});}
-  else{mk([[6,118],[4,128,1],[6,138,0],[3,148,1],[5,158,0],[3,168,1],[6,177,0],[4,186,0]]);mk([[14,118],[17,130,0],[15,142,1],[18,153,0],[16,163,1]]);
+  else{mk([[8,105],[6,110,0],[6,118,0],[4,128,1],[6,138,0],[3,148,1],[5,158,0],[3,168,1],[6,177,0],[4,186,0]]);mk([[12,105],[15,111,0],[14,118,0],[17,130,0],[15,142,1],[18,153,0],[16,163,1]]);
     for(const [lx,ly,b] of [[10,101,1],[5,103,0],[15,102,0],[11,96,0]]){V.push([[10,106,0],[lx,ly,0]]);L.push({x:lx,y:ly,big:!!b,flip:lx<10?-1:1,u:0,up:true,var:hsh(lx,ly)});}}
   L.forEach(l=>{l.shape=old?(l.big?LEAF_O3:LEAF_O2):(PIANTA==='media'?(l.big?LEAF_S:LEAF_O2):(l.big?LEAF_B:LEAF_S));});return {V,L};})();
 function plantFx(out,t,cam,fl){if(PIANTA==='vecchia')return;const lit=S.life>0?fl:0;

@@ -1,5 +1,12 @@
 const VOL=(()=>{try{const m=location.search.match(/volumi=(piatti|rilievo|avanti|davanti)/);return m?m[1]:'avanti';}catch(e){return 'avanti';}})();
 const PIANTA=(()=>{try{const m=location.search.match(/pianta=(vecchia|viva|media|folta)/);return m?m[1]:LS('pianta','viva');}catch(e){return 'viva';}})();
+// ---------- the power button and the floppy slot of the PC, on one line and flush with the screen; [close-up, room] ----------
+const PCD=(()=>{const SL=[[80,222,138,225],[112,234,146,236]],BT=[[147,216,162,231],[151,231,160,240]],LD=[[152,221,157,226],[154,234,157,237]],n=room=>room?1:0;
+  return {slot:room=>SL[n(room)],led:room=>LD[n(room)],mid:room=>{const b=BT[n(room)];return [(b[0]+b[2])>>1,(b[1]+b[3])>>1];},
+    hit(x,y,room){const b=BT[n(room)],m=room?6:9;return x>=b[0]-m&&x<=b[2]+m&&y>=b[1]-m&&y<=b[3]+m;},lit(x,y){const l=LD[0];return x>=l[0]&&x<=l[2]&&y>=l[1]&&y<=l[3];},
+    // the light in the button: slow when it waits, still when it is on, quick while the drive works
+    col(t){if(FL.ins&&FL.ins.st==='read'&&Math.floor(t*8)%2)return [40,90,40];return S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:Math.sin(t*2.2)>0?[230,150,40]:[120,70,20];},
+    draw(r,room){const s=SL[n(room)];r.rect(...s,45);r.orow(s[0],s[2],s[3]+1,1);r.box(...BT[n(room)],10,true);}};})();
 // ---------- old OS (palette C) ----------
 const PW={desk:[34,88,90],face:[178,168,146],hi:[232,222,196],sh:[106,96,82],dk:[30,24,26],t1:[44,44,96],t2:[92,84,130],tt:[240,230,206],tx:[34,28,30],ic1:[226,186,80],ic2:[96,150,80],ic3:[196,70,52],ic4:[70,110,160]};
 class RGB{constructor(w,h,b){this.w=w;this.h=h;this.d=b||new Float32Array(w*h*3);}
@@ -77,7 +84,7 @@ function buildRoom(life){
   const PCST=(()=>{try{const m=location.search.match(/pc=(attuale|a|b|c|mac)/);return m?m[1]:'a';}catch(e){return 'a';}})();ROOM.pcst=PCST;
   if(PCST==='a'){ // compact all-in-one: screen on top, floppy slot and vents below, small feet, no neck
     r.box(68,128,168,250,10);r.rect(76,136,160,214,11);r.rect(79,139,158,211,12);r.orow(70,166,218,-1);r.orow(70,166,219,1);
-    for(let x=78;x<104;x+=3)r.rect(x,226,x+1,244,11);r.rect(118,232,152,234,45);r.orow(118,152,235,1);r.box(147,221,156,230,10,true);}
+    for(let x=78;x<104;x+=3)r.rect(x,226,x+1,244,11);PCD.draw(r,true);}
   else if(PCST==='mac'){ // first-Mac-like all-in-one: tall beige box, small screen set high, floppy slot low on the right, no feet
     r.box(70,116,166,252,10);r.orow(72,164,118,1);r.rect(76,128,160,212,11);r.rect(79,139,158,211,12);r.rect(76,128,160,136,10);r.orow(76,160,136,-1);
     r.rect(122,232,152,234,45);r.orow(122,152,235,1);r.rect(146,236,150,237,11);r.box(84,238,92,244,10,true);r.orow(70,166,250,-1);}

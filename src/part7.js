@@ -8,7 +8,7 @@ function prepPC(){const r=new M(W,H); // the same monitor as in the room, 1.7 ti
   r.rect(0,263,W-1,H-1,8);r.orow(0,W-1,263,-1);for(let y=268;y<H;y+=6)r.orow(0,W-1,y,1);
   if(ROOM.pcst==='a'){ // the all-in-one of the room, same proportions x1.7: screen, seam, vents on the left, floppy slot, power button, sitting on the desk
     r.box(5,40,175,258,10);r.rect(18,53,162,186,11);r.rect(PCS.x0,PCS.y0,PCS.x0+PCS.w-1,PCS.y0+PCS.h-1,12);r.orow(8,172,193,-1);r.orow(8,172,194,1);
-    for(let x=22;x<66;x+=5)r.rect(x,207,x+1,238,11);r.rect(90,218,148,221,45);r.orow(90,148,222,1);r.box(138,198,154,213,10,true);
+    for(let x=22;x<66;x+=5)r.rect(x,207,x+1,238,11);PCD.draw(r,false);
     r.orow(5,175,259,-2);r.orow(3,177,260,-2);r.orow(5,175,261,-1);}
   else{r.box(5,40,175,224,10);r.rect(18,53,162,186,11);r.rect(PCS.x0,PCS.y0,PCS.x0+PCS.w-1,PCS.y0+PCS.h-1,12);
   for(let x=36;x<132;x+=7)r.rect(x,200,x+2,213,11);r.box(138,198,154,213,10,true);
@@ -40,10 +40,10 @@ function drawOSBig(t){const s=new RGB(PCS.w,PCS.h);
 function hgBig(s,x,y){HG.forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='#')s.p(x+i,y+j,PW.tx);}));}
 function renderPC(t,out){if(S.pc==='on'){renderPCFull(t,out);return;}if(!MPC)prepPC();out.set(MPC.base);const scr=drawOSBig(t),o=new RGB(W,H,out);
   for(let y=0;y<PCS.h;y++)for(let x=0;x<PCS.w;x++){const j=(y*PCS.w+x)*3;const v=S.pc==='off'?1:(y&1?0.92:1)*(1-0.3*(((x-67)/67)**2+((y-61)/61)**2)/2);o.p(PCS.x0+x,PCS.y0+y,[scr.d[j]*v,scr.d[j+1]*v,scr.d[j+2]*v]);}
-  const c=S.pc==='on'?[120,255,120]:S.pc==='boot'?[255,220,120]:(Math.sin(t*2.2)>0?[230,150,40]:[120,70,20]);o.fill(143,203,148,208,c);
-  if(S.pc==='off'&&!UI.seen.power){ghost(out,144,206,0.75);}}
+  o.fill(...PCD.led(false),PCD.col(t));
+  if(S.pc==='off'&&!UI.seen.power){ghost(out,PCD.mid(false)[0]-2,PCD.mid(false)[1]+1,0.75);}}
 function tapPC(x,y,t){if(S.pc==='on'){tapPCFull(x,y,t);return;}
-  if(x>=130&&x<=162&&y>=190&&y<=222){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';PCV.app=null;}return;}
+  if(PCD.hit(x,y,false)){SFX.click();if(S.pc==='off'){S.pc='boot';S.pcT0=t;UI.seen.power=true;SFX.boot();ritual('pc');}else{S.pc='off';PCV.app=null;}return;}
   if(S.pc!=='on')return;const sx=x-PCS.x0,sy=y-PCS.y0;
   if(PCV.app){const p=t-PCV.app.t0;if(p>=2.4&&sx>=124&&sx<=136&&sy>=14&&sy<=28)PCV.app=null;return;}
   if(PCV.popup){if(sy>=96&&sy<=118){if(sx>=30&&sx<=82){renew();PCV.popup=false;}else if(sx>=80&&sx<=130)PCV.popup=false;}return;}

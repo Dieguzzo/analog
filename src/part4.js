@@ -11,12 +11,21 @@ const ALB=[
 const EDGE=152,DX0=12,DX1=168,DBOT=384,CW=121,CH=106;
 const DM={cx:90,cy:76,r:52};
 let MB={};
+// the lid turns on a hinge at the top edge: q goes from shut (0) to standing up (1). Seen from above it gets shorter, then shows its inside
+function lidGeo(hy,R,q){const a=q*1.78,c=Math.cos(a),ry=Math.max(1.5,Math.abs(R*c));return {gx:R*(1+.05*Math.sin(Math.min(a,1.57))),ry,my:c>=0?hy+ry:hy-ry,c};}
+function lidOn(r,cx,hy,R,q,hub){const g=lidGeo(hy,R,q),k=Math.abs(g.c),e=(rx,m,rim)=>r.ell(cx-rx,g.my-rx*k*g.ry/Math.max(1.5,R*k),cx+rx,g.my+rx*k*g.ry/Math.max(1.5,R*k),m,rim);
+  r.ell(cx-g.gx,g.my-g.ry,cx+g.gx,g.my+g.ry,30);if(g.c<0)r.ell(cx-g.gx+6,g.my-g.ry+2,cx+g.gx-6,g.my+g.ry-2,39,false);if(k>.12)e(hub,g.c<0?43:39,false);
+  r.box(cx-Math.round(R*.27),hy-3,cx+Math.round(R*.27),hy,43);} // the hinge, always there
+// what the lid covers comes back over the disc
+function lidCover(out,src,cx,hy,R,q){const g=lidGeo(hy,R,q);for(let y=Math.max(0,Math.floor(g.my-g.ry));y<=g.my+g.ry;y++)for(let x=Math.floor(cx-g.gx);x<=cx+g.gx;x++){if(x<0||x>=W||((x-cx)/(g.gx+.5))**2+((y-g.my)/(g.ry+.5))**2>1)continue;const j=(y*W+x)*3;out[j]=src[j];out[j+1]=src[j+1];out[j+2]=src[j+2];}}
+const LID={o:null,t:-9,q:0};
+function lidQ(open,t){if(open!==LID.o){if(LID.o!==null)LID.t=t;LID.o=open;}const p=SET.calm?1:clamp((t-LID.t)/.4,0,1),e=ease(p);return LID.q=Math.round((open?e:1-e)*10)/10;}
 function discmanMap(r,cx,cy,open){
   const x0=cx-55,y0=cy-54,x1=cx+55,y1=cy+64;r.box(x0,y0,x1,y1,43);
   for(let i=0;i<3;i++)r.box(x0+9+i*16,y1-10,x0+21+i*16,y1-3,42);r.box(x1-38,y1-11,x1-6,y1-2,42,true);
   r.line(x1-6,y0,x1-6,y0-12,18);r.line(x1-6,y0-12,x1+14,y0-20,18);
-  if(!open){r.ell(cx-52,cy-52,cx+52,cy+52,30);r.ell(cx-10,cy-10,cx+10,cy+10,39,false);}
-  else{r.ell(cx-52,y0-22,cx+52,y0-2,30);r.rect(cx-44,y0-5,cx+44,y0+1,42);r.ell(cx-51,cy-51,cx+51,cy+51,11);r.rect(cx+8,cy-3,cx+46,cy+3,30);r.ell(cx-5,cy-5,cx+5,cy+5,43,false);}}
+  if(open){r.ell(cx-51,cy-51,cx+51,cy+51,11);r.rect(cx+8,cy-3,cx+46,cy+3,30);r.ell(cx-5,cy-5,cx+5,cy+5,43,false);}
+  lidOn(r,cx,cy-52,52,+open,10);}
 function musicMap(open){
   const r=new M(W,H);r.rect(0,0,W-1,H-1,44);for(let y=EDGE+6;y<H;y+=9)r.orow(0,W-1,y,-1);
   r.box(DX0,EDGE-30,DX1,DBOT,9);r.rect(DX0+5,EDGE-30,DX1-5,DBOT-7,45);

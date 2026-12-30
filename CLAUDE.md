@@ -32,7 +32,7 @@ Fino al 12 gennaio 2027 niente funzioni nuove. Analog serve per il video e per i
 
 ## Struttura
 
-- `src/` contiene i pezzi del prototipo (`head.html`, `part1.js` … `part37.js`, `font7.js`, `propic.js`). `src/build.sh` li unisce in un solo HTML.
+- `src/` contiene i pezzi del prototipo (`head.html`, `part1.js` … `part38.js`, `font7.js`, `propic.js`). `src/build.sh` li unisce in un solo HTML.
 - `prototipo/index.html` è il prototipo costruito (GitHub Pages lo serve su /prototipo/). L'app Android carica lo stesso file.
 - `android/` contiene il launcher Java: `MainActivity` (WebView + ponte `AnalogAndroid`), `NotifService` (notifiche come lettere, chiamate alla porta), `Music` (album veri dal telefono), `Hourglass` (timer della clessidra).
 - `.github/workflows/nightly.yml` crea la Nightly a ogni push su main che tocca prototipo/, android/ o .github/. `release.yml` crea la stabile dai tag vX.Y.Z.
@@ -73,5 +73,6 @@ I test usano Playwright (`pip install playwright` e `playwright install chromium
 6. Il negozio vende solo più attrito, mai meno, e solo cose che funzionano davvero. Niente "Mamma" finché non esiste.
 7. Da provare sul telefono: mano sulla sveglia, soffio sui CD, mezzo giro della clessidra, squittio (`src/part36.js` e `src/part24.js`), copertina grande degli album veri (`Music.cover`). In locale si simulano nei test (`sensori`).
 8. Fatto. Finestra dell'album (`src/part37.js`), scelta la B.
+    Il floppy si legge solo a computer acceso (`FL.ins.st` va da `come` a `wait`, `push`, `off` se il PC è spento, `read`).
 9. Play Protect. Una sola versione dell'app, mai due (deciso da Diego il 30 dicembre). Diego si registra come sviluppatore, poi si fa ricorso a Play Protect.
 10. Diario d'uso. Le reazioni di chi prova Analog vanno nella nota Obsidian `Carriera/Analog - diario d'uso.md`. È materiale per il PDF.

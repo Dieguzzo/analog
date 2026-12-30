@@ -19,6 +19,8 @@ function doorLogo(s,t){
   else if(TARGA==='ottone'){logoBlit(s,LOGO_C[0]+1,LOGO_C[1]+2,[46,28,16],t,false,2,[46,28,16]);logoBlit(s,LOGO_C[0],LOGO_C[1],[222,178,86],t,false,2,[222,178,86]);}
   else if(TARGA==='incisa'){logoBlit(s,LOGO_C[0],LOGO_C[1]+1,[176,120,74],t,false,2,[176,120,74]);logoBlit(s,LOGO_C[0],LOGO_C[1],[44,26,16],t,false,2,[44,26,16]);}
   else {logoBlit(s,LOGO_C[0],LOGO_C[1]+1,[40,34,34],t,false,1,[40,34,34]);}}
+// the same drawing, let in little by little: k 0..1
+function fadeIn(s,k){return {fill(x0,y0,x1,y1,c){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(x<0||y<0||x>=W||y>=H)continue;const j=(y*W+x)*3;for(let i=0;i<3;i++)s.d[j+i]+=(c[i]-s.d[j+i])*k;}}};}
 function logoBlit(s,cx,cy,col,t,lit,k,lcol){const L=new RGB(48,16),KEY=[1,2,3];L.fill(0,0,47,15,KEY);drawLogo(L,Math.floor(24-logoW()/2),7,col,t,lit,lcol);
   const x0=Math.round(cx-24*k),y0=Math.round(cy-10*k);for(let y=0;y<16;y++)for(let x=0;x<48;x++){const j=(y*48+x)*3;if(L.d[j]===1&&L.d[j+1]===2&&L.d[j+2]===3)continue;s.fill(x0+x*k,y0+y*k,x0+x*k+k-1,y0+y*k+k-1,[L.d[j],L.d[j+1],L.d[j+2]]);}}
 const PORTA=(()=>{try{const m=location.search.match(/porta=(dentro|fuori)/);return m?m[1]:LS('porta','fuori');}catch(e){return 'fuori';}})();
@@ -132,25 +134,25 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
   out.set(MDOOR.base);
   // intro: black, the candle of the logo lights up and reveals the door, then it goes out and the name stays on the plate
   if(ip<INTRO){const fx=LOGO_C[0]-48+(Math.floor(24-logoW()/2)+txtTrim({p(){}},0,0,'Ana',[0,0,0]))*2,fy=LOGO_C[1]-12;
-    doorHW(s,t);const lit=ip>0.6&&ip<3.9,rad=ip<1.9?0:ease((ip-1.9)/2.4)*420;
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(rad<=0){out[j]=6;out[j+1]=5;out[j+2]=7;continue;}const d=Math.hypot(x-fx,y-fy)/rad,k=clamp(1.15-d,0,1);
+    doorHW(s,t);const lit=ip>0.6&&ip<3.9,rad=ip<1.9?0:ease((ip-1.9)/2.4)*420,settle=ease(clamp((ip-4)/0.95,0,1));
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(rad<=0){out[j]=6;out[j+1]=5;out[j+2]=7;continue;}const d=Math.hypot(x-fx,y-fy)/rad,k=clamp(1.15-d+settle,0,1);
       if(bay(x,y)>=k){out[j]=6;out[j+1]=5;out[j+2]=7;}else if(lit){const w=0.75+0.4*k;out[j]=Math.min(255,out[j]*w);out[j+1]=Math.min(255,out[j+1]*w*0.94);out[j+2]=out[j+2]*w*0.82;}}
     // the name lights up white first, then settles to cream when the flame goes out
     const W1=[255,250,236],C0=TARGA==='ottone'?[222,178,86]:TARGA==='incisa'?[44,26,16]:TARGA==='cartellino'?[40,34,34]:[238,226,198],D0=[24,20,18];let col;
     if(ip<0.6)col=null;else if(ip<1.9){const q=ease((ip-0.6)/1.3);col=D0.map((v,i)=>v+(W1[i]-v)*q);}else if(ip<3.9)col=W1;else{const q=ease((ip-3.9)/0.8);col=W1.map((v,i)=>v+(C0[i]-v)*q);}
+    if(TARGA==='incisa'&&ip>4)logoBlit(fadeIn(s,settle),LOGO_C[0],LOGO_C[1]+1,[176,120,74],t,false,2,[176,120,74]); // the lit edge of the engraving comes in slowly
     if(col)logoBlit(s,LOGO_C[0],LOGO_C[1],col,t,false,2,col);
     if(lit){const fl=Math.floor(t*6)%3===0?1:0,y0=LOGO_C[1]-20,a=clamp((ip-0.6)/0.25,0,1);[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>{if(dy<-2&&a<1)return;const yy=y0+(5+dy)*2;s.fill(fx+dx*2,yy,fx+dx*2+1,yy+1,(fl&&dy===-4)?[255,240,190]:(fl&&dy===-3)?[255,212,120]:c);});
       if(fl&&a>=1){const yy=y0+(5-5)*2;s.fill(fx,yy+1,fx+1,yy+1,[255,190,80]);}}
     if(ip>3.9&&ip<4.8){const q=(ip-3.9)/0.9;for(let i=0;i<4;i++)s.p(fx+Math.round(Math.sin(q*6+i)*1.5),fy-2-Math.round(q*16)-i*2,[150,146,140]);}
     if(!S.introSnd&&ip>0.6){S.introSnd=true;if(AC){nz(0.12,3000,800,0.15,1);tone(200,90,0.5,0.02,'sine');}}
-    return;}
-  doorLogo(s,t);
-  const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');txt7big(s,90-tw7(hm),6+(typeof SAFE!=='undefined'?SAFE:0),hm,[240,230,206],2);
+    doorTime(fadeIn(s,settle));return;}
+  doorLogo(s,t);doorTime(s);
   if(doorKind()==='fuori'){ // you are outside, coming home: a letterbox instead of the peephole, letters are the notifications
-    doorHW(s,t);
+    const ga=clamp((ip-INTRO)/0.5,0,1);doorHW(s,t);
     if(DOOR.mail)renderMail(t,out,s);
-    if(!UI.seen.door&&!DOOR.mail&&UI.seen.mail){const p=(t%1.8)/1.8;ghost(out,144,200+ease(Math.min(1,p*1.3))*18,0.75);}
-    if(!UI.seen.mail&&!DOOR.mail){ghost(out,92,258+((t%1.4)<0.3?2:0),0.75);}
+    if(!UI.seen.door&&!DOOR.mail&&UI.seen.mail){const p=(t%1.8)/1.8;ghost(out,144,200+ease(Math.min(1,p*1.3))*18,0.75*ga);}
+    if(!UI.seen.mail&&!DOOR.mail){ghost(out,92,258+((t%1.4)<0.3?2:0),0.75*ga);}
     return;}
   doorHW(s,t);
   {if(!UI.seen.door&&!DOOR.peep&&UI.seen.peep){const p=(t%1.8)/1.8;ghost(out,146-ease(Math.min(1,p*1.3))*20,198,0.75);}}
@@ -161,6 +163,7 @@ function doorHW(s,t){if(doorKind()==='fuori'){s.fill(62,244,118,264,RW[15][2]);s
     const a=DOOR.ang*Math.PI/180;thickLine(s,134,199,134+22*Math.cos(a),199+22*Math.sin(a),RW[15][4],3);s.fill(132,197,136,201,RW[15][5]);return;}
   if(!DOOR.peep){const pu=0.5+0.5*Math.sin(t*3);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(x*x+y*y<=4)s.p(90+x,118+y,[120+120*pu,110+100*pu,80+60*pu]);}
   const bx=Math.round(132-DOOR.bolt*14);s.fill(126,190,154,210,RW[15][2]);s.fill(127,191,153,209,RW[15][4]);s.fill(bx-6,197,bx+12,203,RW[15][5]);s.fill(bx-6,197,bx+12,197,[255,240,190]);s.fill(bx+8,194,bx+12,206,RW[15][3]);}
+function doorTime(s){const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');txt7big(s,90-tw7(hm),6+(typeof SAFE!=='undefined'?SAFE:0),hm,[240,230,206],2);}
 function renderMail(t,out,s){s.dim(0,0,W-1,H-1,0.3);if(ANDROID){drawLetter(s,t);return;}const v=VISIT[DOOR.pi%VISIT.length],x0=16,y0=120,x1=164,y1=250;
   if(v.photo&&PIMG[v.who]){ // postcard: the profile photo is the stamp
     s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.fill(x0,y0,x1,y1,[238,230,210]);for(let x=x0+4;x<x1-4;x+=2)s.p(x,y0+70,[200,190,170]);s.fill(96,y0+8,97,y1-8,[200,190,170]);

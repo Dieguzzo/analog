@@ -7,7 +7,6 @@ function discCached(r,ang,label,dust){const key=r+'_'+Math.round(ang*8)%50+'_'+l
 function renderMusic(t,out){
   const lidOpen=MS.mode==='drag'||(MS.mode==='open'&&MS.lid)||(MS.mode==='pile'&&MS.lid)||(MS.ejectT&&t<MS.ejectT);const base=lidOpen?MB.open:MB.closed;out.set(base);
   if(MS.lidWas!==lidOpen){if(MS.lidWas!==undefined){MS.lidT=t;SFX.lid();}MS.lidWas=lidOpen;}
-  {const p=(t-(MS.lidT||-9))/0.22;if(p<1){const prev=lidOpen?MB.closed:MB.open;for(let y=0;y<EDGE;y++)for(let x=0;x<W;x++)if(bay(x,y)>=p){const j=(y*W+x)*3;out[j]=prev[j];out[j+1]=prev[j+1];out[j+2]=prev[j+2];}}}
   // the pile: the case on top leaves (MS.fly) and the others climb one place; the last one was already there, under them
   if(MS.mode==='flip'){const a=MS.order.shift();MS.order.push(a);MS.fly.push({a,t:MS.flipT,d:0.95/habit('flip')});MS.mode='pile';}
   MS.fly=MS.fly.filter(f=>t-f.t<f.d);MS.off=MS.fly.reduce((s,f)=>s+1-ease(clamp(((t-f.t)/f.d-0.5)/0.5,0,1)),0);handTick(t);

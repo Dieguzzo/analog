@@ -6,7 +6,7 @@
 // =====================================================================
 var DMV={vol:clamp(+LS('vol',0.8),0,1),cx:90,cy:166,R:68,map:{}};
 const DMB=()=>{const x0=DMV.cx-82,y1=DMV.cy+96;return [[x0+10,y1-21,x0+34,y1-7],[x0+40,y1-21,x0+64,y1-7],[x0+70,y1-21,x0+94,y1-7]];};
-function dmvMap(open){const k=open?1:0;if(DMV.map[k])return DMV.map[k];const r=new M(W,H),{cx,cy,R}=DMV,x0=cx-82,y0=cy-81,x1=cx+82,y1=cy+96;
+function dmvMap(open){const k=Math.round(open*10);if(DMV.map[k])return DMV.map[k];const r=new M(W,H),{cx,cy,R}=DMV,x0=cx-82,y0=cy-81,x1=cx+82,y1=cy+96;
   // desk, as in the music view
   r.rect(0,0,W-1,H-1,8);for(let y=4;y<H;y+=6)r.orow(0,W-1,y,((y/6|0)%2)?1:-1);
   // the body, a rounded slab, and its shadow side
@@ -16,20 +16,20 @@ function dmvMap(open){const k=open?1:0;if(DMV.map[k])return DMV.map[k];const r=n
   // latch on the top edge, right side: a little slider with ridges
   r.box(cx+36,y0-4,cx+58,y0+3,42);for(let x=cx+40;x<=cx+54;x+=3)r.ocol(x,y0-3,y0+2,-1);
   // lid or the open well
-  if(!open){r.ell(cx-R,cy-R,cx+R,cy+R,30);r.ell(cx-R+6,cy-R+6,cx+R-6,cy+R-6,30,false);r.ell(cx-15,cy-15,cx+15,cy+15,39,false);r.ell(cx-6,cy-6,cx+6,cy+6,43,false);
+  if(open){r.ell(cx-R+1,cy-R+1,cx+R-1,cy+R-1,11);r.rect(cx+12,cy-4,cx+70,cy+4,30);r.orow(cx+12,cx+70,cy-4,1);r.ell(cx-8,cy-8,cx+8,cy+8,43,false);}
+  lidOn(r,cx,cy-R,R,open,15);
+  if(!open){r.ell(cx-6,cy-6,cx+6,cy+6,43,false);
     for(let a=0;a<6.28;a+=0.21){const x=Math.round(cx+Math.cos(a)*(R-14)),y=Math.round(cy+Math.sin(a)*(R-14));r.set(x,y,null,a<3.14?-1:1);}}
-  else{r.ell(cx-R,y0-34,cx+R,y0-2,30);r.rect(cx-66,y0-6,cx+66,y0+2,42);r.ell(cx-R+1,cy-R+1,cx+R-1,cy+R-1,11);r.rect(cx+12,cy-4,cx+70,cy+4,30);r.orow(cx+12,cx+70,cy-4,1);r.ell(cx-8,cy-8,cx+8,cy+8,43,false);}
   // the three keys and the display, from the music view, bigger
   for(const b of DMB()){r.box(b[0],b[1],b[2],b[3],42);r.orow(b[0]+1,b[2]-1,b[1]+1,1);}
   r.box(x1-58,y1-22,x1-10,y1-5,42,true);
   // headphone cable from the top right corner, out of the frame
   r.line(x1-8,y0,x1-8,y0-10,18);r.line(x1-8,y0-10,W-1,y0-24,18);
   DMV.map[k]=r;return r;}
-function renderDiscman(t,out){const open=!!MS.lid,map=dmvMap(open),lit=S.life>0?flameFlicker(t):0.25;
+function renderDiscman(t,out){const open=!!MS.lid,q=lidQ(open,t),map=dmvMap(q),lit=S.life>0?flameFlicker(t):0.25;
   litInto(map,[[176,10,1.05*lit,120],[40,330,0.35*lit,90]],S.life>0?0.12:0.04,out);const s=new RGB(W,H,out),{cx,cy}=DMV;
   // the disc, bigger, turning when it plays
-  if(open||MS.inDisc!==null&&open){}
-  if(MS.inDisc!==null&&open){PL.ang=(PL.ang||0)+(S.playing?0.25:0);blitDisc(out,discCached(DMV.R-5,PL.ang,ALB[MS.inDisc].col,0),cx,cy);}
+  if(MS.inDisc!==null&&q>0){const keep=q<1?out.slice():null;PL.ang=(PL.ang||0)+(S.playing?0.25:0);blitDisc(out,discCached(DMV.R-5,PL.ang,ALB[MS.inDisc].col,0),cx,cy);if(keep)lidCover(out,keep,cx,cy-DMV.R,DMV.R,q);}
   else if(MS.inDisc!==null&&!open&&S.playing){const a=t*6;for(let i=0;i<3;i++){const an=a+i*2.09,x=Math.round(cx+Math.cos(an)*9),y=Math.round(cy+Math.sin(an)*9);s.p(x,y,[230,226,214]);}}
   // key icons, pressed state
   const ic=[206,200,186],B=DMB();B.forEach((b,i)=>{const down=UI.btn&&UI.btn.i===i&&t-UI.btn.t<0.18;if(down)s.dim(b[0],b[1],b[2],b[3],0.6);const bx=(b[0]+b[2])>>1,by=((b[1]+b[3])>>1)+(down?1:0);

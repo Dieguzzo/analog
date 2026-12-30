@@ -11,12 +11,12 @@ function SRH(){return SETROWS().length>9?26:30;}
 
 // ---------- one hand at a time: the old ghost layer only where nothing else shows the gesture ----------
 hints=function(out,t){const a=0.75;
-  if(S.view==='room'&&S.focus&&S.focus.id==='pc'&&S.focusT>0.8&&S.pc==='off'&&!UI.seen.power){ghost(out,148-Math.round(S.camX),229,a);}
+  if(S.view==='room'&&S.focus&&S.focus.id==='pc'&&S.focusT>0.8&&S.pc==='off'&&!UI.seen.power){ghost(out,PCD.mid(true)[0]-3-Math.round(S.camX),PCD.mid(true)[1]+4,a);}
   if(S.view!=='music'||(typeof drawerOpen==='function'&&!drawerOpen()))return;
-  if(MS.mode==='pile'&&MS.front===null&&!UI.seen.pile){const p=(t%1.6)/1.6;ghost(out,96,320-ease(Math.min(1,p*1.4))*50,a*(p<0.85?1:0.3));}
+  if(MS.mode==='pile'&&MS.front===null&&!UI.seen.pile){const p=(t%1.6)/1.6;ghost(out,96,284-ease(Math.min(1,p*1.4))*50,a*(p<0.85?1:0.3));}
   else if(MS.mode==='pile'&&MS.front===null&&UI.seen.pile&&!UI.seen.front){const p=(t%1.4)/1.4;ghost(out,100,256+(p<0.3?2:0),a);}
   if(MS.front!==null&&!MS.win&&!MS.press&&!UI.seen.press){ghost(out,104,258,a);}
-  if(MS.mode==='open'&&MS.disc&&!UI.seen.disc){const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,96+(DM.cx-90)*q,262+(DM.cy-258)*q,a*(p<0.85?1:0.3));}};
+  if(MS.mode==='open'&&MS.disc&&!UI.seen.disc&&!dirtyOpen()){const p=(t%2.2)/2.2,q=ease(Math.min(1,p*1.3));ghost(out,96+(DM.cx-90)*q,262+(DM.cy-258)*q,a*(p<0.85?1:0.3));}};
 
 // ---------- the candle: one a day, it burns while you use the phone, and it is remembered ----------
 // One candle = about 3 hours of screen time plus the rituals. A new one is lit every morning (from 5:00).

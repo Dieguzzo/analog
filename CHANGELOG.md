@@ -21,6 +21,9 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 - Photos and videos show the real count of the phone (asked the first time you open them, only the two numbers are read, nothing leaves the phone).
 - The weather has a button that takes you to the window of the room, and a sharper tongue.
 ### Changed
+- A floppy is pushed into the computer of the room with your finger: it lies in front of the slot, the slot throws its shadow on it, a spring resists and it clicks. The drive works only with the computer on: if it is off, the floppy waits inside until you press the power button. While it reads, a small window with a progress bar opens on the screen of the room and the light of the power button flickers.
+- The floppy slot and the power button of the computer are on one line, flush with the edge of the screen.
+- The words that ask you to blow on a dirty CD follow the dust: they change while you blow, the letters open up and shake with your breath, and fly away with the last of it, arrow included.
 - The window of an album is the same as the windows of the computer: big X, outline animation, one key (Open the case), no loading bar.
 - The shop: sign and flyers centred on the cork, and you tear a flyer off its pin to see the next one. The flyers are photocopies, one black ink on coloured paper, with the price on the strips to tear off; the board in the room shows the same ones.
 - Opening a real app: Resources first shows a window with a true number and a button (no more fake waiting), then the screen shuts in a line like an old tube. When you come back it opens again and, after a minute or more, says how long you have been away. Floppies and Start go straight out.
@@ -42,6 +45,14 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 - The CD drawer is seen from straight above like the rest of the view: shut, only the top of its front and the handle stick out from under the desk; pulled, you see the tops of its walls and the floor around it.
 - Back is again at the bottom left under the centred hint (variants B to F can be tried with ?indietro=).
 ### Fixed
+- The real cover of an album never reached the window at full quality: its number on Android is longer than a JavaScript number can hold and was rounded on the way. It now travels as text.
+- The lid of the Discman turns on a hinge instead of dissolving, and no black bar appears behind it when it is open.
+- The drawer of the CDs can be pushed back by its handle and pulled out again.
+- A dirty CD says how to clean it every time, with an arrow towards the microphone when it is listening.
+- At the end of the intro the edge of the engraved name, the clock and the lower half of the door come in slowly instead of all at once.
+- No more torn scraps in the shape of a V under the pin of the board.
+- The plant hangs over the front of its pot, not behind it.
+- With a floppy in your hand, the line at the bottom always says what you can do with it.
 - Flipping through the CDs: the case no longer goes under the edge of the desk or through the wall of the drawer, the last case of the pile no longer changes at the end, two quick flips do not cut each other, and a case you put back returns to its place instead of jumping.
 - The edge of the desk no longer cuts the window of an album.
 - Notifications, dialogs and the timer of Android speak the language of the room.

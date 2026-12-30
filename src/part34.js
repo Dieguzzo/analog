@@ -41,7 +41,6 @@ function printInk(s,X,Y,g,paper){const {w,h,id,t,r}=g;for(let y=0;y<h;y++)for(le
 
 // ---------- one sheet of paper, drawn once and kept; alpha 0 where there is no paper ----------
 const SHEETS={};
-const biteR=y=>{const k=y-FLY.y0;return k<0||k>10?-1:Math.round(11-k*.75+[0,2,-1,1,2,0,-1,1,0,1,0][k]);};
 const BLK=[34,30,30],PAPERS={candle:[232,214,140],human:[232,178,168],dustauth:[198,204,196],spring:[176,204,170],all:[240,204,84]},paperOf=o=>PAPERS[o.k];
 ['candle','human','dustauth','spring'].forEach((k,i)=>{RW[60+i]=ramp(PAPERS[k]);RC[60+i]=ramp(PAPERS[k],true);}); // the same papers seen from the room
 const POSE={candle:[1.2,101],human:[1.14,91],dustauth:[1.16,98],spring:[1.2,92],all:[1.1,90]}; // how big and where
@@ -71,9 +70,9 @@ function sheet(o){const on=prem(o.k),torn=Math.min(6,(on?1:0)+(TORN[o.k]||0)),ke
   if(on){const l=T7('PAGATO'),sw=tw7(l)*2+12,sx=90-(sw>>1),sy=y0+80,c=[190,34,34];for(let y=0;y<24;y++)for(let x=0;x<sw;x++){const e=x<2||y<2||x>=sw-2||y>=22;s.p(sx+x,sy+y-Math.round(x*.06),e?c:[250,236,226]);}
     glyphs7(l,(gx,gy)=>{for(let u=0;u<2;u++)for(let v=0;v<2;v++){const x=6+gx*2+u,y=5+gy*2+v;if(bay(x,y)<.92)s.p(sx+x,sy+y-Math.round(x*.06),c);}},0,0);}
   return SHEETS[o.k]={key,d:s.d,A};}
-// lay a sheet on the board, turned around the pin; torn = the corner under the pin stays behind; rip 0..1 = how far the tear has gone
+// lay a sheet on the board, turned around the pin; torn = the pin has cut through the paper, from its hole to the top edge
 const WAVE=new Float32Array(H+80);
-function laySheet(out,sh,ang,dx,dy,torn,rip,wave){const {x0,y0,x1,y1}=FLY,px=PIN.x,py=PIN.y,A=sh.A,D=sh.d;
+function laySheet(out,sh,ang,dx,dy,torn,wave){const {x0,y0,x1,y1}=FLY,px=PIN.x,py=PIN.y,A=sh.A,D=sh.d;
   if(!ang&&!dx&&!dy&&!wave){for(let y=y0;y<=y1+2;y++)for(let x=x0;x<=x1+2;x++){const k=y*W+x,j=k*3;if(y<=y1&&x<=x1&&A[k]){out[j]=D[j];out[j+1]=D[j+1];out[j+2]=D[j+2];}else if(A[k-2*W-2]){out[j]*=.55;out[j+1]*=.55;out[j+2]*=.55;}}return;}
   const ca=Math.cos(ang),sa=Math.sin(ang),lift=Math.round(2+Math.min(6,Math.abs(dx)*.12+Math.abs(ang)*14));
   // the box the turned sheet falls in, so the rest of the screen is not even looked at
@@ -81,7 +80,7 @@ function laySheet(out,sh,ang,dx,dy,torn,rip,wave){const {x0,y0,x1,y1}=FLY,px=PIN
   bx0=Math.max(0,Math.floor(bx0)-3);bx1=Math.min(W-1,Math.ceil(bx1)+3);by0=Math.max(0,Math.floor(by0)-3);by1=Math.min(H-1,Math.ceil(by1)+3);
   if(wave)for(let v=0;v<H;v++)WAVE[v]=Math.sin(v*.05+wave)*2.2;
   for(const L of [lift,0]){const ey=Math.min(H-1,by1+L),ex=Math.min(W-1,bx1+L);for(let y=Math.max(0,by0+L);y<=ey;y++){const b=y-L-py-dy;let j=(y*W+bx0+L)*3;for(let x=bx0+L;x<=ex;x++,j+=3){const a=x-L-px-dx,v=Math.round(py-a*sa+b*ca);if(v<y0||v>y1)continue;
-    const u=Math.round(px+a*ca+b*sa+(wave?WAVE[v]:0));if(u<x0||u>x1)continue;const k=v*W+u;if(!A[k])continue;if(v<=y0+10&&(torn||rip>0)){const w=biteR(v),e=Math.abs(u-px);if(torn&&e<=w)continue;if(!L&&rip>0&&Math.abs(e-w)<1.2&&1-(v-y0)/11<=rip){out[j]=D[k*3]*.25;out[j+1]=D[k*3+1]*.25;out[j+2]=D[k*3+2]*.25;continue;}}
+    const u=Math.round(px+a*ca+b*sa+(wave?WAVE[v]:0));if(u<x0||u>x1)continue;const k=v*W+u;if(!A[k])continue;if(torn&&v<=py&&Math.abs(u-px)<=1)continue;
     if(L){out[j]*=.55;out[j+1]*=.55;out[j+2]*=.55;}else{const i=k*3;out[j]=D[i];out[j+1]=D[i+1];out[j+2]=D[i+2];}}}}}
 // lines of a similar length: no single word left alone on the last one
 function balance7(txt,w){const L=wrap7(txt,w);if(L.length<2)return L;{const q=T7(txt).match(/^(.+?[.])\s+(.+)$/);if(L.length===2&&q&&tw7(q[1])<=w&&tw7(q[2])<=w)return [q[1],q[2]];}let lo=Math.round(w*.45),best=L;for(let k=w-4;k>=lo;k-=4){const q=wrap7(txt,k);if(q.length>L.length)break;best=q;}return best;}
@@ -89,21 +88,20 @@ function balance7(txt,w){const L=wrap7(txt,w);if(L.length<2)return L;{const q=T7
 prepBoard=function(){const r=new M(W,H);for(let x=0;x<W;x+=8){r.rect(x,0,x+3,H-1,1);r.rect(x+4,0,x+7,H-1,2);}r.box(4,20,175,346,19);r.box(9,25,170,341,46,true);
   const rng=mulberry(5);for(let i=0;i<1400;i++)r.set(10+Math.floor(rng()*160),26+Math.floor(rng()*315),null,rng()<0.5?2:-2);
   const out=new Float32Array(W*H*3);litInto(r,[[150,20,1.0,110],[30,300,0.4,80]],0.1,out);MBRD={map:r,base:out};};
-BD.scraps=[];BD.fly=null;BD.back=null;BD.step=0;
+BD.fly=null;BD.back=null;BD.step=0;
 // both ways you tear: under the first sheet there is always another
-bdGo=function(d,from,t){BD.fly={o:OFFERS[BD.i],dx:from,ang:-from*.0042,t0:t,dir:d>0?-1:1};BD.scraps.push(paperOf(OFFERS[BD.i]));if(BD.scraps.length>3)BD.scraps.shift();
+bdGo=function(d,from,t){BD.fly={o:OFFERS[BD.i],dx:from,ang:-from*.0042,t0:t,dir:d>0?-1:1};
   BD.i=bdMod(BD.i+d);BD.t0=-9;SFX.tear();buzz([14,20,28]);UI.seen.bswipe=true;};
 renderBoard=function(t,out){if(!MBRD)prepBoard();out.set(MBRD.base);const s=new RGB(W,H,out),n=OFFERS.length,{x0,y0,x1,y1}=FLY;
   let drag=P&&P.x0>=12&&!S.trans&&S.view==='board'?P.x-P.x0:0;if(Math.abs(drag)<5)drag=0;
   if(drag){BD.back={dx:drag,t0:t};const st=Math.floor(Math.abs(drag)/7);if(st!==BD.step){if(st>BD.step&&st<7){nz(0.05,1800+st*260,900,0.05,1.4);buzz(5);}BD.step=st;}}else BD.step=0;
   // the others waiting behind
   for(const [d,i] of [[5,2],[2,1]]){const c=paperOf(OFFERS[bdMod(BD.i+i)]).map(v=>v*(d>2?.62:.76));shadowBox(s,x0+d,y0+d,x1+d,y1-3+d);s.fill(x0+d,y0+d,x1+d,y1-3+d,c);}
-  if(drag){const rip=clamp(Math.abs(drag)/46,0,1);laySheet(out,sheet(OFFERS[bdMod(BD.i+(drag<0?1:-1))]),0,0,0,false,0,0);laySheet(out,sheet(OFFERS[BD.i]),-drag*.0042,drag*.1*rip,rip*3,false,rip,0);}
-  else{let a=0;if(BD.back){const p=t-BD.back.t0;if(p<.7&&!SET.calm)a=-BD.back.dx*.0042*Math.exp(-p*7)*Math.cos(p*22);else BD.back=null;}laySheet(out,sheet(OFFERS[BD.i]),Math.abs(a)<.002?0:a,0,0,false,0,0);}
-  BD.scraps.forEach((c,i)=>{const ox=[0,-3,3][i%3];for(let y=y0;y<=y0+10;y++){const w=biteR(y);for(let x=-w;x<=w;x++){const e=Math.abs(x)===w;s.p(PIN.x+x+ox,y+(i%2),e?c:BLK);}}});
+  if(drag){const rip=clamp(Math.abs(drag)/46,0,1);laySheet(out,sheet(OFFERS[bdMod(BD.i+(drag<0?1:-1))]),0,0,0,false,0);laySheet(out,sheet(OFFERS[BD.i]),-drag*.0042,drag*.1*rip,rip*3,false,0);}
+  else{let a=0;if(BD.back){const p=t-BD.back.t0;if(p<.7&&!SET.calm)a=-BD.back.dx*.0042*Math.exp(-p*7)*Math.cos(p*22);else BD.back=null;}laySheet(out,sheet(OFFERS[BD.i]),Math.abs(a)<.002?0:a,0,0,false,0);}
   pin(s,PIN.x,PIN.y,[200,60,50]);
   for(let i=0;i<n;i++){const x=90-n*5+i*10+3;s.fill(x,BDOT,x+3,BDOT+3,i===BD.i?[255,240,206]:[120,84,54]);if(i!==BD.i)s.fill(x+1,BDOT+1,x+2,BDOT+2,[176,142,100]);}
-  if(BD.fly){const f=BD.fly,p=(t-f.t0)/.5;if(p>=1)BD.fly=null;else laySheet(out,sheet(f.o),f.ang+f.dir*(p*.5+p*p*.9),f.dx*.3+f.dir*(40*p+90*p*p),3-26*p+430*p*p,true,0,SET.calm?0:t*9+1);}
+  if(BD.fly){const f=BD.fly,p=(t-f.t0)/.5;if(p>=1)BD.fly=null;else laySheet(out,sheet(f.o),f.ang+f.dir*(p*.5+p*p*.9),f.dx*.3+f.dir*(40*p+90*p*p),3-26*p+430*p*p,true,SET.calm?0:t*9+1);}
   // the sign, pinned on the cork above the flyers, with what you are paying
   let tot=0;OFFERS.forEach(o=>{if(PREM[o.k]&&(!PREM.all||o.k==='all'))tot+=parseFloat(o.p.replace(',','.'));});const rt='Paghi '+tot.toFixed(2).replace('.',',')+' euro al mese',nm="Il negozio dell'attrito",a0=26,a1=154,b0=34,b1=65;
   s.dim(a0+2,b0+3,a1+3,b1+3,.5);s.fill(a0,b0,a1,b1,[150,36,30]);s.fill(a0,b0,a1,b0+1,[196,70,56]);s.fill(a0,b1-1,a1,b1,[96,20,18]);for(const x of [a0+5,a1-5])pin(s,x,b0+5,[216,176,84]);
