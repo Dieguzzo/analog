@@ -88,10 +88,17 @@ function answerKnock(){DOOR.inside=true;DOOR.peep=true;DOOR.override=Object.assi
 
 // ---------- logo: Analog with the l as a lit candle (same drawing as Diego's chosen sketch) ----------
 function txtTrim(s,x,y,str,c){for(const ch of str){const g=F7[ch]||F7['?'];let wm=0;for(let j=0;j<9;j++)for(let i=0;i<g[j].length;i++)if(g[j][i]==='#'){s.p(x+i,y+j,c);wm=Math.max(wm,i+1);}x+=(wm||3)+1;}return x;}
-const logoW=()=>{const fake={p(){}};let x=txtTrim(fake,0,0,'Ana',[0,0,0]);x+=2;x=txtTrim(fake,x,0,'og',[0,0,0]);return txtTrim(fake,x+1,0,'™',[0,0,0])-1;};
-function drawLogo(s,x,y,col,t,lit=true,lcol){x=txtTrim(s,x,y,'Ana',col);const lx=x;for(let yy=y;yy<y+7;yy++)s.p(lx,yy,lcol||[232,222,196]);
-  if(lit){const fy=y-2;[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>s.p(lx+dx,fy+dy,c));}
-  x+=2;x=txtTrim(s,x,y,'og',col);txtTrim(s,x+1,y-2,'™',col);}
+// the flame: the mark of Analog, the same pixels everywhere (chosen by Diego). [0,0] is its orange foot
+const FLAME=[[1,-5,[255,200,90]],[0,-4,[255,200,90]],[0,-3,[255,240,190]],[1,-3,[255,200,90]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[-1,-1,[255,200,90]],[0,-1,[255,240,190]],[1,-1,[255,200,90]],[0,0,[240,140,50]]];
+// the TM of the logo where it is drawn at twice its size, in screen pixels: 3 px after the g, its top on the top of the A. At single pixels there is no room for this shape, so the small logo takes the TM of the font, on the same line (chosen by Diego)
+const LOGO_TM=['######.##...##','..##...###.###','..##...#######','..##...##.#.##','..##...##...##'];
+const LOGO_TM_EDGE=[LOGO_TM[0].slice(0,6),'','','',LOGO_TM[4]]; // its light when engraved: only under the strokes, inside the M it would fill it
+// width in its own pixels of the name, and of the whole logo (k = how many times it is enlarged)
+const logoN=()=>{const fake={p(){}};return txtTrim(fake,txtTrim(fake,0,0,'Ana',[0,0,0])+2,0,'og',[0,0,0])-1;};
+const logoW=(k=1)=>logoN()+(k===2?(3+LOGO_TM[0].length)/2:1+txtTrim({p(){}},0,0,'™',[0,0,0]));
+function drawLogo(s,x,y,col,t,lit=true,lcol,tm=true){x=txtTrim(s,x,y,'Ana',col);const lx=x;for(let yy=y;yy<y+7;yy++)s.p(lx,yy,lcol||[232,222,196]);
+  if(lit){const fy=y-2;FLAME.forEach(([dx,dy,c])=>s.p(lx+dx,fy+dy,c));}
+  x+=2;x=txtTrim(s,x,y,'og',col);if(tm)txtTrim(s,x+1,y,'™',col);}
 
 // ---------- Start menu: search your apps by name, settings, notifications, renew, switch off ----------
 // The panel fills the screen above the taskbar; the search field and the results stay in the top half, where the keyboard does not cover them.

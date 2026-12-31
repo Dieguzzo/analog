@@ -42,12 +42,12 @@ def frame(ch,u,d,l,r): F[ch]=({(3,y) for y in range(-3,10) if (y<=3 and u) or (y
 for ch,k in {'─':(0,0,1,1),'│':(1,1,0,0),'┌':(0,1,0,1),'┐':(0,1,1,0),'└':(1,0,0,1),'┘':(1,0,1,0),'├':(1,1,0,1),'┤':(1,1,1,0),'┬':(0,1,1,1),'┴':(1,0,1,1),'┼':(1,1,1,1)}.items(): frame(ch,*k)
 for ch,a in {' ':4,'\u00a0':4,'\u2002':5,'\u2003':10,'\u2009':2,'\u200a':1,'\u202f':2,'\u200b':0}.items(): F[ch]=(set(),a)
 F['\u00ad']=F['-'];F['\u2011']=F['-'];F['∕']=F['⁄'];F['μ']=F['µ'];F['Ω']=F['Ω'];F['Δ']=F['∆']
-# the l of the logo, a candle. In one colour the straight flame of the logo reads as a cross, so the first variant has a bent one.
-# E001 l with the bent flame, E002 only the stem, E003 only the bent flame, E004 only the flame of the logo (E003 and E004 take no room: put them on E002 in another colour), E005 l exactly as in the logo
-def candle(G,stem,bent,logo,w):
-    fl=lambda r,x0:{(x-x0,y-1-len(r)) for x,y in px(r)}
-    st=px([stem]*7);a=fl(bent.split('|'),1);b=fl(logo.split('|'),1); G['\ue001']=(st|a,w);G['\ue002']=(st,w);G['\ue003']=({(x-w,y) for x,y in a},0);G['\ue004']=({(x-w,y) for x,y in b},0);G['\ue005']=(st|b,w)
-candle(F,'#','..#|.#.|.##|###|###|.#.','.#.|.#.|###|.#.|.#.',2)
+# the l of the logo, a candle, with the bent flame that is the mark of Analog. Style sets 1 and 2 are now the same drawing, both stay so that old files keep working.
+# E001 l with the bent flame, E002 only the stem, E003 only the flame (it takes no room: put it on E002 in another colour), E004 the same as E003, E005 the same as E001
+def candle(G,stem,flame,w):
+    r=flame.split('|');st=px([stem]*7);a={(x-1,y-1-len(r)) for x,y in px(r)}
+    G['\ue002']=(st,w);G['\ue001']=G['\ue005']=(st|a,w);G['\ue003']=G['\ue004']=({(x-w,y) for x,y in a},0)
+candle(F,'#','..#|.#.|.##|###|###|.#.',2)
 # ---------- bold: every stroke one pixel wider, the letters with narrow counters drawn by hand ----------
 HAND={'M':'##...##|###.###|#######|##.#.##|##...##|##...##|##...##','W':'##...##|##...##|##...##|##.#.##|#######|###.###|##...##','N':'##..##|###.##|###.##|######|##.###|##.###|##..##','m':'#######.|##.##.##|##.##.##|##.##.##|##.##.##','w':'##...##|##...##|##.#.##|#######|.##.##.','0':'.####.|##..##|##.###|######|###.##|##..##|.####.','&':'.###..|##.##.|##.##.|.###..|##.###|##.##.|.###.#','#':'.##.##.|#######|.##.##.|#######|.##.##.','%':'##..##|##..##|...##.|..##..|.##...|##..##|##..##','@':'.#####.|##...##|##.####|##.#.##|##.####|##.....|.#####.','"':'##.##|##.##','“':'.##.##|##.##.|.##.##','”':'##.##.|.##.##|##.##.','*':'##.##|.###.|##.##','x':'##.##|##.##|.###.|##.##|##.##','X':'##..##|##..##|.####.|..##..|.####.|##..##|##..##','k':'##...|##...|##.##|####.|###..|####.|##.##','K':'##..##|##.##.|####..|###...|####..|##.##.|##..##','$':'..##..|.#####|##.#..|.####.|..#.##|#####.|..##..','™':'###.##.##|.#..#####|.#..##.##'}
 def bold():
@@ -62,7 +62,7 @@ def bold():
             q.add((x+shift(x),y))
             if x in tight: q.add((x+shift(x)+1,y))
         q={(x+d,y) for x,y in q for d in(0,1)}; G[ch]=(q,a+1+len(tight))
-    candle(G,'##','..#.|..#.|.##.|.###|####|####|.##.','.##.|.##.|####|.##.|.##.',3)
+    candle(G,'##','..#.|..#.|.##.|.###|####|####|.##.',3)
     return G
 # ---------- outlines and tables ----------
 def contours(p):
@@ -104,7 +104,7 @@ def write(path,G,fam,style,weight):
     for pid,eid,lid,enc in ((1,0,0,'latin1'),(3,1,0x409,'utf-16-be')):
         for i,s in nm: v=s.encode(enc); rec+=struct.pack('>6H',pid,eid,lid,i,len(v),len(sto)); sto+=v
     T['name']=struct.pack('>HHH',0,len(nm)*2,6+len(rec))+rec+sto; T['post']=struct.pack('>IIhhIIIII',0x30000,0,-200,100,0,0,0,0,0)
-    if 'l' in ch and '\ue001' in ch: # GSUB: ss01 and salt turn l into the candle, ss02 into the one of the logo
+    if 'l' in ch and '\ue001' in ch: # GSUB: ss01 and salt turn l into the candle, ss02 does the same
         l=ch.index('l')+1; look=lambda c:struct.pack('>4H',1,0,1,8)+struct.pack('>4H',2,8,1,ch.index(c)+1)+struct.pack('>3H',1,1,l)
         script=struct.pack('>HH',4,0)+struct.pack('>6H',0,0xffff,3,0,1,2); sl=struct.pack('>H4sH4sH',2,b'DFLT',14,b'latn',14+len(script))+script*2
         feat=struct.pack('>H4sH4sH4sH',3,b'salt',20,b'ss01',26,b'ss02',32)+struct.pack('>9H',0,1,0,0,1,0,0,1,1); A,Bq=look('\ue001'),look('\ue005'); lk=struct.pack('>3H',2,6,6+len(A))+A+Bq

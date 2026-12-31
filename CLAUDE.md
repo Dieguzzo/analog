@@ -77,6 +77,6 @@ I test usano Playwright (`pip install playwright` e `playwright install chromium
 8. Fatto. Finestra dell'album (`src/part37.js`), scelta la B.
     Il floppy si legge solo a computer acceso (`FL.ins.st` va da `come` a `wait`, `push`, `off` se il PC è spento, `read`).
     Scelti il 30 dicembre: CD che restano in disordine e sfoglio che parte da solo (`src/part39.js`), finestra di aggiornamento col marchio accanto al testo (`src/part40.js`), candela nella barra col fumetto (`src/part41.js`), un solo postit storto sull'angolo (`NOTES` in `src/part35.js`).
-    Il disegno del marchio (la croce, `flameMark`, `ic_flame.xml`) non si cambia mai, si lavora solo su grandezza, centro e aria. Da provare sul telefono icona nuova e icona della notifica (`ic_stat.xml`).
+    Il disegno del marchio (la fiamma piegata, scelta da Diego il 31 dicembre, `flameMark`, `ic_flame.xml`) si cambia solo se lo chiede Diego, altrimenti si lavora su grandezza, centro e aria. Da provare sul telefono icona nuova e icona della notifica (`ic_stat.xml`).
 9. Play Protect. Una sola versione dell'app, mai due (deciso da Diego il 30 dicembre). Diego si registra come sviluppatore, poi si fa ricorso a Play Protect.
 10. Diario d'uso. Le reazioni di chi prova Analog vanno nella nota Obsidian `Carriera/Analog - diario d'uso.md`. È materiale per il PDF.

@@ -16,14 +16,14 @@ All notable changes to Analog™ are written here. The format follows [Keep a Ch
 - Blow on a dusty CD and the dust flies away while you blow. The sound of the microphone is taken without the voice filters that used to hide the breath; the microphone is asked the first time it is needed, is open only in front of a dusty disc, and nothing is recorded.
 - A finger on a CD squeaks like on plastic, higher when you go faster, louder when the disc is clean.
 - The real cover of an album in full quality: hold a case and the picture goes from big squares to sharp. On Android it is the one inside the song files, read only when you open it.
-- Candela, the pixel font of the app as TrueType (`font/`): Regular, Bold and a set of icons, 516 characters, with an l that is a candle (style sets 1 and 2).
+- Candela, the pixel font of the app as TrueType (`font/`): Regular, Bold and a set of icons, 516 characters, with an l that is a candle, its flame is the one of the logo (style set 1, and 2 for older files).
 - Resources can be closed with its X and opened again from its icon on the desktop, with the outline animation of old systems.
 - Photos and videos show the real count of the phone (asked the first time you open them, only the two numbers are read, nothing leaves the phone).
 - The weather has a button that takes you to the window of the room, and a sharper tongue.
 - Shake the phone in front of the drawer and the CDs slide, bump against its sides and stay untidy until you pick them up. With the drawer closed you only hear them.
 ### Changed
-- The cross of Analog has room around it wherever it stands alone: smaller in the icon of the app, centred in a slightly taller Start key, in a frame of its own in the update window. The drawing is the same.
-- The hourglass notification shows the cross in the status bar instead of a solid white shape.
+- The mark of Analog is a new flame, bent and six pixels tall, the same everywhere: door, computer, update window, icon of the app, notification of the hourglass. It has at least three pixels of air around it wherever it stands alone.
+- The logo has a new TM, drawn pixel by pixel and level with the top of the A. Where the logo is at its smallest (Start menu, the computer seen from the room) it is the TM of the font, on the same line.
 - One paper note on the computer instead of two: a little crooked, over the corner of the glass, the same colour from afar and up close.
 - Browsing the CDs has weight: the case that leaves drags the one under it and the others settle one after the other.
 - The candle on the computer stands on its dish next to the clock and gets shorter with the one in the room. Tap it to read how much is left and to light a new one, which now shows: it grows back with a match and a warm light. The percentage in Start and the small candle that looked like a battery are gone.

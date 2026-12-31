@@ -3,7 +3,7 @@
 // part 35. The computer: the X of Risorse closes it, Start always shows the list of the apps and scrolls, the windows are
 // as big as what they say, going out to a real app shuts the screen like an old tube, the mark has room around it, the paper notes stay on the frame of the monitor.
 // =====================================================================
-// The mark of Analog when it stands alone is one drawing, the cross of flameMark: never redraw it. Only its size and the air around it change, at least 3 px on every side.
+// The mark of Analog when it stands alone is one drawing, the bent flame of flameMark: only Diego changes it. Only its size and the air around it change, at least 3 px on every side.
 PCF.task=366;PCV.popup=false;PCV.closed=false;PCV.wa=null;
 
 // ---------- paper notes on the frame of the monitor, room coordinates (the monitor is 68..168 x 128..250) ----------
@@ -157,7 +157,7 @@ drawStart=function(out,t){const L=SL(),{x0,x1}=SM,{y0,y1}=L,typing=L.typing;if(P
     s.txt7(x+15,y+2,fit7(pxText(o.l),b-(bar?12:4)-x-15),PW.tx);}
   if(bar){const h=by-ty-2,th=Math.max(18,Math.round(h*L.rows/R.length)),q=ty+1+Math.round((h-th)*PCV.sc/startMax(L));s.fill(b-8,ty+1,b-1,by-1,PW.face);s.bevel(b-8,q,b-1,q+th-1);}
   s.fill(x0+1,y0+1,x1-1,ty-1,PW.face);s.fill(x0+1,by+1,x1-1,y1-1,PW.face);for(let x=a;x<=b;x++){s.p(x,ty,PW.sh);s.p(x,by,PW.hi);}
-  if(!typing){for(let y=y0+2;y<=y0+27;y++){const k=(y-y0)/27,c=PW.t1.map((v,i)=>v*(1-k)+PW.t2[i]*k);s.fill(x0+2,y,x1-2,y,c);}drawLogo(s,90-(logoW()>>1),y0+13,PW.tt,t,true,[236,226,196]);}
+  if(!typing){for(let y=y0+2;y<=y0+27;y++){const k=(y-y0)/27,c=PW.t1.map((v,i)=>v*(1-k)+PW.t2[i]*k);s.fill(x0+2,y,x1-2,y,c);}drawLogo(s,90-(logoW()>>1),y0+14,PW.tt,t,true,[236,226,196]);}
   for(const k of L.keys){s.bevel(k.x,k.y,k.x1,k.y1);const l=k.it.k==='upd'?'Aggiorna':k.it.l,gx=k.x1-k.x>90?Math.round((k.x+k.x1)/2-(tw7(l)+11)/2):k.x+6;(GLY[k.it.k]||GLY.all).forEach((row,j)=>[...row].forEach((v,g)=>{if(v==='#')s.p(gx+g,k.y+6+j,k.it.k==='off'?[170,50,40]:[44,44,96]);}));s.txt7(gx+11,k.y+6,l,PW.tx);if(k.it.badge&&Math.floor(t*2)%2)s.fill(k.x1-8,k.y+7,k.x1-5,k.y+10,PW.ic3);}
   // search
   const fy=L.fy,q=PCV.q||'',max=b-a-28;s.bevel(a,fy-3,b,fy+15,true);s.fill(a+1,fy-2,b-1,fy+14,[250,246,236]);for(let k=0;k<360;k+=40){const r=k*Math.PI/180;s.p(Math.round(a+9+Math.cos(r)*3),Math.round(fy+5+Math.sin(r)*3),[120,110,96]);}for(let i=0;i<3;i++)s.p(a+12+i,fy+8+i,[120,110,96]);

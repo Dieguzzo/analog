@@ -11,7 +11,8 @@ placeQ=function(on){if(!on){if(QIN.style.display!=='none'){QIN.blur();QIN.style.
   QIN.style.display='block';QIN.style.left=(r.left+(SM.x0+8)*k)+'px';QIN.style.top=(r.top+(L.fy-2)*k)+'px';QIN.style.width=((SM.x1-SM.x0-16)*k)+'px';QIN.style.height=(18*k)+'px';};
 startResults=function(){const q=(PCV.q||'').trim().toLowerCase(),A=startApps(),n=SL().rows;if(!q)return A.slice(0,n);
   const a=A.filter(o=>o.l.toLowerCase().startsWith(q)),b=A.filter(o=>!o.l.toLowerCase().startsWith(q)&&o.l.toLowerCase().includes(q));return a.concat(b).slice(0,n);};
-function flameMark(s,cx,cy,k){[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>s.fill(cx+dx*k-(k>>1),cy+(dy+2)*k-(k>>1),cx+dx*k-(k>>1)+k-1,cy+(dy+2)*k-(k>>1)+k-1,c));}
+// the flame alone, k times bigger, centred on cx,cy
+function flameMark(s,cx,cy,k){FLAME.forEach(([dx,dy,c])=>{const x=cx+dx*k-(k>>1),y=cy+Math.floor((dy+2.5)*k)-(k>>1);s.fill(x,y,x+k-1,y+k-1,c);});}
 drawStart=function(s,t){const {x0,y0,x1,y1}=SM,L=SL();placeQ(true);s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.bevel(x0,y0,x1,y1);
   // title band: the mark and the name as one centred lockup, the candle that is left on the right
   for(let y=y0+2;y<=y0+20;y++){const k=(y-y0)/20,c=PW.t1.map((v,i)=>v*(1-k)+PW.t2[i]*k);s.fill(x0+2,y,x1-2,y,c);}

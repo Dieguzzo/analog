@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.png" width="300" alt="Analog™">
+  <img src="docs/logo.png" width="327" alt="Analog™">
 </p>
 
 <p align="center"><b>Analog™, friction sold by the candela.</b><br>

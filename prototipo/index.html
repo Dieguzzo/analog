@@ -695,12 +695,13 @@ function prepDoor(){VISIT.forEach(loadPhoto);const r=new M(W,H);for(let x=0;x<W;
 function doorLogo(s,t){
   if(TARGA==='scura')logoBlit(s,LOGO_C[0],LOGO_C[1],[238,226,198],t,false,2);
   else if(TARGA==='ottone'){logoBlit(s,LOGO_C[0]+1,LOGO_C[1]+2,[46,28,16],t,false,2,[46,28,16]);logoBlit(s,LOGO_C[0],LOGO_C[1],[222,178,86],t,false,2,[222,178,86]);}
-  else if(TARGA==='incisa'){logoBlit(s,LOGO_C[0],LOGO_C[1]+1,[176,120,74],t,false,2,[176,120,74]);logoBlit(s,LOGO_C[0],LOGO_C[1],[44,26,16],t,false,2,[44,26,16]);}
+  else if(TARGA==='incisa'){logoBlit(s,LOGO_C[0],LOGO_C[1]+1,[176,120,74],t,false,2,[176,120,74],LOGO_TM_EDGE);logoBlit(s,LOGO_C[0],LOGO_C[1],[44,26,16],t,false,2,[44,26,16]);}
   else {logoBlit(s,LOGO_C[0],LOGO_C[1]+1,[40,34,34],t,false,1,[40,34,34]);}}
 // the same drawing, let in little by little: k 0..1
 function fadeIn(s,k){return {fill(x0,y0,x1,y1,c){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(x<0||y<0||x>=W||y>=H)continue;const j=(y*W+x)*3;for(let i=0;i<3;i++)s.d[j+i]+=(c[i]-s.d[j+i])*k;}}};}
-function logoBlit(s,cx,cy,col,t,lit,k,lcol){const L=new RGB(48,16),KEY=[1,2,3];L.fill(0,0,47,15,KEY);drawLogo(L,Math.floor(24-logoW()/2),7,col,t,lit,lcol);
-  const x0=Math.round(cx-24*k),y0=Math.round(cy-10*k);for(let y=0;y<16;y++)for(let x=0;x<48;x++){const j=(y*48+x)*3;if(L.d[j]===1&&L.d[j+1]===2&&L.d[j+2]===3)continue;s.fill(x0+x*k,y0+y*k,x0+x*k+k-1,y0+y*k+k-1,[L.d[j],L.d[j+1],L.d[j+2]]);}}
+function logoBlit(s,cx,cy,col,t,lit,k,lcol,tm=LOGO_TM){const L=new RGB(48,16),KEY=[1,2,3];L.fill(0,0,47,15,KEY);const lx=Math.floor(24-logoW(k)/2);drawLogo(L,lx,7,col,t,lit,lcol,k!==2);
+  const x0=Math.round(cx-24*k),y0=Math.round(cy-10*k);for(let y=0;y<16;y++)for(let x=0;x<48;x++){const j=(y*48+x)*3;if(L.d[j]===1&&L.d[j+1]===2&&L.d[j+2]===3)continue;s.fill(x0+x*k,y0+y*k,x0+x*k+k-1,y0+y*k+k-1,[L.d[j],L.d[j+1],L.d[j+2]]);}
+  if(k===2){const tx=x0+(lx+logoN())*2+3,ty=y0+14;tm.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='#')s.fill(tx+i,ty+j,tx+i,ty+j,col);}));}}
 const PORTA=(()=>{try{const m=location.search.match(/porta=(dentro|fuori)/);return m?m[1]:LS('porta','fuori');}catch(e){return 'fuori';}})();
 const TARGA=(()=>{try{const m=location.search.match(/targa=(scura|ottone|incisa|cartellino)/);return m?m[1]:'incisa';}catch(e){return 'incisa';}})();
 const LOGO_C=[90,87],INTRO=5.0,ENTRY=(()=>{try{const m=location.search.match(/ingresso=(prospettiva|prosp_dither|prosp_buio|prosp_misto|porta|spiraglio|spioncino|1bit)/);return m?m[1]:'prosp_misto';}catch(e){return 'prosp_misto';}})(); // centre of the logo on the plate
@@ -811,17 +812,17 @@ function renderDoor(t,out){if(!MDOOR)prepDoor();const s=new RGB(W,H,out);
   if(S.introT===undefined)S.introT=t;const ip=t-S.introT;
   out.set(MDOOR.base);
   // intro: black, the candle of the logo lights up and reveals the door, then it goes out and the name stays on the plate
-  if(ip<INTRO){const fx=LOGO_C[0]-48+(Math.floor(24-logoW()/2)+txtTrim({p(){}},0,0,'Ana',[0,0,0]))*2,fy=LOGO_C[1]-12;
+  if(ip<INTRO){const fx=LOGO_C[0]-48+(Math.floor(24-logoW(2)/2)+txtTrim({p(){}},0,0,'Ana',[0,0,0]))*2,fy=LOGO_C[1]-12;
     doorHW(s,t);const lit=ip>0.6&&ip<3.9,rad=ip<1.9?0:ease((ip-1.9)/2.4)*420,settle=ease(clamp((ip-4)/0.95,0,1));
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*3;if(rad<=0){out[j]=6;out[j+1]=5;out[j+2]=7;continue;}const d=Math.hypot(x-fx,y-fy)/rad,k=clamp(1.15-d+settle,0,1);
       if(bay(x,y)>=k){out[j]=6;out[j+1]=5;out[j+2]=7;}else if(lit){const w=0.75+0.4*k;out[j]=Math.min(255,out[j]*w);out[j+1]=Math.min(255,out[j+1]*w*0.94);out[j+2]=out[j+2]*w*0.82;}}
     // the name lights up white first, then settles to cream when the flame goes out
     const W1=[255,250,236],C0=TARGA==='ottone'?[222,178,86]:TARGA==='incisa'?[44,26,16]:TARGA==='cartellino'?[40,34,34]:[238,226,198],D0=[24,20,18];let col;
     if(ip<0.6)col=null;else if(ip<1.9){const q=ease((ip-0.6)/1.3);col=D0.map((v,i)=>v+(W1[i]-v)*q);}else if(ip<3.9)col=W1;else{const q=ease((ip-3.9)/0.8);col=W1.map((v,i)=>v+(C0[i]-v)*q);}
-    if(TARGA==='incisa'&&ip>4)logoBlit(fadeIn(s,settle),LOGO_C[0],LOGO_C[1]+1,[176,120,74],t,false,2,[176,120,74]); // the lit edge of the engraving comes in slowly
+    if(TARGA==='incisa'&&ip>4)logoBlit(fadeIn(s,settle),LOGO_C[0],LOGO_C[1]+1,[176,120,74],t,false,2,[176,120,74],LOGO_TM_EDGE); // the lit edge of the engraving comes in slowly
     if(col)logoBlit(s,LOGO_C[0],LOGO_C[1],col,t,false,2,col);
-    if(lit){const fl=Math.floor(t*6)%3===0?1:0,y0=LOGO_C[1]-20,a=clamp((ip-0.6)/0.25,0,1);[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>{if(dy<-2&&a<1)return;const yy=y0+(5+dy)*2;s.fill(fx+dx*2,yy,fx+dx*2+1,yy+1,(fl&&dy===-4)?[255,240,190]:(fl&&dy===-3)?[255,212,120]:c);});
-      if(fl&&a>=1){const yy=y0+(5-5)*2;s.fill(fx,yy+1,fx+1,yy+1,[255,190,80]);}}
+    if(lit){const fl=Math.floor(t*6)%3===0?1:0,y0=LOGO_C[1]-20,a=clamp((ip-0.6)/0.25,0,1);FLAME.forEach(([dx,dy,c])=>{if(dy<-2&&a<1)return;const yy=y0+(5+dy)*2;s.fill(fx+dx*2,yy,fx+dx*2+1,yy+1,(fl&&dy===-5)?[255,240,190]:(fl&&dy===-4)?[255,212,120]:c);});
+      if(fl&&a>=1)s.fill(fx+2,y0-1,fx+3,y0-1,[255,190,80]);}
     if(ip>3.9&&ip<4.8){const q=(ip-3.9)/0.9;for(let i=0;i<4;i++)s.p(fx+Math.round(Math.sin(q*6+i)*1.5),fy-2-Math.round(q*16)-i*2,[150,146,140]);}
     if(!S.introSnd&&ip>0.6){S.introSnd=true;if(AC){nz(0.12,3000,800,0.15,1);tone(200,90,0.5,0.02,'sine');}}
     doorTime(fadeIn(s,settle));return;}
@@ -1157,10 +1158,17 @@ function answerKnock(){DOOR.inside=true;DOOR.peep=true;DOOR.override=Object.assi
 
 // ---------- logo: Analog with the l as a lit candle (same drawing as Diego's chosen sketch) ----------
 function txtTrim(s,x,y,str,c){for(const ch of str){const g=F7[ch]||F7['?'];let wm=0;for(let j=0;j<9;j++)for(let i=0;i<g[j].length;i++)if(g[j][i]==='#'){s.p(x+i,y+j,c);wm=Math.max(wm,i+1);}x+=(wm||3)+1;}return x;}
-const logoW=()=>{const fake={p(){}};let x=txtTrim(fake,0,0,'Ana',[0,0,0]);x+=2;x=txtTrim(fake,x,0,'og',[0,0,0]);return txtTrim(fake,x+1,0,'™',[0,0,0])-1;};
-function drawLogo(s,x,y,col,t,lit=true,lcol){x=txtTrim(s,x,y,'Ana',col);const lx=x;for(let yy=y;yy<y+7;yy++)s.p(lx,yy,lcol||[232,222,196]);
-  if(lit){const fy=y-2;[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>s.p(lx+dx,fy+dy,c));}
-  x+=2;x=txtTrim(s,x,y,'og',col);txtTrim(s,x+1,y-2,'™',col);}
+// the flame: the mark of Analog, the same pixels everywhere (chosen by Diego). [0,0] is its orange foot
+const FLAME=[[1,-5,[255,200,90]],[0,-4,[255,200,90]],[0,-3,[255,240,190]],[1,-3,[255,200,90]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[-1,-1,[255,200,90]],[0,-1,[255,240,190]],[1,-1,[255,200,90]],[0,0,[240,140,50]]];
+// the TM of the logo where it is drawn at twice its size, in screen pixels: 3 px after the g, its top on the top of the A. At single pixels there is no room for this shape, so the small logo takes the TM of the font, on the same line (chosen by Diego)
+const LOGO_TM=['######.##...##','..##...###.###','..##...#######','..##...##.#.##','..##...##...##'];
+const LOGO_TM_EDGE=[LOGO_TM[0].slice(0,6),'','','',LOGO_TM[4]]; // its light when engraved: only under the strokes, inside the M it would fill it
+// width in its own pixels of the name, and of the whole logo (k = how many times it is enlarged)
+const logoN=()=>{const fake={p(){}};return txtTrim(fake,txtTrim(fake,0,0,'Ana',[0,0,0])+2,0,'og',[0,0,0])-1;};
+const logoW=(k=1)=>logoN()+(k===2?(3+LOGO_TM[0].length)/2:1+txtTrim({p(){}},0,0,'™',[0,0,0]));
+function drawLogo(s,x,y,col,t,lit=true,lcol,tm=true){x=txtTrim(s,x,y,'Ana',col);const lx=x;for(let yy=y;yy<y+7;yy++)s.p(lx,yy,lcol||[232,222,196]);
+  if(lit){const fy=y-2;FLAME.forEach(([dx,dy,c])=>s.p(lx+dx,fy+dy,c));}
+  x+=2;x=txtTrim(s,x,y,'og',col);if(tm)txtTrim(s,x+1,y,'™',col);}
 
 // ---------- Start menu: search your apps by name, settings, notifications, renew, switch off ----------
 // The panel fills the screen above the taskbar; the search field and the results stay in the top half, where the keyboard does not cover them.
@@ -1518,7 +1526,8 @@ placeQ=function(on){if(!on){if(QIN.style.display!=='none'){QIN.blur();QIN.style.
   QIN.style.display='block';QIN.style.left=(r.left+(SM.x0+8)*k)+'px';QIN.style.top=(r.top+(L.fy-2)*k)+'px';QIN.style.width=((SM.x1-SM.x0-16)*k)+'px';QIN.style.height=(18*k)+'px';};
 startResults=function(){const q=(PCV.q||'').trim().toLowerCase(),A=startApps(),n=SL().rows;if(!q)return A.slice(0,n);
   const a=A.filter(o=>o.l.toLowerCase().startsWith(q)),b=A.filter(o=>!o.l.toLowerCase().startsWith(q)&&o.l.toLowerCase().includes(q));return a.concat(b).slice(0,n);};
-function flameMark(s,cx,cy,k){[[0,-4,[255,200,90]],[0,-3,[255,240,190]],[-1,-2,[255,200,90]],[0,-2,[255,240,190]],[1,-2,[255,200,90]],[0,-1,[255,200,90]],[0,0,[240,140,50]]].forEach(([dx,dy,c])=>s.fill(cx+dx*k-(k>>1),cy+(dy+2)*k-(k>>1),cx+dx*k-(k>>1)+k-1,cy+(dy+2)*k-(k>>1)+k-1,c));}
+// the flame alone, k times bigger, centred on cx,cy
+function flameMark(s,cx,cy,k){FLAME.forEach(([dx,dy,c])=>{const x=cx+dx*k-(k>>1),y=cy+Math.floor((dy+2.5)*k)-(k>>1);s.fill(x,y,x+k-1,y+k-1,c);});}
 drawStart=function(s,t){const {x0,y0,x1,y1}=SM,L=SL();placeQ(true);s.dim(x0+3,y0+3,x1+3,y1+3,0.5);s.bevel(x0,y0,x1,y1);
   // title band: the mark and the name as one centred lockup, the candle that is left on the right
   for(let y=y0+2;y<=y0+20;y++){const k=(y-y0)/20,c=PW.t1.map((v,i)=>v*(1-k)+PW.t2[i]*k);s.fill(x0+2,y,x1-2,y,c);}
@@ -2876,7 +2885,7 @@ hgUp=(_h=>function(x,y,t,tap){_h(x,y>=HGTY-5&&y<=HGTY+24?y-(HGTY-300):y>294?294:
 // part 35. The computer: the X of Risorse closes it, Start always shows the list of the apps and scrolls, the windows are
 // as big as what they say, going out to a real app shuts the screen like an old tube, the mark has room around it, the paper notes stay on the frame of the monitor.
 // =====================================================================
-// The mark of Analog when it stands alone is one drawing, the cross of flameMark: never redraw it. Only its size and the air around it change, at least 3 px on every side.
+// The mark of Analog when it stands alone is one drawing, the bent flame of flameMark: only Diego changes it. Only its size and the air around it change, at least 3 px on every side.
 PCF.task=366;PCV.popup=false;PCV.closed=false;PCV.wa=null;
 
 // ---------- paper notes on the frame of the monitor, room coordinates (the monitor is 68..168 x 128..250) ----------
@@ -3030,7 +3039,7 @@ drawStart=function(out,t){const L=SL(),{x0,x1}=SM,{y0,y1}=L,typing=L.typing;if(P
     s.txt7(x+15,y+2,fit7(pxText(o.l),b-(bar?12:4)-x-15),PW.tx);}
   if(bar){const h=by-ty-2,th=Math.max(18,Math.round(h*L.rows/R.length)),q=ty+1+Math.round((h-th)*PCV.sc/startMax(L));s.fill(b-8,ty+1,b-1,by-1,PW.face);s.bevel(b-8,q,b-1,q+th-1);}
   s.fill(x0+1,y0+1,x1-1,ty-1,PW.face);s.fill(x0+1,by+1,x1-1,y1-1,PW.face);for(let x=a;x<=b;x++){s.p(x,ty,PW.sh);s.p(x,by,PW.hi);}
-  if(!typing){for(let y=y0+2;y<=y0+27;y++){const k=(y-y0)/27,c=PW.t1.map((v,i)=>v*(1-k)+PW.t2[i]*k);s.fill(x0+2,y,x1-2,y,c);}drawLogo(s,90-(logoW()>>1),y0+13,PW.tt,t,true,[236,226,196]);}
+  if(!typing){for(let y=y0+2;y<=y0+27;y++){const k=(y-y0)/27,c=PW.t1.map((v,i)=>v*(1-k)+PW.t2[i]*k);s.fill(x0+2,y,x1-2,y,c);}drawLogo(s,90-(logoW()>>1),y0+14,PW.tt,t,true,[236,226,196]);}
   for(const k of L.keys){s.bevel(k.x,k.y,k.x1,k.y1);const l=k.it.k==='upd'?'Aggiorna':k.it.l,gx=k.x1-k.x>90?Math.round((k.x+k.x1)/2-(tw7(l)+11)/2):k.x+6;(GLY[k.it.k]||GLY.all).forEach((row,j)=>[...row].forEach((v,g)=>{if(v==='#')s.p(gx+g,k.y+6+j,k.it.k==='off'?[170,50,40]:[44,44,96]);}));s.txt7(gx+11,k.y+6,l,PW.tx);if(k.it.badge&&Math.floor(t*2)%2)s.fill(k.x1-8,k.y+7,k.x1-5,k.y+10,PW.ic3);}
   // search
   const fy=L.fy,q=PCV.q||'',max=b-a-28;s.bevel(a,fy-3,b,fy+15,true);s.fill(a+1,fy-2,b-1,fy+14,[250,246,236]);for(let k=0;k<360;k+=40){const r=k*Math.PI/180;s.p(Math.round(a+9+Math.cos(r)*3),Math.round(fy+5+Math.sin(r)*3),[120,110,96]);}for(let i=0;i<3;i++)s.p(a+12+i,fy+8+i,[120,110,96]);
@@ -3345,7 +3354,7 @@ function agSay(){const G=[110,100,86],p=Math.round(UPD.prog*100)+'%';if(UPD.stat
   if(UPD.state==='idle')return [agNew()+' è pronta','Ora hai la '+agOld(),G];return UPD.state==='install'?['Scaricato',"Apro l'installazione…",G]:['Scarico '+p,'Poi confermi su Android',G];}
 drawUpd=function(s,t){const [x0,y0,x1,y1]=AGR,L=AGL[0],R=AGG[2],idle=agIdle(),err=UPD.state==='error',go=UPD.state==='install'?1:UPD.prog,[a,b,c]=agSay(),NAVY=[44,44,96],mid=(cx,y,l,c)=>s.txt7(Math.round(cx+.5-tw7(T7(l))/2),y,l,c);
   win(s,x0,y0,x1,y1,'Aggiornamento');s.fill(x0+3,y0+16,x1-3,y1-3,PW.face);
-  s.bevel(L,y0+24,L+24,y0+48,true);s.fill(L+1,y0+25,L+23,y0+47,[52,42,38]);flameMark(s,L+12,y0+36,3);s.txt7(L+33,y0+28,fit7(T7(a),R-L-33),PW.tx);s.txt7(L+33,y0+40,fit7(T7(b),R-L-33),c);
+  s.bevel(L,y0+24,L+24,y0+49,true);s.fill(L+1,y0+25,L+23,y0+48,[52,42,38]);flameMark(s,L+12,y0+37,3);s.txt7(L+33,y0+28,fit7(T7(a),R-L-33),PW.tx);s.txt7(L+33,y0+40,fit7(T7(b),R-L-33),c);
   if(idle){s.bevel(...AGL);mid((AGL[0]+AGL[2])/2,AGL[1]+6,'Più tardi',PW.tx);s.bevel(...AGG);s.fill(AGG[0]+2,AGG[1]+2,AGG[2]-2,AGG[3]-2,NAVY);mid((AGG[0]+R)/2,AGG[1]+6,err?'Riprova':'Aggiorna',[250,244,226]);}
   else{const y=AGL[1],n=Math.round((R-L-5)/6*go);s.bevel(L,y,R,AGL[3],true);for(let i=0;i<n;i++)s.fill(L+3+i*6,y+3,Math.min(R-3,L+7+i*6),AGL[3]-3,PW.t1);}};
 tapUpd=function(x,y,t){const [x0,y0,x1,y1]=AGR,inb=b=>x>=b[0]-2&&x<=b[2]+2&&y>=b[1]-4&&y<=b[3]+4;

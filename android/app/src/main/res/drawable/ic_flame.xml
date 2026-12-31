@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the flame cross of Analog, five rows of pixels of 9dp, centred in the 108dp adaptive icon: 45dp tall in the 72dp you see, so it has air in every shape of mask -->
+<!-- the bent flame of Analog, six rows of pixels of 9dp, centred in the 108dp adaptive icon: 54dp tall in the 72dp you see, so it has air in every shape of mask -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="36" android:viewportHeight="36">
-  <path android:fillColor="#FFC85A" android:pathData="M16.5,10.5h3v3h-3z M13.5,16.5h3v3h-3z M19.5,16.5h3v3h-3z M16.5,19.5h3v3h-3z"/>
-  <path android:fillColor="#FFF0BE" android:pathData="M16.5,13.5h3v3h-3z M16.5,16.5h3v3h-3z"/>
-  <path android:fillColor="#F08C32" android:pathData="M16.5,22.5h3v3h-3z"/>
+  <path android:fillColor="#FFC85A" android:pathData="M19.5,9h3v3h-3z M16.5,12h3v3h-3z M19.5,15h3v3h-3z M13.5,18h3v3h-3z M19.5,18h3v3h-3z M13.5,21h3v3h-3z M19.5,21h3v3h-3z"/>
+  <path android:fillColor="#FFF0BE" android:pathData="M16.5,15h3v3h-3z M16.5,18h3v3h-3z M16.5,21h3v3h-3z"/>
+  <path android:fillColor="#F08C32" android:pathData="M16.5,24h3v3h-3z"/>
 </vector>

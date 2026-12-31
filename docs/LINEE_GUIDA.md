@@ -65,7 +65,7 @@ L’interfaccia vera è poca e sempre negli stessi posti. Tutto il resto è un o
 - **Start.** La lista delle app si vede sempre. In ordine alfabetico con la lettera a lato, scorre col dito. Sotto i comandi in tasti, in fondo la ricerca, sotto il pollice (variante B, scelta da Diego).
 - **Uscire verso un’app vera.** Da Risorse si apre prima la finestra con un numero vero e il tasto “Apri”, senza attesa finta. Da floppy e Start si va diretti, la scelta è già fatta. Lo schermo si chiude in una riga come un vecchio tubo e al ritorno si riapre. Dopo almeno un minuto dice quanto sei stato fuori, un tocco lo chiude.
 - **Avvisi.** Solo quando sono veri. L’attrito che finisce si annuncia con la candela sotto il 20%, una volta per candela.
-- **Marchio.** La croce è una sola, stessa forma e stessi colori ovunque. Si cambiano solo grandezza e aria attorno, almeno 3 pixel su ogni lato, e sta al centro del suo spazio.
+- **Marchio.** La fiamma è una sola, quella piegata, stessa forma e stessi colori ovunque. Si cambiano solo grandezza e aria attorno, almeno 3 pixel su ogni lato, e sta al centro del suo spazio.
 - **Numeri.** Solo quelli veri. Se il telefono non ce li dà, si scrive una frase senza numero.
 - **Tocchi.** Area toccabile di almeno 24 pixel di gioco (circa 48 dp), anche se il disegno è più piccolo. Gli oggetti piccoli si usano da vicino, in una vista di dettaglio.
 - **Spazi sicuri.** In alto 22 pixel liberi per la fotocamera. Ai lati almeno 6 pixel dal bordo per i testi.
